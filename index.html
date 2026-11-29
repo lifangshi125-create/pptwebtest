@@ -212,11 +212,13 @@
   .corner.bl{bottom:10px; left:10px; border-width:0 0 1.5px 1.5px}
   .corner.br{bottom:10px; right:10px; border-width:0 1.5px 1.5px 0}
   .slide{position:absolute; inset:0; padding:4.6% 6.5%; display:flex; flex-direction:column; z-index:2}
-  /* 页间切换（动效菜单）：同版式连翻 = Morph 式平滑衔接 600ms；换版式/章节 = fade 650ms */
-  .slide.enter-morph{animation:slideMorph .6s var(--ease)}
+  /* 页间切换（动效菜单）：同版式连翻 = 真 Morph 衔接 600ms（共享元素保持挂载、FLIP 插值移动/缩放，标题全程可见）；换版式/章节 = fade 650ms */
   .slide.enter-fade{animation:slideFade .65s var(--ease)}
-  @keyframes slideMorph{from{opacity:.3; transform:translateY(8px) scale(.998)} to{opacity:1; transform:none}}
   @keyframes slideFade{from{opacity:0} to{opacity:1}}
+  /* Morph 进行中：压住全部入场/环境动画（防重挂载闪烁），正文整体只做 transform 位移；共享元素靠 JS 的 FLIP transition 插值，opacity 不动 */
+  .slide.morph-on *, .slide.morph-on *::before, .slide.morph-on *::after{animation:none !important}
+  .slide.morph-on > .s-body{animation:morphBody .6s var(--ease) !important}
+  @keyframes morphBody{from{transform:translateY(10px)} to{transform:none}}
   .slide .anim{animation:rise .25s var(--ease) backwards; animation-delay:calc(var(--i,0)*70ms + 40ms)}
   @keyframes rise{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
   .s-kicker{font-family:var(--mono); font-size:max(8px,1.7cqw); letter-spacing:.16em; text-transform:uppercase; color:var(--ac,#58a6ff); margin-bottom:1.2%}
@@ -255,9 +257,8 @@
   .bar-row .bv{font-family:var(--mono); text-align:right; color:var(--text)}
   .line-wrap{flex:1; display:flex; flex-direction:column; justify-content:center}
   .line-wrap svg{width:100%; height:auto; max-height:88%}
-  .line-path{stroke-dasharray:1200; stroke-dashoffset:1200; animation:draw 1s var(--ease) .15s forwards}
-  @keyframes draw{to{stroke-dashoffset:0}}
-  .line-dot{transform-box:fill-box; transform-origin:center; animation:dotLight .3s var(--ease) backwards; animation-delay:calc(300ms + var(--i,0)*90ms)}
+  /* 折线描绘：dasharray / dashoffset 由 JS 按路径真实长度（getTotalLength）设置，transition 1000ms 从左到右逐步画出；节点随后逐个点亮 */
+  .line-dot{transform-box:fill-box; transform-origin:center; animation:dotLight .3s var(--ease) backwards; animation-delay:calc(200ms + var(--i,0)*90ms)}
   @keyframes dotLight{from{opacity:0; transform:scale(.3)} to{opacity:1; transform:scale(1)}}
   .line-labels{display:flex; justify-content:space-between; font-family:var(--mono); font-size:1.7cqw; color:var(--faint); padding:0 2px}
   .timeline{display:flex; align-items:flex-start; gap:0; margin-top:2%}
@@ -1610,6 +1611,46 @@ function toast(msg){
 }
 function splitKV(s){ return String(s).split("|").map(function(x){ return x.trim(); }); }
 
+/* ================= 图表数据提取 =================
+   条目格式随版式不同：KPI 是「数值|单位|标签|涨跌」，柱状/折线是「标签|数值|显示值」。
+   切版式时条目不改写，所以图表必须按字段内容识别数值与标签，保证画的是本页真实数据：
+   数值优先取第 2 字段（柱状/折线原生），取不到再取第 1 字段（KPI 原生）等；
+   「12/14」按分数求值 12÷14，百分比取数字本身。 */
+function parseChartNum(s){
+  if (s == null) return null;
+  var t = String(s).replace(/\s+/g, "");
+  if (!t) return null;
+  var m = /^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(t);
+  if (m){ var d = parseFloat(m[2]); return d !== 0 ? parseFloat(m[1]) / d : null; }
+  m = /^(-?\d+(?:\.\d+)?)%?$/.exec(t);
+  if (m) return parseFloat(m[1]);
+  return null;
+}
+function chartData(items){
+  return (items || []).map(function(it){
+    var p = splitKV(it);
+    var order = [1, 0, 2, 3], val = null, vi = -1, raw = "", k, idx;
+    for (k = 0; k < order.length; k++){
+      idx = order[k];
+      if (p[idx] == null) continue;
+      var v = parseChartNum(p[idx]);
+      if (v !== null){ val = v; vi = idx; raw = String(p[idx]).trim(); break; }
+    }
+    if (val === null){ val = 0; raw = ""; }
+    var label = "";
+    if (vi === 1){ label = p[0] || ""; }
+    else {
+      for (var j = 0; j < p.length; j++){
+        if (j === vi || !p[j] || /^[—–-]+$/.test(p[j])) continue;
+        if (parseChartNum(p[j]) === null){ label = p[j]; break; }
+      }
+      if (!label) label = p[0] || "";
+    }
+    var disp = (vi === 1 && p[2]) ? p[2] : raw;
+    return { label: label, value: val, disp: disp };
+  });
+}
+
 /* ================= 幻灯片渲染 ================= */
 /* 分层背景：底纹（bg-tex）+ 几何造型 / 巨型水印（bg-geo / bg-wm）+ quiet zone（bg-quiet），内容在最上层 */
 function bgHTML(s, idx){
@@ -1659,26 +1700,30 @@ function slideHTML(s, deckName, idx, total){
         + '<div class="kl">'+esc(p[2]||"")+'</div>' + (p[3]?'<div class="kd '+cls+'">'+esc(p[3])+'</div>':'') + '</div>';
     }).join("") + '</div>';
   } else if (s.layout === "bars"){
-    inner = '<div class="chart-wrap">' + items.map(function(it, n){
-      var p = splitKV(it);
-      var rawV = String(p[2] || ""), mv = /^(\D*)([\d]+(?:\.\d+)?)(\D*)$/.exec(rawV);
-      var bv = mv ? '<span class="count" data-to="'+esc(mv[2])+'" data-pre="'+esc(mv[1])+'" data-suf="'+esc(mv[3])+'">'+esc(mv[1])+'0'+esc(mv[3])+'</span>' : esc(rawV);
-      return '<div class="bar-row anim" style="--i:'+(n+3)+'"><span class="bl">'+esc(p[0])+'</span>'
-        + '<span class="bar-track"><span class="bar-fill" data-w="'+esc(p[1])+'" style="--i:'+n+'"></span></span>'
+    /* 柱条长度按本页数值比例（最大值 = 满宽），主题蓝填充；数值来自 chartData 的真实数据提取 */
+    var bdata = chartData(items);
+    var bmax = 0; bdata.forEach(function(d){ bmax = Math.max(bmax, d.value); });
+    inner = '<div class="chart-wrap">' + bdata.map(function(d, n){
+      var w = bmax > 0 ? (d.value / bmax * 100) : 0;
+      var mv = /^(\D*)([\d]+(?:\.\d+)?)(\D*)$/.exec(d.disp);
+      var bv = mv ? '<span class="count" data-to="'+esc(mv[2])+'" data-pre="'+esc(mv[1])+'" data-suf="'+esc(mv[3])+'">'+esc(mv[1])+'0'+esc(mv[3])+'</span>' : esc(d.disp);
+      return '<div class="bar-row anim" style="--i:'+(n+3)+'"><span class="bl">'+esc(d.label)+'</span>'
+        + '<span class="bar-track"><span class="bar-fill" data-w="'+w.toFixed(1)+'" style="--i:'+n+'"></span></span>'
         + '<span class="bv">'+bv+'</span></div>';
     }).join("") + '</div>';
   } else if (s.layout === "line"){
-    var pts = items.map(function(it){ return splitKV(it); });
-    var max = 0; pts.forEach(function(p){ max = Math.max(max, parseFloat(p[1])||0); });
-    max = max * 1.15 || 100;
-    var W = 640, H = 190, stepX = pts.length>1 ? W/(pts.length-1) : W;
-    var coords = pts.map(function(p, n){ return (n*stepX).toFixed(1)+","+(H - (parseFloat(p[1])||0)/max*H).toFixed(1); }).join(" ");
-    var dots = pts.map(function(p, n){
-      var x = n*stepX, y = H - (parseFloat(p[1])||0)/max*H;
+    /* 折线各点高度按本页数值定（基线 0，最大值留 15% 余量），点上标注原始数值文本 */
+    var ldata = chartData(items);
+    var vmax = 0; ldata.forEach(function(d){ vmax = Math.max(vmax, d.value); });
+    var max = vmax * 1.15 || 100;
+    var W = 640, H = 190, stepX = ldata.length>1 ? W/(ldata.length-1) : W;
+    var coords = ldata.map(function(d, n){ return (n*stepX).toFixed(1)+","+(H - d.value/max*H).toFixed(1); }).join(" ");
+    var dots = ldata.map(function(d, n){
+      var x = n*stepX, y = H - d.value/max*H;
       return '<g class="line-dot" style="--i:'+n+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4.5" fill="#0d1117" stroke="'+ac+'" stroke-width="2.5"/>'
-        + '<text x="'+x.toFixed(1)+'" y="'+(y-12).toFixed(1)+'" fill="#e6edf3" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">'+esc(p[1])+'</text></g>';
+        + '<text x="'+x.toFixed(1)+'" y="'+(y-12).toFixed(1)+'" fill="#e6edf3" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">'+esc(d.disp)+'</text></g>';
     }).join("");
-    var labels = pts.map(function(p){ return '<span>'+esc(p[0])+'</span>'; }).join("");
+    var labels = ldata.map(function(d){ return '<span>'+esc(d.label)+'</span>'; }).join("");
     inner = '<div class="line-wrap anim" style="--i:3"><svg viewBox="0 0 '+W+' '+(H+6)+'" preserveAspectRatio="none" aria-hidden="true">'
       + '<polyline class="line-path" points="'+coords+'" fill="none" stroke="'+ac+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + dots + '</svg>'
       + '<div class="line-labels">'+labels+'</div></div>';
@@ -1733,8 +1778,22 @@ function easeMenu(x){
   return 3*(1-t)*(1-t)*t*y1 + 3*(1-t)*t*t*y2 + t*t*t;
 }
 function animateSlideBits(root){
-  /* 柱条生长（bar-grow 600ms，逐条 stagger 70ms 由 CSS transition-delay 控制） */
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* 折线描绘（path-draw 1000ms）：按路径真实长度设 dash，transition 把 dashoffset 推到 0，从左到右逐步画出 */
+  root.querySelectorAll(".line-path").forEach(function(el){
+    var len = 0;
+    try { len = el.getTotalLength(); } catch (e) { len = 0; }
+    if (!len) return;
+    el.style.transition = "none";
+    el.style.strokeDasharray = String(len);
+    el.style.strokeDashoffset = String(len);
+    if (state.lowpower || reduce){ el.style.strokeDashoffset = "0"; return; }
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      el.style.transition = "stroke-dashoffset 1s cubic-bezier(0.22,1,0.36,1)";
+      el.style.strokeDashoffset = "0";
+    }); });
+  });
+  /* 柱条生长（bar-grow 600ms，逐条 stagger 70ms 由 CSS transition-delay 控制） */
   root.querySelectorAll(".bar-fill").forEach(function(el){
     if (state.lowpower || reduce){ el.style.width = (parseFloat(el.getAttribute("data-w"))||0) + "%"; return; }
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.style.width = (parseFloat(el.getAttribute("data-w"))||0) + "%"; }); });
@@ -1830,6 +1889,7 @@ function openTemplate(i, presentNow){
   state.slides = deepCopy(TEMPLATES[i].slides);
   state.deckName = TEMPLATES[i].name;
   state.cur = 0; state.dir = 1;
+  state._lastLayout = null; state._lastIdx = -1; state._trans = "fade"; /* 换模板后首帧必走 fade，不跨套 Morph */
   $("deckName").value = state.deckName;
   $("editorSec").classList.add("open");
   $("saveState").textContent = "已载入模板 · " + TEMPLATES[i].scene;
@@ -1839,16 +1899,80 @@ function openTemplate(i, presentNow){
   if (presentNow) setTimeout(openPresent, 450);
 }
 function curSlide(){ return state.slides[state.cur]; }
-/* 页间切换选择：与上一页同版式且确实翻了页 → Morph 式衔接；否则 fade */
-function pickTransition(el){
+/* ================= 页间切换 =================
+   同版式连翻 = 真 Morph：相邻两页共享的元素（分层背景、页眉 kicker、标题、副标题、规则线、页脚、引文）
+   不卸载重建 —— 旧节点原样移植进新页树，只同步文本/类名，随后 FLIP：先摆回旧位置/尺寸，
+   再用 600ms transform transition 插值到新位置/尺寸；全程不碰 opacity，标题始终可见、不闪烁。
+   换版式/章节/首帧 = fade 650ms（整页重挂载）。低功耗与减少动态偏好下 Morph 降级为直接换页（终态完整）。 */
+var MORPH_SEL = [".slide-bg", ".s-kicker", ".s-title", ".s-sub", ".s-rule", ".s-foot",
+  ".quote-mark", ".quote-text", ".quote-from"];
+function morphSwap(el, html){
+  var host = document.createElement("div");
+  host.innerHTML = html;
+  var pairs = [];
+  MORPH_SEL.forEach(function(sel){
+    var o = el.querySelector(sel), n = host.querySelector(sel);
+    if (o && n) pairs.push({ o:o, n:n, r:o.getBoundingClientRect() });
+  });
+  el.classList.add("morph-on");
+  /* 移植：旧节点替换新树中的对应节点，内容同步为新页的（同一次同步操作内完成，不产生绘制间隙） */
+  pairs.forEach(function(pr){
+    var nh = pr.n.innerHTML, nc = pr.n.getAttribute("class"), ns = pr.n.getAttribute("style");
+    pr.n.parentNode.replaceChild(pr.o, pr.n);
+    pr.o.innerHTML = nh;
+    if (nc) pr.o.setAttribute("class", nc);
+    if (ns) pr.o.setAttribute("style", ns); else pr.o.removeAttribute("style");
+  });
+  el.innerHTML = "";
+  while (host.firstChild) el.appendChild(host.firstChild);
+  /* FLIP：量新位置 → 反推回旧位置/尺寸 → transition 600ms 插值归位（只动 transform） */
+  var token = el._morphToken = (el._morphToken || 0) + 1;
+  var flips = [];
+  pairs.forEach(function(pr){
+    var nr = pr.o.getBoundingClientRect();
+    var dx = pr.r.left - nr.left, dy = pr.r.top - nr.top;
+    var sx = nr.width ? pr.r.width / nr.width : 1, sy = nr.height ? pr.r.height / nr.height : 1;
+    if (Math.abs(dx) > .5 || Math.abs(dy) > .5 || Math.abs(sx - 1) > .01 || Math.abs(sy - 1) > .01){
+      pr.o.style.transformOrigin = "0 0";
+      pr.o.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
+      flips.push(pr.o);
+    }
+  });
+  if (flips.length){
+    void el.offsetWidth;
+    flips.forEach(function(o){
+      o.style.transition = "transform .6s cubic-bezier(0.22,1,0.36,1)";
+      o.style.transform = "";
+    });
+  }
+  setTimeout(function(){
+    if (el._morphToken !== token) return;
+    pairs.forEach(function(pr){
+      pr.o.style.transition = ""; pr.o.style.transform = ""; pr.o.style.transformOrigin = "";
+    });
+  }, 700);
+}
+function swapSlide(el, html){
   var cur = curSlide();
-  var trans = (state._lastLayout === cur.layout && state._lastIdx !== state.cur) ? "enter-morph" : "enter-fade";
-  el.classList.remove("enter-next","enter-prev","enter-morph","enter-fade"); void el.offsetWidth;
-  el.classList.add(trans);
-  el.setAttribute("data-transition", trans === "enter-morph" ? "morph" : "fade");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var canMorph = !state.lowpower && !reduce
+    && state._lastLayout === cur.layout && state._lastIdx !== state.cur
+    && !!el.querySelector(".s-title, .quote-text");
+  el.classList.remove("enter-next", "enter-prev", "enter-fade");
+  if (canMorph){
+    el.classList.add("enter-morph");
+    morphSwap(el, html);
+    el.setAttribute("data-transition", "morph");
+    state._trans = "morph";
+  } else {
+    el.classList.remove("enter-morph", "morph-on");
+    el.innerHTML = html;
+    void el.offsetWidth;
+    el.classList.add("enter-fade");
+    el.setAttribute("data-transition", "fade");
+    state._trans = "fade";
+  }
   state._lastLayout = cur.layout; state._lastIdx = state.cur;
-  state._trans = trans === "enter-morph" ? "morph" : "fade";
-  return trans;
 }
 function renderEditor(forceAnim){
   if (state.tplIndex < 0) return;
@@ -1875,11 +1999,10 @@ function renderEditor(forceAnim){
   });
   /* 舞台 */
   var el = $("stageSlide");
-  el.innerHTML = slideHTML(curSlide(), state.deckName, state.cur, state.slides.length);
   el.setAttribute("data-style", deckStyle(t));
   el.setAttribute("data-layout", layoutCode(t, curSlide()));
   el.setAttribute("data-motion", RECIPE[curSlide().layout] || "");
-  pickTransition(el);
+  swapSlide(el, slideHTML(curSlide(), state.deckName, state.cur, state.slides.length));
   animateSlideBits(el);
   $("stagePos").textContent = (state.cur+1) + " / " + state.slides.length;
   $("stageProg").style.width = ((state.cur+1)/state.slides.length*100) + "%";
@@ -1926,6 +2049,7 @@ $("fLayout").addEventListener("change", function(){
 $("deckName").addEventListener("input", function(){ state.deckName = this.value; markEdited(); renderStageOnly(); });
 function renderStageOnly(){
   var el = $("stageSlide");
+  el.classList.remove("morph-on", "enter-morph");
   el.innerHTML = slideHTML(curSlide(), state.deckName, state.cur, state.slides.length);
   animateSlideBits(el);
 }
@@ -1988,11 +2112,10 @@ function renderPresent(){
   $("pFrame").classList.toggle("swiss", deckStyle(t) === "swiss");
   $("pFrame").classList.toggle("mag", deckStyle(t) === "mag");
   el.style.setProperty("--ac", t.accent);
-  el.innerHTML = slideHTML(curSlide(), state.deckName, state.cur, state.slides.length);
   el.setAttribute("data-style", deckStyle(t));
   el.setAttribute("data-layout", layoutCode(t, curSlide()));
   el.setAttribute("data-motion", RECIPE[curSlide().layout] || "");
-  pickTransition(el);
+  swapSlide(el, slideHTML(curSlide(), state.deckName, state.cur, state.slides.length));
   animateSlideBits(el);
   $("pPos").innerHTML = (state.cur+1) + " / " + state.slides.length + '<span class="p-deck"> · ' + esc(state.deckName) + '</span>';
   $("pProg").style.width = ((state.cur+1)/state.slides.length*100) + "%";
