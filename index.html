@@ -251,8 +251,9 @@
   .chart-wrap{display:flex; flex-direction:column; gap:2.1cqw}
   .bar-row{display:grid; grid-template-columns:minmax(9cqw,18%) 1fr minmax(6cqw,10%); align-items:center; gap:1.7cqw; font-size:2cqw}
   .bar-row .bl{color:var(--muted)}
-  .bar-track{height:2.8cqw; background:rgba(48,54,61,.45); border-radius:4px; overflow:hidden}
-  .bar-fill{height:100%; width:0; border-radius:4px; background:linear-gradient(90deg, var(--blue-deep), var(--ac,#58a6ff));
+  .bar-track{display:block; height:2.8cqw; background:rgba(48,54,61,.45); border-radius:4px; overflow:hidden}
+  /* bar-fill 必须是块级：行内 span 的 width/height 不生效，柱条会塌成 0 尺寸、只剩等长轨道 */
+  .bar-fill{display:block; height:100%; width:0; border-radius:4px; background:linear-gradient(90deg, var(--blue-deep), var(--ac,#58a6ff));
     transition:width .6s var(--ease); transition-delay:calc(var(--i)*70ms + 120ms)}
   .bar-row .bv{font-family:var(--mono); text-align:right; color:var(--text)}
   .line-wrap{flex:1; display:flex; flex-direction:column; justify-content:center}
@@ -260,7 +261,8 @@
   /* 折线描绘：dasharray / dashoffset 由 JS 按路径真实长度（getTotalLength）设置，transition 1000ms 从左到右逐步画出；节点随后逐个点亮 */
   .line-dot{transform-box:fill-box; transform-origin:center; animation:dotLight .3s var(--ease) backwards; animation-delay:calc(200ms + var(--i,0)*90ms)}
   @keyframes dotLight{from{opacity:0; transform:scale(.3)} to{opacity:1; transform:scale(1)}}
-  .line-labels{display:flex; justify-content:space-between; font-family:var(--mono); font-size:1.7cqw; color:var(--faint); padding:0 2px}
+  /* 左右内边距与折线绘图的 padX(38/640) 对齐，首尾标签落在首尾节点正下方 */
+  .line-labels{display:flex; justify-content:space-between; font-family:var(--mono); font-size:1.7cqw; color:var(--faint); padding:0 5.94%}
   .timeline{display:flex; align-items:flex-start; gap:0; margin-top:2%}
   .tl-item{flex:1; position:relative; padding:3.6cqw 1.4cqw 0 0}
   .tl-item::before{content:""; position:absolute; top:1.1cqw; left:0; right:0; height:2px; background:var(--border)}
@@ -1712,20 +1714,26 @@ function slideHTML(s, deckName, idx, total){
         + '<span class="bv">'+bv+'</span></div>';
     }).join("") + '</div>';
   } else if (s.layout === "line"){
-    /* 折线各点高度按本页数值定（基线 0，最大值留 15% 余量），点上标注原始数值文本 */
+    /* 折线各点高度按本页真实数值定（基线 0，最大值留 15% 余量），点上标注原始数值文本；
+       用 <path> 而非 <polyline>：path 的 getTotalLength 全浏览器可用，描绘动画不依赖 polyline 的兼容情况；
+       左右各留 padX 内边距，首尾节点与数值标签不被 SVG 边缘裁切；data-pts 供描绘动画算真实路径长度兜底 */
     var ldata = chartData(items);
     var vmax = 0; ldata.forEach(function(d){ vmax = Math.max(vmax, d.value); });
     var max = vmax * 1.15 || 100;
-    var W = 640, H = 190, stepX = ldata.length>1 ? W/(ldata.length-1) : W;
-    var coords = ldata.map(function(d, n){ return (n*stepX).toFixed(1)+","+(H - d.value/max*H).toFixed(1); }).join(" ");
-    var dots = ldata.map(function(d, n){
-      var x = n*stepX, y = H - d.value/max*H;
-      return '<g class="line-dot" style="--i:'+n+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4.5" fill="#0d1117" stroke="'+ac+'" stroke-width="2.5"/>'
-        + '<text x="'+x.toFixed(1)+'" y="'+(y-12).toFixed(1)+'" fill="#e6edf3" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">'+esc(d.disp)+'</text></g>';
+    var W = 640, H = 190, padX = 38;
+    var pts = ldata.map(function(d, n){
+      var x = ldata.length>1 ? padX + n*(W-2*padX)/(ldata.length-1) : W/2;
+      return { x:x, y:H - d.value/max*H };
+    });
+    var dAttr = pts.map(function(p, n){ return (n===0?"M":"L") + p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
+    var ptsAttr = pts.map(function(p){ return p.x.toFixed(1)+","+p.y.toFixed(1); }).join(" ");
+    var dots = pts.map(function(p, n){
+      return '<g class="line-dot" style="--i:'+n+'"><circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4.5" fill="#0d1117" stroke="'+ac+'" stroke-width="2.5"/>'
+        + '<text x="'+p.x.toFixed(1)+'" y="'+(p.y-12).toFixed(1)+'" fill="#e6edf3" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">'+esc(ldata[n].disp)+'</text></g>';
     }).join("");
     var labels = ldata.map(function(d){ return '<span>'+esc(d.label)+'</span>'; }).join("");
     inner = '<div class="line-wrap anim" style="--i:3"><svg viewBox="0 0 '+W+' '+(H+6)+'" preserveAspectRatio="none" aria-hidden="true">'
-      + '<polyline class="line-path" points="'+coords+'" fill="none" stroke="'+ac+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + dots + '</svg>'
+      + '<path class="line-path" d="'+dAttr+'" data-pts="'+ptsAttr+'" fill="none" stroke="'+ac+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + dots + '</svg>'
       + '<div class="line-labels">'+labels+'</div></div>';
   } else if (s.layout === "timeline"){
     inner = '<div class="timeline">' + items.map(function(it, n){
@@ -1779,19 +1787,31 @@ function easeMenu(x){
 }
 function animateSlideBits(root){
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* 折线描绘（path-draw 1000ms）：按路径真实长度设 dash，transition 把 dashoffset 推到 0，从左到右逐步画出 */
+  /* 折线描绘（path-draw 1000ms）：按路径真实长度设 dash，transition 把 dashoffset 推到 0，从左到右逐步画出。
+     长度优先 getTotalLength()，取不到时按 data-pts 的真实节点坐标逐段求和兜底——不允许因长度取不到就整线瞬间出现；
+     设完初始 dash 后强制重排一次，确保起始状态已提交，下一帧的 transition 才会被浏览器当作动画而不是合并掉。 */
   root.querySelectorAll(".line-path").forEach(function(el){
     var len = 0;
-    try { len = el.getTotalLength(); } catch (e) { len = 0; }
-    if (!len) return;
+    try { len = el.getTotalLength() || 0; } catch (e) { len = 0; }
+    if (!len){
+      var raw = (el.getAttribute("data-pts") || "").split(" ").filter(Boolean).map(function(s){
+        var xy = s.split(","); return { x:parseFloat(xy[0]), y:parseFloat(xy[1]) };
+      });
+      for (var i = 1; i < raw.length; i++){
+        var dx = raw[i].x - raw[i-1].x, dy = raw[i].y - raw[i-1].y;
+        len += Math.sqrt(dx*dx + dy*dy);
+      }
+    }
+    if (!len){ el.style.strokeDasharray = "none"; el.style.strokeDashoffset = "0"; return; }
     el.style.transition = "none";
     el.style.strokeDasharray = String(len);
     el.style.strokeDashoffset = String(len);
     if (state.lowpower || reduce){ el.style.strokeDashoffset = "0"; return; }
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    void el.getBoundingClientRect();
+    requestAnimationFrame(function(){
       el.style.transition = "stroke-dashoffset 1s cubic-bezier(0.22,1,0.36,1)";
       el.style.strokeDashoffset = "0";
-    }); });
+    });
   });
   /* 柱条生长（bar-grow 600ms，逐条 stagger 70ms 由 CSS transition-delay 控制） */
   root.querySelectorAll(".bar-fill").forEach(function(el){
