@@ -244,6 +244,10 @@
   .agenda-item .no{font-family:var(--mono); font-size:2.8cqw; color:var(--ac,#58a6ff); font-weight:700; min-width:2em}
   .agenda-item .at{font-size:2.3cqw; font-weight:600; white-space:nowrap}
   .agenda-item .ad{font-size:1.7cqw; color:var(--muted); margin-left:auto; text-align:right}
+  /* 目录页版式修正：背景水印不透到行间；大标题单行不折；列表与页脚页码留出间距 */
+  .slide-bg.bg-l-agenda .bg-wm{display:none}
+  .slide:has(.agenda-list) .s-title{font-size:4.5cqw}
+  .slide:has(.agenda-list) .s-body{padding-bottom:3.6cqw}
   .kpi-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(15cqw,1fr)); gap:1.7cqw}
   .kpi{border:1px solid var(--border-soft); background:rgba(22,27,34,.78); border-radius:var(--radius-lg); padding:6% 7%}
   .kpi .kv{font-family:var(--mono); font-size:5.9cqw; font-weight:700; letter-spacing:-.02em; color:var(--text)}
@@ -714,6 +718,8 @@
   .slide[data-lang="romance"] .s-title,.slide[data-lang="story"] .s-title,
   .slide[data-lang="defense"] .s-title{font-family:var(--serif)}
   .slide[data-lang="terminal"] .s-title{font-family:var(--mono); letter-spacing:0}
+  /* 终端语言的大标题强制等宽（特异性高于杂志风衬线规则，封面与内页一致） */
+  .slide[data-style][data-lang="terminal"] .s-title{font-family:var(--mono); letter-spacing:0}
   .slide[data-lang="terminal"] .s-kicker{font-family:var(--mono); letter-spacing:.08em}
   .slide[data-lang="terminal"] .s-kicker::before{content:"$ "; color:var(--green)}
   .slide[data-lang="pitch"] .s-title,.slide[data-lang="poster"] .s-title,
@@ -930,7 +936,7 @@
   <!-- GALLERY -->
   <section id="gallerySec">
     <div class="sec-head">
-      <h2>模板库</h2><span class="count" id="galleryCount"></span><span class="count">瑞士风 29 套（数据 / 分析 / 汇报 / 产品）· 电子杂志风 21 套（叙事 / 分享 / 人文）</span><div class="line"></div>
+      <h2>模板库</h2><span class="count" id="galleryCount"></span><span class="count">15 种场景设计语言 · 每套按场景单独设计（版式 / 字体 / 动效各不相同）</span><div class="line"></div>
     </div>
     <div class="grid" id="galleryGrid"></div>
     <div class="empty-note" id="galleryEmpty" hidden>没有匹配的模板，换个关键词试试。</div>
@@ -1739,9 +1745,9 @@ var TEMPLATES = [
 { id:"sales-report", name:"销售汇报", scene:"商业营销", accent:"#39c5cf",
   desc:"给销售管理层讲本月 / 本季度业绩、客户结构、未达标原因与下月打法，15 分钟",
   slides:[
-    {layout:"cover", kicker:"销售汇报", title:"9 月回款 [¥X] 万元，完成目标的 [Z%]，缺口在 [区域]", sub:"[团队名] 销售汇报 · 汇报人 [姓名] · 2026-10-08 · 底部三行小字：周期 2026-09-01–09-30 / 目标 [¥Y] 万元 / 数据来源 [CRM]，截止 2026-09-30", items:[]},
+    {layout:"cover", kicker:"销售汇报", title:"9 月回款 328 万元，完成目标的 92%，缺口在华东区", sub:"[团队名] 销售汇报 · 汇报人 [姓名] · 2026-10-08 · 底部三行小字：周期 2026-09-01–09-30 / 目标 [¥Y] 万元 / 数据来源 [CRM]，截止 2026-09-30", items:[]},
     {layout:"agenda", kicker:"目录", title:"本次汇报：业绩、客户、原因、下月打法", sub:"缺口 [¥] 万元，集中在 [区域] 的 [N] 个客户", items:["业绩","客户结构","未达标原因","下月打法"]},
-    {layout:"kpi", kicker:"关键数据", title:"业绩：回款 [¥X] 万元，环比 +[Y%]，同比 +[Z%]", sub:"分母为 [目标/同期]，来源 [CRM]", items:["—||回款  万元|","—||新签  单|","—||平均客单价|"]},
+    {layout:"kpi", kicker:"关键数据", title:"9 月回款 328 万元，完成目标的 92%，缺口在华东区", sub:"新签 46 单、平均客单价 7.1 万元；分母为 9 月目标 356 万元，来源 CRM（数字为示例，可替换）", items:["328|万元|回款|","46|单|新签|","7.1|万元|平均客单价|"]},
     {layout:"line", kicker:"趋势", title:"趋势：7–9 月逐月回款 [X] / [Y] / [Z] 万元", sub:"标注：9 月最高点来自 [客户名] 的 [¥] 万元订单", items:["7月|7","8月|8","9月|9","9月|9"]},
     {layout:"bars", kicker:"数据对比", title:"客户：前 5 名客户占回款的 [Z%]，新客户占 [W%]", sub:"前 5 名合计占比 [Z%]", items:["客户 A ¥|88|[¥]","客户 B ¥|74|[¥]","客户 C ¥|60|[¥]","其他 ¥（万元，9 |9|9"]},
     {layout:"bullets", kicker:"要点", title:"未达标：[区域] 缺口 [¥] 万元，原因是 [原因]", sub:"", items:["原因 1：[客户名] 延期签约，金额 [¥] 万元，延期到 [日期]","原因 2：[另一原因一句话]","已采取的补救：[措施一句话]"]},
@@ -1790,7 +1796,7 @@ var TEMPLATES = [
   desc:"婚礼当天的流程说明 + 致谢，给到场亲友看的 10 分钟短分享，放在仪式前循环或新人致辞时用",
   slides:[
     {layout:"cover", kicker:"婚礼", title:"[新郎名] & [新娘名]：2026 年 10 月 1 日，[城市][酒店]见", sub:"婚礼仪式 11:18 开始 · 午宴 12:00 · 地点 [酒店名][厅名] · 新人电话 [电话] / 伴郎 [姓名][电话]", items:[]},
-    {layout:"agenda", kicker:"目录", title:"今天的安排：4 个环节，11:18 准时开始", sub:"仪式迟到请从侧门轻声入场", items:["迎宾签到（10｜30–11:10）","仪式（11｜18–11:50）","午宴（12｜00–13:30）","合影送客（13｜30–14:00）"]},
+    {layout:"agenda", kicker:"目录", title:"今天的安排：4 个环节，11:18 准时开始", sub:"仪式迟到请从侧门轻声入场", items:["迎宾签到（10:30–11:10）","仪式（11:18–11:50）","午宴（12:00–13:30）","合影送客（13:30–14:00）"]},
     {layout:"timeline", kicker:"时间线", title:"我们的故事：相识 [X] 年，相恋 [Y] 年", sub:"", items:["[2019-09] 大学同班相识||","[2022-05] 一起在[城市]工作||","[2025-12-24] 求婚，[地点]||","[2026-10-01] 今天||"]},
     {layout:"flow", kicker:"流程", title:"仪式流程：32 分钟，5 个环节都不拖", sub:"每步配时间：11:18 / 11:25 / 11:35 / 11:42 / 11:50", items:["新郎入场|","新娘入场|","交换戒指|","宣誓|","退场合影|"]},
     {layout:"table", kicker:"明细表", title:"午宴座位：按桌号找，不用满场问", sub:"", items:["桌号,区域,人员","A01 主桌,A02–A05 男方亲友,B01–B05 女方亲友","入口处有座位图，扫码可查,[ ],[ ]"]},
