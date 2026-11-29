@@ -442,6 +442,173 @@
     box-shadow:0 12px 32px rgba(0,0,0,.5)}
   .toast.show{opacity:1; transform:translate(-50%,0)}
 
+  /* ---------- layered backgrounds (CSS + inline SVG only, no external images) ---------- */
+  /* Layer model: 1) fine texture (blueprint grid / dots / diagonals / noise / contours)
+     2) large geometry (giant watermark, anchor block, diagonal split, ring / fluid blob)
+     3) content on top, with a low-detail quiet zone behind the text. */
+  .bg-fx::after{content:""; position:absolute; inset:0;
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.5'/></svg>"),
+      radial-gradient(rgba(88,166,255,.16) 1px, transparent 1.5px),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'><g fill='none' stroke='%2358a6ff' stroke-opacity='0.16'><path d='M-20 200 C60 120 140 260 260 160'/><path d='M-20 160 C60 80 140 220 260 120'/><path d='M-20 120 C60 40 140 180 260 80'/></g></svg>");
+    background-size:180px 180px, 26px 26px, 240px 240px;
+    background-position:0 0, 0 0, 78% 340px;
+    opacity:.34;
+    mask-image:linear-gradient(180deg, transparent 0, #000 260px, #000 78%, transparent 100%);
+    -webkit-mask-image:linear-gradient(180deg, transparent 0, #000 260px, #000 78%, transparent 100%);
+  }
+  /* hero: drifting multi-grid + glow spots + noise + giant outline watermark */
+  .hero{position:relative; isolation:isolate}
+  .hero::before{content:"411"; position:absolute; right:-6px; top:-34px; z-index:0; pointer-events:none;
+    font-family:var(--mono); font-weight:700; font-size:clamp(120px,17vw,228px); line-height:1; letter-spacing:-.04em;
+    color:transparent; -webkit-text-stroke:1.5px rgba(88,166,255,.14)}
+  .hero::after{content:""; position:absolute; inset:-24px -18px -6px; z-index:0; pointer-events:none;
+    background-image:
+      radial-gradient(rgba(88,166,255,.20) 1px, transparent 1.5px),
+      linear-gradient(rgba(88,166,255,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,166,255,.055) 1px, transparent 1px);
+    background-size:24px 24px, 48px 48px, 48px 48px;
+    background-position:0 0, 0 0, 0 0;
+    mask-image:radial-gradient(ellipse 90% 90% at 30% 20%, #000 20%, transparent 75%);
+    -webkit-mask-image:radial-gradient(ellipse 90% 90% at 30% 20%, #000 20%, transparent 75%);
+    animation:heroDrift 30s linear infinite alternate}
+  @keyframes heroDrift{from{background-position:0 0,0 0,0 0} to{background-position:24px 12px,48px 0,0 48px}}
+  .hero-row,.searchbar{position:relative; z-index:1}
+  .hero h1{text-shadow:0 2px 26px rgba(1,4,9,.65)}
+  .stat{background:rgba(22,27,34,.88)}
+  /* slide background layers */
+  .slide{isolation:isolate}
+  .slide > *:not(.slide-bg){position:relative; z-index:2}
+  .slide-bg{position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; animation:bgIn .9s var(--ease) both}
+  @keyframes bgIn{from{opacity:0} to{opacity:1}}
+  .slide-bg .bg-tex,.slide-bg .bg-geo,.slide-bg .bg-geo2,.slide-bg .bg-quiet{position:absolute; inset:0}
+  .slide-bg .bg-geo,.slide-bg .bg-geo2{inset:auto}
+  /* Swiss base texture: 12-column hairline grid + fine blueprint grid + dot matrix on the right */
+  .bg-swiss .bg-tex{
+    background-image:
+      radial-gradient(rgba(139,148,158,.22) 1px, transparent 1.4px),
+      linear-gradient(rgba(88,166,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,166,255,.07) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--ac,#58a6ff) 12%, transparent) 1px, transparent 1px);
+    background-size:22px 22px, 100% 56px, 56px 100%, calc(100%/12) 100%;
+    background-position:right -6px top 10px, 0 0, 0 0, 0 0;
+    mask-image:linear-gradient(100deg, rgba(0,0,0,.35) 0, #000 55%, #000 100%);
+    -webkit-mask-image:linear-gradient(100deg, rgba(0,0,0,.35) 0, #000 55%, #000 100%);
+  }
+  .bg-swiss.bg-l-kpi .bg-tex,.bg-swiss.bg-l-bars .bg-tex,.bg-swiss.bg-l-table .bg-tex{
+    background-image:
+      linear-gradient(rgba(88,166,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,166,255,.06) 1px, transparent 1px),
+      linear-gradient(rgba(88,166,255,.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,166,255,.028) 1px, transparent 1px);
+    background-size:112px 112px, 112px 112px, 28px 28px, 28px 28px}
+  .bg-swiss.bg-l-line .bg-tex{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'><g fill='none' stroke='%2358a6ff' stroke-opacity='0.20'><path d='M-20 220 C60 140 150 280 280 180'/><path d='M-20 180 C60 100 150 240 280 140'/><path d='M-20 140 C60 60 150 200 280 100'/><path d='M-20 100 C60 20 150 160 280 60'/></g></svg>");
+    background-size:260px 260px}
+  .bg-swiss.bg-l-bullets .bg-tex,.bg-swiss.bg-l-quote .bg-tex{
+    background-image:repeating-linear-gradient(45deg, rgba(88,166,255,.045) 0 1px, transparent 1px 14px),
+      radial-gradient(rgba(139,148,158,.16) 1px, transparent 1.4px);
+    background-size:auto, 22px 22px}
+  /* Swiss geometry: anchor-colour block aligned to the grid, variant per page */
+  .bg-swiss .bg-geo{right:0; top:0; width:30%; height:100%;
+    background:linear-gradient(180deg, color-mix(in srgb, var(--ac,#58a6ff) 17%, transparent), color-mix(in srgb, var(--ac,#58a6ff) 5%, transparent));
+    border-left:1px solid color-mix(in srgb, var(--ac,#58a6ff) 38%, transparent);
+    animation:bgFloat 16s ease-in-out infinite alternate}
+  .bg-swiss.bg-v1 .bg-geo{clip-path:polygon(22% 0, 100% 0, 100% 100%, 0 100%)}
+  .bg-swiss.bg-v2 .bg-geo{top:auto; bottom:0; width:100%; height:24%; border-left:0;
+    border-top:1px solid color-mix(in srgb, var(--ac,#58a6ff) 38%, transparent);
+    background:linear-gradient(90deg, color-mix(in srgb, var(--ac,#58a6ff) 15%, transparent), color-mix(in srgb, var(--ac,#58a6ff) 4%, transparent))}
+  .bg-swiss.bg-v3 .bg-geo{width:19%; background:color-mix(in srgb, var(--ac,#58a6ff) 20%, transparent)}
+  .bg-swiss .bg-geo2{right:-13%; bottom:-30%; width:44cqw; height:44cqw; border-radius:50%;
+    border:1.5px solid color-mix(in srgb, var(--ac,#58a6ff) 30%, transparent);
+    box-shadow:inset 0 0 0 3.2cqw rgba(13,17,23,.0), inset 0 0 0 calc(3.2cqw + 1px) color-mix(in srgb, var(--ac,#58a6ff) 12%, transparent)}
+  .bg-swiss.bg-v2 .bg-geo2{bottom:auto; top:-32%; right:-10%}
+  .bg-swiss .bg-wm{position:absolute; right:1.5%; bottom:-9%; z-index:0;
+    font-family:var(--mono); font-weight:700; font-size:33cqw; line-height:.82; letter-spacing:-.05em;
+    color:color-mix(in srgb, var(--ac,#58a6ff) 10%, transparent)}
+  .bg-swiss .bg-code{position:absolute; left:1.1%; bottom:9%; font-family:var(--mono); font-size:1.35cqw;
+    letter-spacing:.34em; color:rgba(154,167,180,.5); writing-mode:vertical-rl}
+  /* Magazine base texture: warm paper grain + faint ruled lines + soft warm spots */
+  .bg-mag .bg-tex{
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.5'/></svg>"),
+      repeating-linear-gradient(180deg, rgba(227,201,143,.05) 0 1px, transparent 1px 34px),
+      radial-gradient(420px 240px at 88% 8%, color-mix(in srgb, var(--ac,#d29922) 13%, transparent), transparent 65%);
+    background-size:180px 180px, auto, 100% 100%;
+    opacity:.85}
+  .bg-mag.bg-l-quote .bg-tex,.bg-mag.bg-l-cover .bg-tex{
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='180' height='180' filter='url(%23n)' opacity='0.5'/></svg>"),
+      radial-gradient(rgba(227,201,143,.14) 1px, transparent 1.5px);
+    background-size:180px 180px, 26px 26px}
+  /* Magazine geometry: fluid blob + image-like offset block */
+  .bg-mag .bg-geo{right:-14%; top:-16%; width:56%; height:128%;
+    background:radial-gradient(closest-side, color-mix(in srgb, var(--ac,#d29922) 26%, transparent), color-mix(in srgb, var(--ac,#d29922) 7%, transparent) 68%, transparent);
+    border-radius:46% 54% 62% 38% / 52% 44% 56% 48%;
+    animation:bgFloat 18s ease-in-out infinite alternate}
+  .bg-mag.bg-v1 .bg-geo{right:auto; left:-16%; top:auto; bottom:-20%}
+  .bg-mag.bg-v2 .bg-geo{top:auto; bottom:-34%; right:-8%; height:90%}
+  .bg-mag .bg-geo2{right:5.5%; bottom:11%; width:23%; height:33%;
+    background:linear-gradient(165deg, color-mix(in srgb, var(--ac,#d29922) 52%, #241c12), color-mix(in srgb, var(--ac,#d29922) 18%, #171310) 72%),
+      repeating-linear-gradient(180deg, rgba(255,255,255,.09) 0 1px, transparent 1px 9px);
+    background-blend-mode:overlay; opacity:.34; transform:rotate(-2deg);
+    outline:1px solid color-mix(in srgb, var(--ac,#d29922) 35%, transparent); outline-offset:5px}
+  .bg-mag.bg-l-cover .bg-geo2,.bg-mag.bg-l-closing .bg-geo2{height:44%; width:27%}
+  .bg-mag.bg-l-kpi .bg-geo2,.bg-mag.bg-l-bars .bg-geo2,.bg-mag.bg-l-table .bg-geo2,.bg-mag.bg-l-line .bg-geo2{display:none}
+  .bg-mag .bg-wm{position:absolute; right:3%; top:-7%; z-index:0;
+    font-family:var(--serif); font-weight:600; font-size:25cqw; line-height:1; letter-spacing:.02em;
+    color:rgba(227,201,143,.075); transform:rotate(-3deg)}
+  .bg-mag .bg-code{position:absolute; right:2%; bottom:8%; font-family:var(--serif); font-style:italic;
+    font-size:1.6cqw; letter-spacing:.22em; color:rgba(227,201,143,.42)}
+  @keyframes bgFloat{from{transform:translate3d(0,0,0)} to{transform:translate3d(-1.6%,1.2%,0)}}
+  /* quiet zone: low-detail local backing behind text — not a full-page mask */
+  .bg-swiss .bg-quiet{background:
+    linear-gradient(180deg, transparent 58%, rgba(1,4,9,.30) 100%),
+    linear-gradient(90deg, rgba(10,13,18,.68) 0%, rgba(10,13,18,.36) 46%, rgba(10,13,18,0) 74%)}
+  .bg-mag .bg-quiet{background:
+    linear-gradient(180deg, transparent 58%, rgba(10,7,4,.32) 100%),
+    linear-gradient(90deg, rgba(19,15,10,.66) 0%, rgba(19,15,10,.34) 48%, rgba(19,15,10,0) 76%)}
+  .bg-l-cover .bg-quiet,.bg-l-closing .bg-quiet,.bg-l-quote .bg-quiet{background:
+    linear-gradient(180deg, transparent 55%, rgba(1,4,9,.34) 100%),
+    radial-gradient(75% 70% at 32% 46%, rgba(8,10,14,.42), transparent 72%)}
+  /* readability: soft local shadow behind type; data cards get a more solid backing */
+  .s-title,.quote-text{text-shadow:0 2px 22px rgba(0,0,0,.55)}
+  .s-sub,.bullets li{text-shadow:0 1px 12px rgba(0,0,0,.5)}
+  .slide[data-style="mag"] .kpi,.slide[data-style="mag"] .cmp,
+  .slide[data-style="mag"] .flow-step,.slide[data-style="mag"] .agenda-item{background:rgba(26,21,16,.9)}
+  .slide[data-style="swiss"] .kpi,.slide[data-style="swiss"] .cmp,
+  .slide[data-style="swiss"] .flow-step,.slide[data-style="swiss"] .agenda-item{background:rgba(13,17,23,.92)}
+  /* card covers: each card gets its own miniature pattern */
+  .preview{position:relative; overflow:hidden; isolation:isolate}
+  .preview > *:not(.pv-bg){position:relative; z-index:1}
+  .pv-bg{position:absolute; inset:0; z-index:0; overflow:hidden}
+  .pv-bg::after{content:""; position:absolute; inset:0;
+    background:linear-gradient(90deg, rgba(13,17,23,.62) 0%, rgba(13,17,23,.22) 52%, transparent 82%)}
+  .pv-mag .pv-bg::after{background:linear-gradient(90deg, rgba(19,15,10,.6) 0%, rgba(19,15,10,.2) 52%, transparent 82%)}
+  .pv-pat-0 .pv-bg{background-image:linear-gradient(rgba(88,166,255,.09) 1px, transparent 1px),linear-gradient(90deg, rgba(88,166,255,.09) 1px, transparent 1px); background-size:26px 26px}
+  .pv-pat-1 .pv-bg{background-image:radial-gradient(rgba(139,148,158,.30) 1.2px, transparent 1.7px); background-size:15px 15px; background-position:right 6px top 8px}
+  .pv-pat-2 .pv-bg{background-image:repeating-linear-gradient(45deg, color-mix(in srgb, var(--ac) 13%, transparent) 0 2px, transparent 2px 13px)}
+  .pv-pat-3 .pv-bg{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><g fill='none' stroke='%2358a6ff' stroke-opacity='0.28'><path d='M-20 170 C50 100 120 220 220 130'/><path d='M-20 135 C50 65 120 185 220 95'/><path d='M-20 100 C50 30 120 150 220 60'/></g></svg>"); background-size:200px 200px}
+  .pv-pat-4 .pv-bg{background-image:radial-gradient(circle at 88% 18%, transparent 0 26px, color-mix(in srgb, var(--ac) 32%, transparent) 26px 27px, transparent 27px 44px, color-mix(in srgb, var(--ac) 20%, transparent) 44px 45px, transparent 45px)}
+  .pv-pat-5 .pv-bg{background-image:radial-gradient(240px 130px at 92% -10%, color-mix(in srgb, var(--ac) 30%, transparent), transparent 70%),linear-gradient(rgba(88,166,255,.06) 1px, transparent 1px); background-size:auto, 100% 22px}
+  .pv-wm{position:absolute; right:8px; bottom:-16px; font-family:var(--mono); font-weight:700; font-size:62px; line-height:1;
+    color:color-mix(in srgb, var(--ac) 16%, transparent)}
+  .pv-mag .pv-wm{font-family:var(--serif); font-weight:600; color:rgba(227,201,143,.16)}
+  .pv-geo{position:absolute; right:0; top:0; width:34%; height:100%;
+    background:linear-gradient(180deg, color-mix(in srgb, var(--ac) 20%, transparent), transparent 85%);
+    border-left:1px solid color-mix(in srgb, var(--ac) 36%, transparent)}
+  .pv-mag .pv-geo{width:52%; border-left:0; border-radius:48% 0 0 55%;
+    background:radial-gradient(closest-side, color-mix(in srgb, var(--ac) 30%, transparent), transparent 72%)}
+  .pv-pat-2 .pv-geo,.pv-pat-4 .pv-geo{clip-path:polygon(28% 0, 100% 0, 100% 100%, 0 100%)}
+  .preview .pv-title{text-shadow:0 2px 14px rgba(0,0,0,.55)}
+  /* thumbnails get the same fine texture language at miniature scale */
+  .thumb .mini{background-image:radial-gradient(rgba(139,148,158,.20) 1px, transparent 1.3px),linear-gradient(rgba(88,166,255,.05) 1px, transparent 1px),linear-gradient(90deg, rgba(88,166,255,.05) 1px, transparent 1px);
+    background-size:13px 13px, 26px 26px, 26px 26px}
+  /* low power: freeze every background layer as well */
+  body.lowpower .bg-fx::after, body.lowpower .hero::after,
+  body.lowpower .slide-bg, body.lowpower .slide-bg .bg-geo,
+  body.lowpower .slide-bg .bg-geo2{animation:none !important}
+
   /* ---------- responsive ---------- */
   @media (max-width:1020px){
     .ed-layout{grid-template-columns:150px minmax(0,1fr)}
@@ -1409,8 +1576,21 @@ function toast(msg){
 function splitKV(s){ return String(s).split("|").map(function(x){ return x.trim(); }); }
 
 /* ================= 幻灯片渲染 ================= */
+/* 分层背景：底纹（bg-tex）+ 几何造型 / 巨型水印（bg-geo / bg-wm）+ quiet zone（bg-quiet），内容在最上层 */
+function bgHTML(s, idx){
+  var t = TEMPLATES[state.tplIndex];
+  var st = t ? deckStyle(t) : "swiss";
+  var wm;
+  if (st === "swiss"){ wm = String(idx + 1).padStart(2, "0"); }
+  else { wm = (s.title || s.kicker || "刊").replace(/[\[\]【】「」《》]/g, "").trim().slice(0, 2) || "刊"; }
+  var code = t ? layoutCode(t, s) : "";
+  return '<div class="slide-bg bg-' + st + ' bg-l-' + s.layout + ' bg-v' + (idx % 4) + '" aria-hidden="true">'
+    + '<span class="bg-tex"></span><span class="bg-geo"></span><span class="bg-geo2"></span>'
+    + '<span class="bg-wm">' + esc(wm) + '</span><span class="bg-code">' + esc(code) + '</span><span class="bg-quiet"></span></div>';
+}
 function slideHTML(s, deckName, idx, total){
   var ac = (TEMPLATES[state.tplIndex] ? TEMPLATES[state.tplIndex].accent : "#58a6ff");
+  var bg = bgHTML(s, idx);
   var foot = '<div class="s-foot"><span>'+esc(deckName||"")+'</span><span>'+(idx+1)+' / '+total+'</span></div>';
   var kick = s.kicker ? '<div class="s-kicker anim" style="--i:0">'+esc(s.kicker)+'</div>' : '';
   var title = s.title ? '<h3 class="s-title anim" style="--i:1">'+esc(s.title)+'</h3>' : '';
@@ -1418,7 +1598,7 @@ function slideHTML(s, deckName, idx, total){
   var body = "";
   var items = s.items || [];
   if (s.layout === "cover" || s.layout === "closing"){
-    return '<div class="cover-c" style="display:flex;flex-direction:column;justify-content:center;flex:1">'
+    return bg + '<div class="cover-c" style="display:flex;flex-direction:column;justify-content:center;flex:1">'
       + kick + title + '<div class="s-rule anim" style="--i:2"></div>' + sub + '</div>' + foot;
   }
   if (s.layout === "quote"){
@@ -1426,7 +1606,7 @@ function slideHTML(s, deckName, idx, total){
       + '<div class="quote-mark anim" style="--i:1">&ldquo;</div>'
       + '<div class="quote-text anim" style="--i:2">'+esc(s.quote||"")+'</div>'
       + '<div class="quote-from anim" style="--i:3">'+esc(s.from||"")+'</div></div>';
-    return kick + body + foot;
+    return bg + kick + body + foot;
   }
   var inner = "";
   var i, parts;
@@ -1501,7 +1681,7 @@ function slideHTML(s, deckName, idx, total){
     }).join("") + '</ul>';
   }
   body = '<div class="s-body">' + inner + '</div>';
-  return kick + title + sub + body + foot;
+  return bg + kick + title + sub + body + foot;
 }
 
 function animateSlideBits(root){
@@ -1556,8 +1736,10 @@ function renderGallery(){
       var v = parseFloat(splitKV(it)[1])||40;
       return '<i style="height:'+Math.round(v*0.34)+'px"></i>';
     }).join("") + '</div>' : "";
+    var pvWm = deckStyle(t)==="swiss" ? String(x.i+1).padStart(2,"0")
+      : (cover.title||t.name).replace(/[\[\]【】「」《》]/g,"").trim().slice(0,2);
     return '<article class="card" style="--i:'+x.i+';--ac:'+t.accent+'" data-open="'+x.i+'" tabindex="0" role="button" aria-label="使用模板：'+esc(t.name)+'">'
-      + '<div class="preview"><div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
+      + '<div class="preview pv-'+deckStyle(t)+' pv-pat-'+(x.i%6)+'"><span class="pv-bg" aria-hidden="true"><span class="pv-geo"></span><span class="pv-wm">'+esc(pvWm)+'</span></span><div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
       + '<div class="pv-title">'+esc(cover.title)+'</div>'
       + '<div class="pv-sub">'+esc(cover.sub||"")+'</div>' + barHTML + '</div>'
       + '<div class="card-body"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p>'
