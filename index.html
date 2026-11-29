@@ -252,17 +252,27 @@
   .bar-row{display:grid; grid-template-columns:minmax(9cqw,18%) 1fr minmax(6cqw,10%); align-items:center; gap:1.7cqw; font-size:2cqw}
   .bar-row .bl{color:var(--muted)}
   .bar-track{display:block; height:2.8cqw; background:rgba(48,54,61,.45); border-radius:4px; overflow:hidden}
-  /* bar-fill 必须是块级：行内 span 的 width/height 不生效，柱条会塌成 0 尺寸、只剩等长轨道 */
-  .bar-fill{display:block; height:100%; width:0; border-radius:4px; background:linear-gradient(90deg, var(--blue-deep), var(--ac,#58a6ff));
-    transition:width .6s var(--ease); transition-delay:calc(var(--i)*70ms + 120ms)}
+  /* bar-fill 必须是块级：行内 span 的 width/height 不生效，柱条会塌成 0 尺寸、只剩等长轨道。
+     终态宽度由 slideHTML 直接写进行内样式，生长用 CSS 动画从 0 涨到行内宽度（keyframes 只给 from，
+     to 取元素自身宽度）——不依赖 JS/rAF 驱动，后台标签页或 WebView 节流 rAF 时也不会停在 0 宽只剩灰色轨道 */
+  .bar-fill{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg, var(--blue-deep), var(--ac,#58a6ff));
+    animation:barGrow .6s var(--ease) backwards; animation-delay:calc(var(--i,0)*70ms + 120ms)}
+  @keyframes barGrow{from{width:0}}
   .bar-row .bv{font-family:var(--mono); text-align:right; color:var(--text)}
   .line-wrap{flex:1; display:flex; flex-direction:column; justify-content:center}
   .line-wrap svg{width:100%; height:auto; max-height:88%}
-  /* 折线描绘：dasharray / dashoffset 由 JS 按路径真实长度（getTotalLength）设置，transition 1000ms 从左到右逐步画出；节点随后逐个点亮 */
+  /* 折线描绘：path 带 pathLength="1"，dash 归一化后由 CSS 动画把 dashoffset 1→0，1000ms 从左到右逐步画出；
+     不依赖 JS 的 getTotalLength / rAF，在任何浏览器 / WebView 里都不会整线瞬间出现、也不会停在隐藏态。
+     Morph 衔接中动画被统一压住，折线直接显示终态（与 Morph「共享元素保持挂载」的处理一致） */
+  .line-path{stroke-dasharray:1; stroke-dashoffset:1; animation:pathDraw 1s var(--ease) .15s forwards}
+  @keyframes pathDraw{to{stroke-dashoffset:0}}
+  .slide.morph-on .line-path{stroke-dashoffset:0}
   .line-dot{transform-box:fill-box; transform-origin:center; animation:dotLight .3s var(--ease) backwards; animation-delay:calc(200ms + var(--i,0)*90ms)}
   @keyframes dotLight{from{opacity:0; transform:scale(.3)} to{opacity:1; transform:scale(1)}}
-  /* 左右内边距与折线绘图的 padX(38/640) 对齐，首尾标签落在首尾节点正下方 */
-  .line-labels{display:flex; justify-content:space-between; font-family:var(--mono); font-size:1.7cqw; color:var(--faint); padding:0 5.94%}
+  /* 左右内边距与折线绘图的 padX(38/640) 对齐，首尾标签落在首尾节点正下方；
+     标签提亮到 --muted 并加深色光晕，压在巨型页码水印 / 几何块上也不会被吃掉 */
+  .line-labels{display:flex; justify-content:space-between; font-family:var(--mono); font-size:1.7cqw; color:var(--muted); padding:0 5.94%;
+    position:relative; z-index:1; text-shadow:0 1px 6px rgba(1,4,9,.95), 0 0 2px rgba(1,4,9,.9)}
   .timeline{display:flex; align-items:flex-start; gap:0; margin-top:2%}
   .tl-item{flex:1; position:relative; padding:3.6cqw 1.4cqw 0 0}
   .tl-item::before{content:""; position:absolute; top:1.1cqw; left:0; right:0; height:2px; background:var(--border)}
@@ -435,7 +445,7 @@
   .lowpower .flow-arrow{animation:none !important}
   .lowpower .tbl thead tr,.lowpower .tbl tbody tr{animation:none !important}
   .lowpower .cmp.good{animation:none !important}
-  .lowpower .bar-fill{transition:none !important}
+  .lowpower .bar-fill{animation:none !important}
 
   /* ---------- publish (real links) ---------- */
   .pub-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-top:4px}
@@ -1710,13 +1720,14 @@ function slideHTML(s, deckName, idx, total){
       var mv = /^(\D*)([\d]+(?:\.\d+)?)(\D*)$/.exec(d.disp);
       var bv = mv ? '<span class="count" data-to="'+esc(mv[2])+'" data-pre="'+esc(mv[1])+'" data-suf="'+esc(mv[3])+'">'+esc(mv[1])+'0'+esc(mv[3])+'</span>' : esc(d.disp);
       return '<div class="bar-row anim" style="--i:'+(n+3)+'"><span class="bl">'+esc(d.label)+'</span>'
-        + '<span class="bar-track"><span class="bar-fill" data-w="'+w.toFixed(1)+'" style="--i:'+n+'"></span></span>'
+        + '<span class="bar-track"><span class="bar-fill" data-w="'+w.toFixed(1)+'" style="--i:'+n+';width:'+w.toFixed(1)+'%"></span></span>'
         + '<span class="bv">'+bv+'</span></div>';
     }).join("") + '</div>';
   } else if (s.layout === "line"){
     /* 折线各点高度按本页真实数值定（基线 0，最大值留 15% 余量），点上标注原始数值文本；
-       用 <path> 而非 <polyline>：path 的 getTotalLength 全浏览器可用，描绘动画不依赖 polyline 的兼容情况；
-       左右各留 padX 内边距，首尾节点与数值标签不被 SVG 边缘裁切；data-pts 供描绘动画算真实路径长度兜底 */
+       pathLength="1" 把路径长度归一化，CSS 用 dasharray/dashoffset=1 做描绘动画（见 .line-path），
+       不再依赖 polyline/path 的 getTotalLength 兼容情况；数值文本带深色描边光晕，压在水印上也可读；
+       左右各留 padX 内边距，首尾节点与数值标签不被 SVG 边缘裁切 */
     var ldata = chartData(items);
     var vmax = 0; ldata.forEach(function(d){ vmax = Math.max(vmax, d.value); });
     var max = vmax * 1.15 || 100;
@@ -1726,14 +1737,13 @@ function slideHTML(s, deckName, idx, total){
       return { x:x, y:H - d.value/max*H };
     });
     var dAttr = pts.map(function(p, n){ return (n===0?"M":"L") + p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
-    var ptsAttr = pts.map(function(p){ return p.x.toFixed(1)+","+p.y.toFixed(1); }).join(" ");
     var dots = pts.map(function(p, n){
       return '<g class="line-dot" style="--i:'+n+'"><circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4.5" fill="#0d1117" stroke="'+ac+'" stroke-width="2.5"/>'
-        + '<text x="'+p.x.toFixed(1)+'" y="'+(p.y-12).toFixed(1)+'" fill="#e6edf3" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">'+esc(ldata[n].disp)+'</text></g>';
+        + '<text x="'+p.x.toFixed(1)+'" y="'+(p.y-12).toFixed(1)+'" fill="#e6edf3" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle" paint-order="stroke" stroke="#0d1117" stroke-width="3.5" stroke-linejoin="round">'+esc(ldata[n].disp)+'</text></g>';
     }).join("");
     var labels = ldata.map(function(d){ return '<span>'+esc(d.label)+'</span>'; }).join("");
     inner = '<div class="line-wrap anim" style="--i:3"><svg viewBox="0 0 '+W+' '+(H+6)+'" preserveAspectRatio="none" aria-hidden="true">'
-      + '<path class="line-path" d="'+dAttr+'" data-pts="'+ptsAttr+'" fill="none" stroke="'+ac+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + dots + '</svg>'
+      + '<path class="line-path" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="'+dAttr+'" fill="none" stroke="'+ac+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + dots + '</svg>'
       + '<div class="line-labels">'+labels+'</div></div>';
   } else if (s.layout === "timeline"){
     inner = '<div class="timeline">' + items.map(function(it, n){
@@ -1787,36 +1797,12 @@ function easeMenu(x){
 }
 function animateSlideBits(root){
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  /* 折线描绘（path-draw 1000ms）：按路径真实长度设 dash，transition 把 dashoffset 推到 0，从左到右逐步画出。
-     长度优先 getTotalLength()，取不到时按 data-pts 的真实节点坐标逐段求和兜底——不允许因长度取不到就整线瞬间出现；
-     设完初始 dash 后强制重排一次，确保起始状态已提交，下一帧的 transition 才会被浏览器当作动画而不是合并掉。 */
+  /* 柱条生长（bar-grow 600ms）与折线描绘（path-draw 1000ms）都由 CSS 动画完成（见 .bar-fill / .line-path），
+     终态分别是行内宽度与 dashoffset 0，不需要 JS 驱动。这里只给折线留一个终态保底：
+     万一某个 WebView 把 CSS 动画整体禁掉，1.3s 后直接把 dashoffset 落到 0，保证折线不会停在隐藏态。 */
   root.querySelectorAll(".line-path").forEach(function(el){
-    var len = 0;
-    try { len = el.getTotalLength() || 0; } catch (e) { len = 0; }
-    if (!len){
-      var raw = (el.getAttribute("data-pts") || "").split(" ").filter(Boolean).map(function(s){
-        var xy = s.split(","); return { x:parseFloat(xy[0]), y:parseFloat(xy[1]) };
-      });
-      for (var i = 1; i < raw.length; i++){
-        var dx = raw[i].x - raw[i-1].x, dy = raw[i].y - raw[i-1].y;
-        len += Math.sqrt(dx*dx + dy*dy);
-      }
-    }
-    if (!len){ el.style.strokeDasharray = "none"; el.style.strokeDashoffset = "0"; return; }
-    el.style.transition = "none";
-    el.style.strokeDasharray = String(len);
-    el.style.strokeDashoffset = String(len);
     if (state.lowpower || reduce){ el.style.strokeDashoffset = "0"; return; }
-    void el.getBoundingClientRect();
-    requestAnimationFrame(function(){
-      el.style.transition = "stroke-dashoffset 1s cubic-bezier(0.22,1,0.36,1)";
-      el.style.strokeDashoffset = "0";
-    });
-  });
-  /* 柱条生长（bar-grow 600ms，逐条 stagger 70ms 由 CSS transition-delay 控制） */
-  root.querySelectorAll(".bar-fill").forEach(function(el){
-    if (state.lowpower || reduce){ el.style.width = (parseFloat(el.getAttribute("data-w"))||0) + "%"; return; }
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.style.width = (parseFloat(el.getAttribute("data-w"))||0) + "%"; }); });
+    setTimeout(function(){ el.style.strokeDashoffset = "0"; }, 1300);
   });
   /* 数字递增（counter-up 800ms，缓动 cubic-bezier(0.22,1,0.36,1)；KPI 与柱条数值共用） */
   root.querySelectorAll(".count").forEach(function(el){
