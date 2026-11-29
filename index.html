@@ -140,12 +140,15 @@
   .meta-row{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px}
   .meta-row span{font-family:var(--mono); font-size:11px; color:var(--muted); border:1px solid var(--border-soft);
     background:var(--bg); border-radius:999px; padding:2px 8px}
-  .card-actions{display:flex; gap:8px}
+  .card-actions{display:flex; gap:8px; flex-wrap:wrap}
   .btn{
     display:inline-flex; align-items:center; justify-content:center; gap:7px;
     border-radius:var(--radius); border:1px solid var(--border); background:var(--panel-3); color:var(--text);
     font-size:14px; padding:7px 14px; cursor:pointer; min-height:38px; transition:background .18s, border-color .18s, transform .12s;
   }
+  a.btn{text-decoration:none}
+  a.btn.dl-pptx{white-space:nowrap}
+  .ed-toolbar a.btn[hidden], .p-controls a[hidden]{display:none !important}
   .btn:hover{background:#2d333b}
   .btn:active{transform:scale(.97)}
   .btn.primary{background:var(--green-btn); border-color:rgba(240,246,252,.1); color:#fff; font-weight:500}
@@ -354,10 +357,14 @@
   .p-controls button{background:transparent; border:0; color:var(--text); border-radius:999px; padding:8px 13px;
     font-size:13.5px; cursor:pointer; min-height:38px; white-space:nowrap}
   .p-controls button:hover{background:rgba(88,166,255,.16)}
+  .p-controls a{display:inline-flex; align-items:center; background:transparent; border:0; color:var(--text); border-radius:999px; padding:8px 13px;
+    font-size:13.5px; cursor:pointer; min-height:38px; white-space:nowrap; text-decoration:none; box-sizing:border-box}
+  .p-controls a:hover{background:rgba(88,166,255,.16)}
   .p-controls .p-pos{font-family:var(--mono); font-size:12.5px; color:var(--muted); padding:0 8px; white-space:nowrap}
   @media (max-width:680px){
-    .p-controls{max-width:94vw; padding:5px}
+    .p-controls{max-width:94vw; padding:5px; flex-wrap:wrap; justify-content:center}
     .p-controls button{padding:7px 10px; font-size:13px}
+    .p-controls a{padding:7px 10px; font-size:13px}
     .p-controls .p-deck{display:none}
   }
   @media (hover:none){ .p-controls{opacity:1} }
@@ -700,6 +707,157 @@
   body.photo-motion-off .pv-photo img, body.lowpower .pv-photo img{transform:scale(1.06)}
   #btnMotion.on{color:var(--blue); border-color:rgba(88,166,255,.45)}
 
+  /* ---------- 场景设计语言（15 种：按 .slide 的 data-lang / data-cover / data-mv 分发） ----------
+     每种语言 = 标题字体 + kicker + 分隔线母题 + 正文变体 + 背景母题 + 动效档位；
+     新增动画只动 transform / opacity，低功耗下全部冻结 */
+  /* 1) 标题字体与 kicker */
+  .slide[data-lang="romance"] .s-title,.slide[data-lang="story"] .s-title,
+  .slide[data-lang="defense"] .s-title{font-family:var(--serif)}
+  .slide[data-lang="terminal"] .s-title{font-family:var(--mono); letter-spacing:0}
+  .slide[data-lang="terminal"] .s-kicker{font-family:var(--mono); letter-spacing:.08em}
+  .slide[data-lang="terminal"] .s-kicker::before{content:"$ "; color:var(--green)}
+  .slide[data-lang="pitch"] .s-title,.slide[data-lang="poster"] .s-title,
+  .slide[data-lang="ledger"] .s-title{font-weight:800}
+  .slide[data-lang="pitch"] .cover-c .s-title,.slide[data-lang="poster"] .cover-c .s-title,
+  .slide[data-lang="ledger"] .cover-c .s-title{font-weight:800}
+  .slide[data-lang="chalk"] .cover-c .s-title,.slide[data-cover="chalk"] .cover-c .s-title{
+    text-decoration:underline wavy rgba(230,237,243,.7); text-decoration-thickness:.04em; text-underline-offset:.16em}
+  /* 2) 分隔线 .s-rule 变体 */
+  .slide[data-lang="romance"] .s-rule{width:17cqw; height:5px; border-radius:0; position:relative;
+    background:linear-gradient(180deg, var(--ac,#58a6ff) 0 1px, transparent 1px 4px, var(--ac,#58a6ff) 4px 5px)}
+  .slide[data-lang="romance"] .s-rule::after{content:""; position:absolute; left:50%; top:50%; width:.95cqw; height:.95cqw;
+    background:var(--bg); border:1.5px solid var(--ac,#58a6ff); transform:translate(-50%,-50%) rotate(45deg)}
+  .slide[data-lang="defense"] .s-rule{width:13cqw; height:5px; border-radius:0;
+    background:linear-gradient(180deg, var(--ac,#58a6ff) 0 3px, transparent 3px 4px, var(--ac,#58a6ff) 4px 5px)}
+  .slide[data-lang="chalk"] .s-rule{width:14cqw; height:6px; border-radius:0; background:var(--ac,#58a6ff);
+    -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='6' viewBox='0 0 26 6'><path d='M0 3 Q6.5 0 13 3 T26 3' fill='none' stroke='black' stroke-width='2.2'/></svg>");
+    mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='6' viewBox='0 0 26 6'><path d='M0 3 Q6.5 0 13 3 T26 3' fill='none' stroke='black' stroke-width='2.2'/></svg>");
+    -webkit-mask-repeat:repeat-x; mask-repeat:repeat-x; -webkit-mask-size:auto 100%; mask-size:auto 100%}
+  .slide[data-lang="terminal"] .s-rule{width:auto; height:auto; border-radius:0; background:transparent}
+  .slide[data-lang="terminal"] .s-rule::after{content:"$ _"; font-family:var(--mono); font-size:2.1cqw; color:var(--green)}
+  .slide[data-lang="stage"] .s-rule{width:21cqw; height:6px; border-radius:99px;
+    background:linear-gradient(90deg, transparent, var(--ac,#58a6ff) 22%, var(--ac,#58a6ff) 78%, transparent);
+    box-shadow:0 0 18px color-mix(in srgb, var(--ac,#58a6ff) 55%, transparent)}
+  .slide[data-lang="ledger"] .s-rule{width:12cqw; height:7px; border-radius:0;
+    background:linear-gradient(180deg, var(--ac,#58a6ff) 0 4px, transparent 4px 6px, color-mix(in srgb, var(--ac,#58a6ff) 55%, transparent) 6px 7px)}
+  /* 3) 封面母题元素 .s-motif（封面分隔线下的一条母题带；split 构图时变右侧面板） */
+  .s-motif{width:17cqw; height:1.6cqw; margin-top:.6cqw; opacity:.85; flex:none;
+    background:linear-gradient(90deg, var(--ac,#58a6ff), transparent)}
+  .s-motif.motif-terminal{background:repeating-linear-gradient(90deg, rgba(63,185,80,.55) 0 2px, transparent 2px 6px)}
+  .s-motif.motif-chalk{background:var(--ac,#58a6ff);
+    -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='6' viewBox='0 0 26 6'><path d='M0 3 Q6.5 0 13 3 T26 3' fill='none' stroke='black' stroke-width='2.2'/></svg>");
+    mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='6' viewBox='0 0 26 6'><path d='M0 3 Q6.5 0 13 3 T26 3' fill='none' stroke='black' stroke-width='2.2'/></svg>");
+    -webkit-mask-repeat:repeat-x; mask-repeat:repeat-x; -webkit-mask-size:auto 100%; mask-size:auto 100%}
+  .s-motif.motif-romance{background:linear-gradient(180deg, transparent 0 40%, var(--ac,#58a6ff) 40% 60%, transparent 60% 100%)}
+  .s-motif.motif-stage{background:radial-gradient(50% 100% at 50% 0%, color-mix(in srgb, var(--ac,#58a6ff) 45%, transparent), transparent 75%)}
+  .s-motif.motif-journey{height:.55cqw; background:repeating-linear-gradient(90deg, var(--ac,#58a6ff) 0 10px, transparent 10px 18px)}
+  .s-motif.motif-ledger{background:linear-gradient(90deg, var(--ac,#58a6ff) 0 58%, color-mix(in srgb, var(--ac,#58a6ff) 30%, transparent) 58% 100%)}
+  .s-motif.motif-defense{background:linear-gradient(90deg, var(--ac,#58a6ff), color-mix(in srgb, var(--ac,#58a6ff) 35%, transparent))}
+  .s-motif.motif-year{background:repeating-linear-gradient(90deg, var(--ac,#58a6ff) 0 1px, transparent 1px 12px)}
+  .s-motif.motif-poster{background-image:radial-gradient(color-mix(in srgb, var(--ac,#58a6ff) 65%, transparent) 1.5px, transparent 2.1px); background-size:9px 100%}
+  .s-motif.motif-story{background:linear-gradient(180deg, transparent 0 42%, var(--ac,#58a6ff) 42% 58%, transparent 58% 100%)}
+  /* 4) 封面构图（按 data-cover） */
+  .slide[data-cover="center"] .cover-c{align-items:center; text-align:center}
+  .slide[data-cover="center"] .cover-c .s-sub{margin-left:auto; margin-right:auto}
+  .slide[data-cover="split"] .cover-c .s-title,.slide[data-cover="split"] .cover-c .s-sub{max-width:66%}
+  .slide[data-cover="split"] .s-motif{position:absolute; right:0; top:22%; width:26%; height:56%; margin:0; opacity:.95;
+    border:1px solid color-mix(in srgb, var(--ac,#58a6ff) 42%, transparent); background-color:rgba(13,17,23,.38); background-size:auto}
+  .slide[data-cover="window"] .cover-c{border:1px solid var(--border); border-radius:8px; padding:6.5% 6% 4.5%;
+    background:rgba(1,4,9,.35)}
+  .slide[data-cover="window"] .cover-c::before{content:""; position:absolute; top:0; left:0; right:0; height:3.4cqw;
+    border-bottom:1px solid var(--border-soft);
+    background-image:
+      radial-gradient(circle at 1.8cqw 50%, #f85149 0 .55cqw, transparent .68cqw),
+      radial-gradient(circle at 3.9cqw 50%, #d29922 0 .55cqw, transparent .68cqw),
+      radial-gradient(circle at 6cqw 50%, #3fb950 0 .55cqw, transparent .68cqw)}
+  .slide[data-cover="stage"] .cover-c::after{content:""; position:absolute; top:-8%; left:50%; width:74%; height:64%;
+    transform:translateX(-50%); pointer-events:none; z-index:-1;
+    background:radial-gradient(50% 100% at 50% 0%, color-mix(in srgb, var(--ac,#58a6ff) 24%, transparent), transparent 72%)}
+  .slide[data-cover="poster"] .cover-c{justify-content:flex-start; padding-top:3.5%}
+  .slide[data-cover="poster"] .cover-c .s-title{font-size:9cqw; font-weight:800; line-height:1.08}
+  .slide[data-cover="poster"] .cover-c .s-sub{margin-top:auto; max-width:100%; width:100%;
+    border-top:2px solid var(--ac,#58a6ff); padding-top:2.2%; font-family:var(--mono); font-size:1.85cqw; color:var(--muted)}
+  /* 5) 正文变体 */
+  .bullets li.duo{display:grid; grid-template-columns:1fr 1fr; gap:2cqw}
+  .bullets li.duo::before{display:none}
+  .bullets .duo-c{border:1px solid var(--border-soft); background:rgba(22,27,34,.55);
+    border-radius:var(--radius); padding:3.5% 5%; line-height:1.55}
+  .bullets .duo-c:last-child{border-color:color-mix(in srgb, var(--ac,#58a6ff) 38%, var(--border))}
+  .slide[data-style="swiss"] .duo-c{border-radius:0}
+  .slide[data-lang="ledger"] .kpi-grid.kpi-strip{grid-template-columns:repeat(3,1fr)}
+  .kpi-grid.kpi-strip .kpi{border-radius:0; border-top:3px solid var(--ac,#58a6ff)}
+  .kpi-grid.kpi-hero .kpi .kv{font-size:7.4cqw}
+  .kpi-grid.kpi-hero .kpi{border-color:color-mix(in srgb, var(--ac,#58a6ff) 45%, var(--border))}
+  .slide[data-lang="terminal"] .bar-fill{background:transparent; border:1.5px solid var(--ac,#58a6ff)}
+  .tbl-ledger tbody tr:nth-child(even){background:rgba(230,237,243,.035)}
+  .tbl-ledger td{font-variant-numeric:tabular-nums}
+  .tl-journey .tl-item::before{background:transparent; border-top:2px dashed color-mix(in srgb, var(--ac,#58a6ff) 55%, transparent); height:0}
+  .tl-journey .tl-item::after{border-radius:0}
+  .tl-review .tl-item::after{border-radius:0}
+  .tl-review .tl-item .tt{text-transform:uppercase; letter-spacing:.14em}
+  .slide[data-lang="terminal"] .bullets li::before{content:">"; width:auto; height:auto; border-radius:0;
+    background:none; font-family:var(--mono); font-weight:700; font-size:.92em; color:var(--green); margin-top:.28em}
+  .slide[data-lang="chalk"] .bullets li::before{width:1.7cqw; height:.5cqw; border-radius:99px;
+    background:rgba(230,237,243,.9); transform:rotate(-2deg); margin-top:.72em}
+  .quote-story .quote-text{font-family:var(--serif); font-style:italic}
+  .quote-romance .quote-text{font-family:var(--serif)}
+  .flow-stage .flow-step{border-top:3px solid var(--ac,#58a6ff)}
+  .flow-pitch .flow-step .fn{font-weight:700}
+  /* 6) 背景母题 .bg-motif（每语言一种，低透明度；有实景图时隐藏，与水印同规则） */
+  .slide-bg .bg-motif{position:absolute; inset:0; pointer-events:none}
+  .slide-bg.has-photo .bg-motif{display:none}
+  .bg-motif.motif-terminal{background-image:repeating-linear-gradient(180deg, rgba(63,185,80,.05) 0 1px, transparent 1px 4px)}
+  .bg-motif.motif-chalk{background-image:
+    repeating-linear-gradient(180deg, rgba(230,237,243,.05) 0 1px, transparent 1px 34px),
+    radial-gradient(rgba(230,237,243,.10) 1px, transparent 1.6px); background-size:auto, 26px 26px}
+  .bg-motif.motif-romance{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'><g fill='none' stroke='%23db61a2' stroke-opacity='0.5' stroke-width='1.4'><path d='M238 8 C190 40 150 44 118 88 C92 124 96 160 74 196'/><path d='M168 34 q14 -12 26 -10 q-4 14 -16 20'/><path d='M132 66 q16 -6 26 2 q-8 12 -22 12'/><path d='M104 116 q14 2 20 12 q-12 8 -24 2'/><circle cx='196' cy='20' r='3'/><circle cx='86' cy='168' r='2.6'/></g></svg>");
+    background-repeat:no-repeat; background-position:right top; background-size:44% auto;
+    box-shadow:inset 0 0 0 12px transparent, inset 0 0 0 13px color-mix(in srgb, var(--ac,#58a6ff) 22%, transparent)}
+  .bg-motif.motif-stage{background:radial-gradient(58% 46% at 50% 0%, color-mix(in srgb, var(--ac,#58a6ff) 13%, transparent), transparent 70%)}
+  .bg-motif.motif-journey{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='120' viewBox='0 0 640 120'><g fill='none' stroke='%2358a6ff' stroke-opacity='0.45'><path d='M-10 84 C120 30 240 110 360 62 C460 24 560 66 650 40' stroke-width='2' stroke-dasharray='7 7'/><circle cx='120' cy='52' r='4'/><circle cx='360' cy='62' r='4'/><circle cx='560' cy='52' r='4'/></g></svg>");
+    background-repeat:no-repeat; background-position:center 64%; background-size:100% auto}
+  .bg-motif.motif-defense{background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--ac,#58a6ff) 45%, transparent) 0 16%, transparent 16%),
+    linear-gradient(90deg, rgba(154,167,180,.22) 0 100%);
+    background-size:100% 2px, 100% 1px; background-position:left 6.5% bottom 9.5%, left 0 bottom 9.5%; background-repeat:no-repeat}
+  .bg-motif.motif-ledger{background-image:repeating-linear-gradient(90deg, rgba(88,166,255,.05) 0 1px, transparent 1px 12.5%)}
+  .bg-motif.motif-year{background-image:repeating-linear-gradient(90deg, color-mix(in srgb, var(--ac,#58a6ff) 40%, transparent) 0 1px, transparent 1px 26px);
+    background-size:100% 12px; background-position:bottom left; background-repeat:no-repeat}
+  .bg-motif.motif-story{background-image:linear-gradient(90deg, transparent 0 calc(5.2% - 1px), color-mix(in srgb, var(--ac,#58a6ff) 32%, transparent) calc(5.2% - 1px) 5.2%, transparent 5.2%)}
+  .bg-motif.motif-training{background-image:repeating-linear-gradient(180deg, rgba(88,166,255,.06) 0 1px, transparent 1px 30px)}
+  .bg-motif.motif-pitch{background:linear-gradient(115deg, transparent 63%, color-mix(in srgb, var(--ac,#58a6ff) 10%, transparent) 63% 79%, transparent 79%)}
+  .bg-motif.motif-review{background-image:linear-gradient(90deg, transparent 0 calc(3.1% - 1px), color-mix(in srgb, var(--ac,#58a6ff) 34%, transparent) calc(3.1% - 1px) calc(3.1% + 1px), transparent calc(3.1% + 1px))}
+  .bg-motif.motif-poster{background-image:radial-gradient(rgba(139,148,158,.20) 1.5px, transparent 2.1px);
+    background-size:18px 18px; background-position:right top}
+  .bg-motif.motif-profile{background:linear-gradient(90deg, color-mix(in srgb, var(--ac,#58a6ff) 20%, transparent) 0 4.4%, transparent 4.4%)}
+  /* 7) 五档动效（std 沿用现有 rise；其余档位覆盖 .slide .anim，只动 transform / opacity） */
+  @keyframes fadeOnly{from{opacity:0} to{opacity:1}}
+  @keyframes typeIn{from{opacity:0} to{opacity:1}}
+  @keyframes snapIn{from{opacity:0; transform:translateY(6px) scale(.97)} to{opacity:1; transform:none}}
+  @keyframes sweepIn{from{opacity:0; transform:translateX(-2.5cqw)} to{opacity:1; transform:none}}
+  @keyframes sweepTitle{from{opacity:0; transform:translateX(-4cqw)} to{opacity:1; transform:none}}
+  .slide[data-mv="soft"] .anim{animation:fadeOnly .5s var(--ease) backwards; animation-delay:calc(var(--i,0)*100ms + 40ms)}
+  .slide[data-mv="type"] .anim{animation:typeIn .12s var(--ease) backwards; animation-delay:calc(var(--i,0)*40ms + 20ms)}
+  .slide[data-mv="snap"] .anim{animation:snapIn .18s var(--ease) backwards; animation-delay:calc(var(--i,0)*50ms + 30ms)}
+  .slide[data-mv="sweep"] .anim{animation:sweepIn .3s var(--ease) backwards; animation-delay:calc(var(--i,0)*70ms + 40ms)}
+  .slide[data-mv="sweep"] .cover-c .s-title{animation:sweepTitle .45s var(--ease) backwards}
+  .slide[data-mv="snap"] .bar-fill{animation-duration:.4s}
+  .slide[data-mv="soft"] .bar-fill{animation-duration:.8s}
+  .slide[data-mv="type"] .bar-fill{animation-duration:.3s}
+  .slide[data-mv="snap"] .line-path{animation-duration:.6s}
+  .slide[data-mv="soft"] .line-path{animation-duration:1.4s}
+  .slide[data-mv="type"] .line-path{animation-duration:.4s}
+  /* 低功耗：冻结场景新增动画 */
+  .lowpower .bg-motif,.lowpower .s-motif{animation:none !important}
+  /* 8) 模板卡片：语言标签 + 封面构图 + 标题字体按语言走 */
+  .meta-row span.style-tag.lang{color:var(--cyan); border-color:rgba(57,197,207,.42)}
+  .card.sc-romance .pv-title,.card.sc-story .pv-title,.card.sc-defense .pv-title{font-family:var(--serif)}
+  .card.sc-terminal .pv-title{font-family:var(--mono); font-size:16.5px}
+  .card.sc-terminal .pv-kicker::before{content:"$ "}
+  .preview.pv-cover-center{text-align:center}
+  .preview.pv-cover-poster .pv-title{font-size:23px; font-weight:800}
+  .preview.pv-cover-window .pv-title{font-family:var(--mono)}
+
   /* ---------- responsive ---------- */
   @media (max-width:1020px){
     .ed-layout{grid-template-columns:150px minmax(0,1fr)}
@@ -795,6 +953,7 @@
       <button class="btn sm" id="btnDown" type="button">↓ 下移</button>
       <span class="sep"></span>
       <button class="btn sm" id="btnDownload" type="button">下载 HTML</button>
+      <a class="btn sm dl-pptx" id="btnPptx" href="#" download hidden>↓ 下载 PPTX</a>
       <button class="btn sm blue" id="btnPresent" type="button">▶ 开始放映</button>
     </div>
     <div class="ed-layout">
@@ -927,6 +1086,7 @@
     <button id="pNext" type="button">下一页 →</button>
     <button id="pPresenter" type="button">演讲者 (P)</button>
     <button id="pLow" type="button">低功耗 (B)</button>
+    <a id="pPptx" href="#" download hidden>↓ 下载 PPTX</a>
     <button id="pExit" type="button">退出 (Esc)</button>
   </div>
 </div>
@@ -969,6 +1129,78 @@ var DECK_STYLE = {
   "wedding":"mag","travel-plan":"mag","job-interview":"mag","club-recruitment":"mag","charity-event":"mag","reading-club":"mag",
   "blank":"mag"
 };
+/* ================= 场景设计语言（15 种：每套模板按场景单独设计，不再共用一个模子） =================
+   lang 场景语言（标题字体 / kicker / 分隔线母题 / 正文变体 / 背景母题）· cover 封面构图 · mv 动效档位；
+   落在 .slide 的 data-lang / data-cover / data-mv 三个属性上，CSS 按属性分发 */
+var SCENE = {
+"work-report":{lang:"report",cover:"left",mv:"std"},
+"weekly-report":{lang:"report",cover:"left",mv:"snap"},
+"monthly-review":{lang:"report",cover:"split",mv:"std"},
+"job-review":{lang:"review",cover:"left",mv:"std"},
+"performance-review":{lang:"review",cover:"center",mv:"soft"},
+"project-kickoff":{lang:"pitch",cover:"left",mv:"std"},
+"project-closeout":{lang:"review",cover:"split",mv:"std"},
+"requirement-review":{lang:"review",cover:"left",mv:"snap"},
+"solution-proposal":{lang:"pitch",cover:"split",mv:"std"},
+"cross-team-collab":{lang:"review",cover:"split",mv:"std"},
+"thesis-proposal":{lang:"defense",cover:"left",mv:"std"},
+"academic-defense":{lang:"defense",cover:"center",mv:"std"},
+"graduation-design":{lang:"defense",cover:"split",mv:"std"},
+"research-fund":{lang:"defense",cover:"left",mv:"sweep"},
+"literature-review":{lang:"story",cover:"left",mv:"std"},
+"experiment-progress":{lang:"terminal",cover:"window",mv:"type"},
+"course-project":{lang:"terminal",cover:"window",mv:"snap"},
+"exam-review":{lang:"chalk",cover:"chalk",mv:"std"},
+"book-report":{lang:"story",cover:"left",mv:"soft"},
+"academic-poster":{lang:"terminal",cover:"window",mv:"std"},
+"teaching":{lang:"chalk",cover:"chalk",mv:"soft"},
+"demo-lesson":{lang:"chalk",cover:"chalk",mv:"snap"},
+"parent-meeting":{lang:"training",cover:"center",mv:"soft"},
+"class-meeting":{lang:"training",cover:"poster",mv:"std"},
+"lab-class":{lang:"chalk",cover:"chalk",mv:"std"},
+"online-course":{lang:"chalk",cover:"chalk",mv:"soft"},
+"onboarding-training":{lang:"training",cover:"left",mv:"std"},
+"skills-training":{lang:"training",cover:"left",mv:"snap"},
+"safety-training":{lang:"training",cover:"poster",mv:"snap"},
+"market-analysis":{lang:"ledger",cover:"split",mv:"std"},
+"competitor-analysis":{lang:"ledger",cover:"split",mv:"std"},
+"marketing-plan":{lang:"ledger",cover:"left",mv:"sweep"},
+"brand-intro":{lang:"stage",cover:"stage",mv:"soft"},
+"sales-report":{lang:"ledger",cover:"left",mv:"snap"},
+"client-proposal":{lang:"pitch",cover:"center",mv:"std"},
+"franchise-pitch":{lang:"stage",cover:"stage",mv:"sweep"},
+"startup-roadshow":{lang:"stage",cover:"stage",mv:"snap"},
+"product-launch":{lang:"stage",cover:"stage",mv:"sweep"},
+"project-pitch":{lang:"pitch",cover:"split",mv:"snap"},
+"year-review":{lang:"year",cover:"center",mv:"sweep"},
+"tech-talk":{lang:"terminal",cover:"window",mv:"type"},
+"book-sharing":{lang:"story",cover:"center",mv:"soft"},
+"wedding":{lang:"romance",cover:"center",mv:"soft"},
+"travel-plan":{lang:"journey",cover:"split",mv:"sweep"},
+"resume":{lang:"profile",cover:"split",mv:"std"},
+"job-interview":{lang:"profile",cover:"left",mv:"snap"},
+"club-recruitment":{lang:"poster",cover:"poster",mv:"snap"},
+"charity-event":{lang:"poster",cover:"poster",mv:"soft"},
+"reading-club":{lang:"story",cover:"center",mv:"soft"},
+"family-finance":{lang:"ledger",cover:"center",mv:"soft"},
+"blank":{lang:"story",cover:"left",mv:"std"}
+};
+var LANG_NAME = {report:"汇报风",defense:"学术风",chalk:"黑板风",terminal:"终端风",stage:"舞台风",
+pitch:"路演风",ledger:"账本风",review:"复盘风",training:"培训风",romance:"婚礼风",
+journey:"旅程风",story:"书香风",profile:"简历风",poster:"海报风",year:"年鉴风"};
+function sceneOf(t){
+  return (t && SCENE[t.id]) || {lang:"report", cover:"left", mv:"std"};
+}
+/* 动效文案 = 版式配方 RECIPE + 场景档位（std 只用配方；其余档位追加各自的节奏说明） */
+function motionFor(t, s){
+  var base = RECIPE[s.layout] || RECIPE.bullets;
+  var mv = sceneOf(t).mv;
+  if (mv === "soft") return base + " · 柔和淡入 500ms · stagger 100ms · 无上浮";
+  if (mv === "snap") return base + " · 快进 180ms · stagger 50ms · 轻缩放";
+  if (mv === "sweep") return base + " · 扫入 300ms · 封面聚光灯 450ms";
+  if (mv === "type") return base + " · 终端式淡入 120ms · stagger 40ms · 无位移";
+  return base;
+}
 var SWISS_CODE = { cover:"S01", agenda:"S02", bullets:"S03", kpi:"S04", bars:"S05", line:"S06",
   timeline:"S07", compare:"S08", flow:"S09", table:"S10", quote:"S11", closing:"S22" };
 var MAG_CODE = { cover:"M01", agenda:"M02", bullets:"M03", quote:"M04", kpi:"M05", bars:"M06",
@@ -1034,7 +1266,7 @@ function slideNote(s, next, totalCount, mins){
     trans: next ? ("收住本页结论，一句带过，转到下一页「" + (next.title || "下一页") + "」") : "最后一页：致谢，留出答疑时间，不再引入新内容",
     plan: per >= 1 ? ("约 " + per.toFixed(1) + " 分钟") : ("约 " + Math.round(per * 60) + " 秒"),
     nextTitle: next ? (next.title || "") : "（结束）",
-    motion: RECIPE[s.layout] || RECIPE.bullets
+    motion: motionFor(TEMPLATES[state.tplIndex], s)
   };
 }
 
@@ -1753,6 +1985,7 @@ function photoErr(img){
 function bgHTML(s, idx){
   var t = TEMPLATES[state.tplIndex];
   var st = t ? deckStyle(t) : "swiss";
+  var lang = sceneOf(t).lang;
   var wm;
   if (st === "swiss"){ wm = String(idx + 1).padStart(2, "0"); }
   else { wm = (s.title || s.kicker || "刊").replace(/[\[\]【】「」《》]/g, "").trim().slice(0, 2) || "刊"; }
@@ -1762,10 +1995,12 @@ function bgHTML(s, idx){
   return '<div class="slide-bg bg-' + st + ' bg-l-' + s.layout + ' bg-v' + (idx % 4) + (url ? ' has-photo' : '') + '" aria-hidden="true">'
     + photo
     + '<span class="bg-tex"></span><span class="bg-geo"></span><span class="bg-geo2"></span>'
-    + '<span class="bg-wm">' + esc(wm) + '</span><span class="bg-code">' + esc(code) + '</span><span class="bg-quiet"></span></div>';
+    + '<span class="bg-wm">' + esc(wm) + '</span><span class="bg-code">' + esc(code) + '</span><span class="bg-quiet"></span>'
+    + '<span class="bg-motif motif-' + lang + '"></span></div>';
 }
 function slideHTML(s, deckName, idx, total){
   var ac = (TEMPLATES[state.tplIndex] ? TEMPLATES[state.tplIndex].accent : "#58a6ff");
+  var lang = sceneOf(TEMPLATES[state.tplIndex]).lang;
   var bg = bgHTML(s, idx);
   var foot = '<div class="s-foot"><span>'+esc(deckName||"")+'</span><span>'+(idx+1)+' / '+total+'</span></div>';
   var kick = s.kicker ? '<div class="s-kicker anim" style="--i:0">'+esc(s.kicker)+'</div>' : '';
@@ -1775,10 +2010,10 @@ function slideHTML(s, deckName, idx, total){
   var items = s.items || [];
   if (s.layout === "cover" || s.layout === "closing"){
     return bg + '<div class="cover-c" style="display:flex;flex-direction:column;justify-content:center;flex:1">'
-      + kick + title + '<div class="s-rule"></div>' + sub + '</div>' + foot;
+      + kick + title + '<div class="s-rule"></div><div class="s-motif motif-' + lang + '"></div>' + sub + '</div>' + foot;
   }
   if (s.layout === "quote"){
-    body = '<div class="quote-c" style="display:flex;flex-direction:column;justify-content:center;flex:1">'
+    body = '<div class="quote-c quote-' + lang + '" style="display:flex;flex-direction:column;justify-content:center;flex:1">'
       + '<div class="quote-mark anim" style="--i:1">&ldquo;</div>'
       + '<div class="quote-text anim" style="--i:2">'+esc(s.quote||"")+'</div>'
       + '<div class="quote-from anim" style="--i:3">'+esc(s.from||"")+'</div></div>';
@@ -1793,7 +2028,8 @@ function slideHTML(s, deckName, idx, total){
         +'</span><span class="at">'+esc(p[0])+'</span>'+(p[1]?'<span class="ad">'+esc(p[1])+'</span>':'')+'</div>';
     }).join("") + '</div>';
   } else if (s.layout === "kpi"){
-    inner = '<div class="kpi-grid">' + items.map(function(it, n){
+    var kpiCls = lang === "ledger" ? " kpi-strip" : (lang === "pitch" ? " kpi-hero" : "");
+    inner = '<div class="kpi-grid' + kpiCls + '">' + items.map(function(it, n){
       var p = splitKV(it);
       var cls = (p[3]||"").indexOf("↓")>-1 ? "down" : ((p[3]||"").indexOf("↑")>-1 ? "up" : "flat");
       return '<div class="kpi anim" style="--i:'+(n+3)+'"><div class="kv"><span class="count" data-to="'+esc(p[0])+'">0</span><em>'+esc(p[1]||"")+'</em></div>'
@@ -1825,16 +2061,22 @@ function slideHTML(s, deckName, idx, total){
       return { x:x, y:H - d.value/max*H };
     });
     var dAttr = pts.map(function(p, n){ return (n===0?"M":"L") + p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
+    /* 账本 / 书香：折线下方加面积填充（同点列闭合到基线，accent 10% 透明） */
+    var areaPath = "";
+    if ((lang === "ledger" || lang === "story") && pts.length > 1){
+      areaPath = '<path class="line-area" d="' + dAttr + " L" + pts[pts.length-1].x.toFixed(1) + "," + H + " L" + pts[0].x.toFixed(1) + "," + H + ' Z" fill="' + ac + '" fill-opacity="0.1" stroke="none"/>';
+    }
     var dots = pts.map(function(p, n){
       return '<g class="line-dot" style="--i:'+n+'"><circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4.5" fill="#0d1117" stroke="'+ac+'" stroke-width="2.5"/>'
         + '<text x="'+p.x.toFixed(1)+'" y="'+(p.y-12).toFixed(1)+'" fill="#e6edf3" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle" paint-order="stroke" stroke="#0d1117" stroke-width="3.5" stroke-linejoin="round">'+esc(ldata[n].disp)+'</text></g>';
     }).join("");
     var labels = ldata.map(function(d){ return '<span>'+esc(d.label)+'</span>'; }).join("");
     inner = '<div class="line-wrap anim" style="--i:3"><svg viewBox="0 0 '+W+' '+(H+6)+'" preserveAspectRatio="none" aria-hidden="true">'
+      + areaPath
       + '<path class="line-path" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="'+dAttr+'" fill="none" stroke="'+ac+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + dots + '</svg>'
       + '<div class="line-labels">'+labels+'</div></div>';
   } else if (s.layout === "timeline"){
-    inner = '<div class="timeline">' + items.map(function(it, n){
+    inner = '<div class="timeline tl-' + lang + '">' + items.map(function(it, n){
       var p = splitKV(it);
       return '<div class="tl-item anim" style="--i:'+(n+3)+'"><div class="tt">'+esc(p[0])+'</div><div class="th">'+esc(p[1]||"")+'</div>'
         + (p[2]?'<div class="td">'+esc(p[2])+'</div>':'') + '</div>';
@@ -1847,7 +2089,7 @@ function slideHTML(s, deckName, idx, total){
     }
     inner = '<div class="compare">' + cmpBox(s.left,"bad") + cmpBox(s.right,"good") + '</div>';
   } else if (s.layout === "flow"){
-    inner = '<div class="flow">' + items.map(function(it, n){
+    inner = '<div class="flow flow-' + lang + '">' + items.map(function(it, n){
       var p = splitKV(it);
       return (n>0?'<span class="flow-arrow" style="--i:'+(n+2)+'">→</span>':'')
         + '<div class="flow-step anim" style="--i:'+(n+3)+'"><div class="fn">STEP '+String(n+1).padStart(2,"0")+'</div>'
@@ -1857,16 +2099,32 @@ function slideHTML(s, deckName, idx, total){
     var rows = items.map(function(it){ return String(it).split(",").map(function(c){ return c.trim(); }); });
     var head = rows.length ? rows[0] : [];
     var bodyRows = rows.slice(1);
-    inner = '<div style="overflow-x:auto"><table class="tbl"><thead><tr>'
+    inner = '<div style="overflow-x:auto"><table class="tbl tbl-' + lang + '"><thead><tr>'
       + head.map(function(h, n){ return '<th class="'+(n>0?"num":"")+'">'+esc(h)+'</th>'; }).join("")
       + '</tr></thead><tbody>'
       + bodyRows.map(function(r, ri){ return '<tr style="--i:'+ri+'">'+r.map(function(c, n){ return '<td class="'+(n>0?"num":"")+'">'+esc(c)+'</td>'; }).join("")+'</tr>'; }).join("")
       + '</tbody></table></div>';
   } else { /* bullets 默认 */
-    inner = '<ul class="bullets">' + items.map(function(it, n){
+    /* 汇报 / 复盘 / 路演 / 账本：连续的「左：…」「右：…」或「对比：…」「不做…」成对条目渲染为左右双栏
+       （文字一字不改，只换排布）；其余条目保持单列 */
+    var duoLang = (lang === "report" || lang === "review" || lang === "pitch" || lang === "ledger");
+    function bulletCell(it){
       var p = String(it).split("｜");
-      return '<li class="anim" style="--i:'+(n+3)+'"><span>'+(p[1]?'<b>'+esc(p[0])+'</b> — '+esc(p[1]):esc(p[0]))+'</span></li>';
-    }).join("") + '</ul>';
+      return (p[1] ? '<b>' + esc(p[0]) + '</b> — ' + esc(p[1]) : esc(p[0]));
+    }
+    var lis = "", bi = 0;
+    while (bi < items.length){
+      var curIt = String(items[bi]), nxtIt = bi + 1 < items.length ? String(items[bi + 1]) : "";
+      if (duoLang && /^(左|对比)：/.test(curIt) && /^(右|不做)/.test(nxtIt)){
+        lis += '<li class="anim duo" style="--i:' + (bi + 3) + '"><span class="duo-c">' + bulletCell(curIt)
+          + '</span><span class="duo-c">' + bulletCell(nxtIt) + '</span></li>';
+        bi += 2;
+      } else {
+        lis += '<li class="anim" style="--i:' + (bi + 3) + '"><span>' + bulletCell(items[bi]) + '</span></li>';
+        bi++;
+      }
+    }
+    inner = '<ul class="bullets">' + lis + '</ul>';
   }
   body = '<div class="s-body">' + inner + '</div>';
   return bg + kick + title + sub + body + foot;
@@ -1942,17 +2200,21 @@ function renderGallery(){
       : (cover.title||t.name).replace(/[\[\]【】「」《》]/g,"").trim().slice(0,2);
     var pvUrl = realBgURL(t);
     var pvPhoto = pvUrl ? photoHTML(pvUrl, "pv-photo", true) : "";
-    return '<article class="card" style="--i:'+x.i+';--ac:'+t.accent+'" data-open="'+x.i+'" tabindex="0" role="button" aria-label="使用模板：'+esc(t.name)+'">'
-      + '<div class="preview pv-'+deckStyle(t)+' pv-pat-'+(x.i%6)+(pvUrl?' has-photo':'')+'"><span class="pv-bg" aria-hidden="true">'+pvPhoto+'<span class="pv-geo"></span><span class="pv-wm">'+esc(pvWm)+'</span></span><div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
+    var sc = sceneOf(t);
+    return '<article class="card sc-'+sc.lang+'" style="--i:'+x.i+';--ac:'+t.accent+'" data-open="'+x.i+'" tabindex="0" role="button" aria-label="使用模板：'+esc(t.name)+'">'
+      + '<div class="preview pv-'+deckStyle(t)+' pv-pat-'+(x.i%6)+' pv-cover-'+sc.cover+(pvUrl?' has-photo':'')+'"><span class="pv-bg" aria-hidden="true">'+pvPhoto+'<span class="pv-geo"></span><span class="pv-wm">'+esc(pvWm)+'</span></span><div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
       + '<div class="pv-title">'+esc(cover.title)+'</div>'
       + '<div class="pv-sub">'+esc(cover.sub||"")+'</div>' + barHTML + '</div>'
       + '<div class="card-body"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p>'
       + '<div class="meta-row"><span>'+esc(t.scene)+'</span><span>'+t.slides.length+' 页</span>'
       + (t.id==="blank" ? '<span class="style-tag mag">空白 · 自由创作</span>'
-        : '<span class="style-tag '+deckStyle(t)+'">'+(deckStyle(t)==="swiss" ? "瑞士风 · S01–S22" : "电子杂志风 · M01–M10")+'</span>') + '<span>'
+        : '<span class="style-tag '+deckStyle(t)+'">'+(deckStyle(t)==="swiss" ? "瑞士风 · S01–S22" : "电子杂志风 · M01–M10")+'</span>')
+      + '<span class="style-tag lang">'+esc(LANG_NAME[sc.lang]||"")+'</span>' + '<span>'
       + t.slides.map(function(s){ return LAYOUTS[s.layout]; }).filter(function(v,i,a){ return a.indexOf(v)===i; }).length + ' 种版式</span></div>'
       + '<div class="card-actions"><button type="button" class="btn primary" data-use="'+x.i+'">使用这套模板</button>'
-      + '<button type="button" class="btn ghost" data-preview="'+x.i+'">直接放映</button></div></div></article>';
+      + '<button type="button" class="btn ghost" data-preview="'+x.i+'">直接放映</button>'
+      + (t.id==="blank" ? '' : '<a class="btn dl-pptx" href="downloads/'+esc(t.id)+'.pptx" download="'+esc(t.id)+'.pptx" data-dl="'+x.i+'" aria-label="下载 '+esc(t.name)+' 的 PPTX 文件">↓ 下载 PPTX</a>')
+      + '</div></div></article>';
   }).join("");
   /* 鼠标追随光晕 */
   $("galleryGrid").querySelectorAll(".card").forEach(function(card){
@@ -1961,7 +2223,10 @@ function renderGallery(){
       card.style.setProperty("--mx", ((e.clientX-r.left)/r.width*100)+"%");
       card.style.setProperty("--my", ((e.clientY-r.top)/r.height*100)+"%");
     });
-    card.addEventListener("keydown", function(e){ if (e.key==="Enter") openTemplate(parseInt(card.getAttribute("data-open"),10), false); });
+    card.addEventListener("keydown", function(e){ if (e.key==="Enter" && e.target===card) openTemplate(parseInt(card.getAttribute("data-open"),10), false); });
+  });
+  $("galleryGrid").querySelectorAll("[data-dl]").forEach(function(a){
+    a.addEventListener("click", function(e){ e.stopPropagation(); });
   });
   $("galleryGrid").querySelectorAll("[data-use]").forEach(function(b){
     b.addEventListener("click", function(e){ e.stopPropagation(); openTemplate(parseInt(b.getAttribute("data-use"),10), false); });
@@ -1971,7 +2236,7 @@ function renderGallery(){
   });
   $("galleryGrid").querySelectorAll(".card").forEach(function(card){
     card.addEventListener("click", function(e){
-      if (e.target.closest("button")) return;
+      if (e.target.closest("button, a")) return;
       openTemplate(parseInt(card.getAttribute("data-open"),10), false);
     });
   });
@@ -1979,6 +2244,16 @@ function renderGallery(){
 
 /* ================= 编辑器 ================= */
 function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
+function syncPptxLinks(){
+  var t = TEMPLATES[state.tplIndex];
+  var show = !!(t && t.id !== "blank");
+  ["btnPptx","pPptx"].forEach(function(id){
+    var a = $(id); if (!a) return;
+    a.hidden = !show;
+    if (show){ a.setAttribute("href", "downloads/" + t.id + ".pptx"); a.setAttribute("download", t.id + ".pptx"); }
+    else { a.removeAttribute("href"); a.removeAttribute("download"); }
+  });
+}
 function openTemplate(i, presentNow){
   state.tplIndex = i;
   pristine = deepCopy(TEMPLATES[i].slides);
@@ -2000,7 +2275,7 @@ function curSlide(){ return state.slides[state.cur]; }
    不卸载重建 —— 旧节点原样移植进新页树，只同步文本/类名，随后 FLIP：先摆回旧位置/尺寸，
    再用 600ms transform transition 插值到新位置/尺寸；全程不碰 opacity，标题始终可见、不闪烁。
    换版式/章节/首帧 = fade 650ms（整页重挂载）。低功耗与减少动态偏好下 Morph 降级为直接换页（终态完整）。 */
-var MORPH_SEL = [".slide-bg", ".s-kicker", ".s-title", ".s-sub", ".s-rule", ".s-foot",
+var MORPH_SEL = [".slide-bg", ".s-kicker", ".s-title", ".s-sub", ".s-rule", ".s-motif", ".s-foot",
   ".quote-mark", ".quote-text", ".quote-from"];
 function morphSwap(el, html){
   var host = document.createElement("div");
@@ -2078,6 +2353,7 @@ function renderEditor(forceAnim){
   $("stage").classList.toggle("swiss", deckStyle(t) === "swiss");
   $("stage").classList.toggle("mag", deckStyle(t) === "mag");
   $("edCount").textContent = state.slides.length + " 页 · " + t.scene + " · " + (deckStyle(t) === "swiss" ? "瑞士风" : "电子杂志风");
+  syncPptxLinks();
   /* 缩略图 */
   $("thumbs").innerHTML = state.slides.map(function(s, n){
     var bars = s.layout==="bars" ? '<span class="mbars">' + (s.items||[]).slice(0,4).map(function(it){
@@ -2095,14 +2371,18 @@ function renderEditor(forceAnim){
   });
   /* 舞台 */
   var el = $("stageSlide");
+  var scEd = sceneOf(t);
   el.setAttribute("data-style", deckStyle(t));
   el.setAttribute("data-layout", layoutCode(t, curSlide()));
-  el.setAttribute("data-motion", RECIPE[curSlide().layout] || "");
+  el.setAttribute("data-lang", scEd.lang);
+  el.setAttribute("data-cover", scEd.cover);
+  el.setAttribute("data-mv", scEd.mv);
+  el.setAttribute("data-motion", motionFor(t, curSlide()));
   swapSlide(el, slideHTML(curSlide(), state.deckName, state.cur, state.slides.length));
   animateSlideBits(el);
   $("stagePos").textContent = (state.cur+1) + " / " + state.slides.length;
   $("stageProg").style.width = ((state.cur+1)/state.slides.length*100) + "%";
-  $("stageLayoutName").textContent = layoutCode(t, curSlide()) + " " + LAYOUTS[curSlide().layout] + " · " + (RECIPE[curSlide().layout] || "") + " · 切换 " + (state._trans === "morph" ? "Morph 式衔接 600ms" : "fade 650ms");
+  $("stageLayoutName").textContent = layoutCode(t, curSlide()) + " " + LAYOUTS[curSlide().layout] + " · " + motionFor(t, curSlide()) + " · 切换 " + (state._trans === "morph" ? "Morph 式衔接 600ms" : "fade 650ms");
   $("btnPrev").disabled = state.cur === 0;
   $("btnNext").disabled = state.cur === state.slides.length - 1;
   $("btnDel").disabled = state.slides.length <= 1;
@@ -2208,13 +2488,18 @@ function renderPresent(){
   $("pFrame").classList.toggle("swiss", deckStyle(t) === "swiss");
   $("pFrame").classList.toggle("mag", deckStyle(t) === "mag");
   el.style.setProperty("--ac", t.accent);
+  var scPr = sceneOf(t);
   el.setAttribute("data-style", deckStyle(t));
   el.setAttribute("data-layout", layoutCode(t, curSlide()));
-  el.setAttribute("data-motion", RECIPE[curSlide().layout] || "");
+  el.setAttribute("data-lang", scPr.lang);
+  el.setAttribute("data-cover", scPr.cover);
+  el.setAttribute("data-mv", scPr.mv);
+  el.setAttribute("data-motion", motionFor(t, curSlide()));
   swapSlide(el, slideHTML(curSlide(), state.deckName, state.cur, state.slides.length));
   animateSlideBits(el);
   $("pPos").innerHTML = (state.cur+1) + " / " + state.slides.length + '<span class="p-deck"> · ' + esc(state.deckName) + '</span>';
   $("pProg").style.width = ((state.cur+1)/state.slides.length*100) + "%";
+  syncPptxLinks();
   renderPresenter();
 }
 /* 演讲者模式：purpose / 讲述要点 / 转场 / 计划时长 / 本页动效 + 计时 */
