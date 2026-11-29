@@ -652,6 +652,54 @@
   body.lowpower .slide-bg, body.lowpower .slide-bg .bg-geo,
   body.lowpower .slide-bg .bg-geo2{animation:none !important}
 
+  /* ---------- 实景 AI 背景（封面页 + 模板卡片）：缓慢推近 / 雾流动 / 光晕呼吸 ----------
+     图片按模板 id 取 assets/images/bg-<id>.webp（源图在 ppt-website-public/images/samples/）；
+     没有图的模板不挂 .has-photo，继续用上面的分层背景。动效只动 transform / opacity。 */
+  .bg-photo{position:absolute; inset:0; z-index:0; overflow:hidden}
+  .bg-photo img{width:100%; height:100%; object-fit:cover; object-position:center; display:block;
+    transform:scale(1.04); animation:photoZoom 26s ease-in-out infinite alternate; will-change:transform}
+  @keyframes photoZoom{from{transform:scale(1.04) translate3d(0,0,0)} to{transform:scale(1.13) translate3d(-1.2%,-1%,0)}}
+  .photo-glow{position:absolute; inset:-12%; pointer-events:none;
+    background:radial-gradient(closest-side at 78% 18%, color-mix(in srgb, var(--ac,#58a6ff) 30%, rgba(255,216,160,.5)), transparent 72%);
+    opacity:.5; animation:glowBreathe 7s ease-in-out infinite alternate; will-change:transform,opacity}
+  @keyframes glowBreathe{from{opacity:.30; transform:scale(.96)} to{opacity:.62; transform:scale(1.05)}}
+  .photo-fog{position:absolute; inset:-8% -22%; pointer-events:none;
+    background:
+      radial-gradient(46% 30% at 22% 68%, rgba(235,242,250,.20), transparent 70%),
+      radial-gradient(38% 26% at 68% 30%, rgba(235,242,250,.14), transparent 70%),
+      radial-gradient(30% 22% at 88% 76%, rgba(235,242,250,.12), transparent 70%);
+    filter:blur(6px); opacity:.55; animation:fogDrift 19s ease-in-out infinite alternate; will-change:transform,opacity}
+  @keyframes fogDrift{from{transform:translate3d(-3.5%,.6%,0); opacity:.38} to{transform:translate3d(3.5%,-.6%,0); opacity:.66}}
+  .photo-shade{position:absolute; inset:0; pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(7,9,13,.28) 0%, transparent 34%, transparent 62%, rgba(7,9,13,.42) 100%),
+      linear-gradient(90deg, rgba(7,9,13,.80) 0%, rgba(7,9,13,.58) 46%, rgba(7,9,13,.16) 78%, rgba(7,9,13,.05) 100%)}
+  /* 有实景图时：压低原分层纹理 / 几何，关掉水印与代码字，quiet zone 加深保文字可读 */
+  .slide-bg.has-photo .bg-tex{opacity:.26}
+  .slide-bg.has-photo .bg-geo{opacity:.32}
+  .slide-bg.has-photo .bg-geo2,.slide-bg.has-photo .bg-wm,.slide-bg.has-photo .bg-code{display:none}
+  .slide-bg.has-photo .bg-quiet{background:
+    linear-gradient(180deg, transparent 52%, rgba(1,4,9,.38) 100%),
+    linear-gradient(90deg, rgba(7,9,13,.55) 0%, rgba(7,9,13,.30) 48%, rgba(7,9,13,0) 78%)}
+  /* 模板卡片封面图：同一套动态层，尺寸小一号 */
+  .pv-photo{position:absolute; inset:0; overflow:hidden}
+  .pv-photo img{width:100%; height:100%; object-fit:cover; object-position:center; display:block;
+    transform:scale(1.04); animation:photoZoom 24s ease-in-out infinite alternate; will-change:transform}
+  .preview.has-photo .pv-geo,.preview.has-photo .pv-wm{display:none}
+  .preview.has-photo .pv-bg::after{background:
+    linear-gradient(180deg, rgba(7,9,13,.20) 0%, transparent 38%, rgba(7,9,13,.34) 100%),
+    linear-gradient(90deg, rgba(7,9,13,.84) 0%, rgba(7,9,13,.60) 50%, rgba(7,9,13,.18) 82%)}
+  .preview.has-photo .pv-kicker,.preview.has-photo .pv-sub{text-shadow:0 1px 8px rgba(0,0,0,.85)}
+  .preview.has-photo .pv-sub{color:#c9d6e4}
+  /* 一键动效开关关掉 / 低功耗：冻结全部实景动态层，停在静态画面 */
+  body.photo-motion-off .bg-photo img, body.photo-motion-off .pv-photo img,
+  body.photo-motion-off .photo-glow, body.photo-motion-off .photo-fog,
+  body.lowpower .bg-photo img, body.lowpower .pv-photo img,
+  body.lowpower .photo-glow, body.lowpower .photo-fog{animation:none !important}
+  body.photo-motion-off .bg-photo img, body.lowpower .bg-photo img,
+  body.photo-motion-off .pv-photo img, body.lowpower .pv-photo img{transform:scale(1.06)}
+  #btnMotion.on{color:var(--blue); border-color:rgba(88,166,255,.45)}
+
   /* ---------- responsive ---------- */
   @media (max-width:1020px){
     .ed-layout{grid-template-columns:150px minmax(0,1fr)}
@@ -693,6 +741,7 @@
       <button data-nav="publish" type="button">发布代码</button>
     </nav>
     <div class="spacer"></div>
+    <button class="btn sm ghost on" id="btnMotion" type="button" aria-pressed="true" title="一键开关实景背景动效：雾流动 / 光晕呼吸 / 缓慢推近">实景动效：开</button>
     <div class="sync-pill"><span class="sync-dot"></span><span id="syncText">公开版 · 已上线 GitHub Pages</span></div>
   </div>
 </header>
@@ -1612,7 +1661,7 @@ var TEMPLATES = [
 
 /* ================= 状态（仅本次打开期间有效） ================= */
 var state = { tplIndex:-1, deckName:"", slides:[], cur:0, dir:1, filter:"全部", query:"",
-  presenter:false, lowpower:false, prStart:0, prTimer:null };
+  presenter:false, lowpower:false, photoMotion:true, prStart:0, prTimer:null };
 var pristine = null; // 当前模板的原始副本，用于恢复
 
 function $(id){ return document.getElementById(id); }
@@ -1663,8 +1712,39 @@ function chartData(items){
   });
 }
 
+/* ================= 实景 AI 背景 =================
+   已生成实景图的模板 id（源图在 ppt-website-public/images/samples/，按 id 命名为 bg-<id>.webp，
+   本站内以相对路径 assets/images/bg-<id>.webp 引用）；不在表里的模板保留原分层背景。
+   婚礼 / 旅行计划用的是重画的真实感版本。 */
+var REAL_BG = {
+  "work-report":1, "academic-defense":1, "teaching":1, "product-launch":1, "project-pitch":1,
+  "year-review":1, "tech-talk":1, "book-sharing":1, "weekly-report":1, "monthly-review":1,
+  "job-review":1, "performance-review":1, "project-kickoff":1, "project-closeout":1,
+  "requirement-review":1, "solution-proposal":1, "cross-team-collab":1, "thesis-proposal":1,
+  "literature-review":1, "experiment-progress":1, "graduation-design":1, "course-project":1,
+  "exam-review":1, "book-report":1, "academic-poster":1, "research-fund":1,
+  "onboarding-training":1, "skills-training":1, "brand-intro":1, "wedding":1,
+  "travel-plan":1, "family-finance":1
+};
+function realBgURL(t){
+  return (t && REAL_BG[t.id]) ? "assets/images/bg-" + t.id + ".webp" : "";
+}
+/* 实景层：照片（缓慢推近）+ 光晕呼吸 + 雾流动 + quiet zone 暗角，标题区留低细节暗区保可读 */
+function photoHTML(url, cls, lazy){
+  return '<span class="' + cls + '" aria-hidden="true"><img src="' + url + '" alt=""'
+    + (lazy ? ' loading="lazy"' : '') + ' decoding="async" onerror="photoErr(this)" />'
+    + '<span class="photo-glow"></span><span class="photo-fog"></span><span class="photo-shade"></span></span>';
+}
+/* 图加载失败时撤掉实景层，回到原分层背景，不留破图 */
+function photoErr(img){
+  var host = img.closest(".slide-bg, .preview");
+  if (host) host.classList.remove("has-photo");
+  if (img.parentNode) img.parentNode.remove();
+}
+
 /* ================= 幻灯片渲染 ================= */
-/* 分层背景：底纹（bg-tex）+ 几何造型 / 巨型水印（bg-geo / bg-wm）+ quiet zone（bg-quiet），内容在最上层 */
+/* 分层背景：底纹（bg-tex）+ 几何造型 / 巨型水印（bg-geo / bg-wm）+ quiet zone（bg-quiet），内容在最上层；
+   封面页（cover）若该模板有实景图，实景层垫在分层背景之下、内容之上另加暗角 quiet zone */
 function bgHTML(s, idx){
   var t = TEMPLATES[state.tplIndex];
   var st = t ? deckStyle(t) : "swiss";
@@ -1672,7 +1752,10 @@ function bgHTML(s, idx){
   if (st === "swiss"){ wm = String(idx + 1).padStart(2, "0"); }
   else { wm = (s.title || s.kicker || "刊").replace(/[\[\]【】「」《》]/g, "").trim().slice(0, 2) || "刊"; }
   var code = t ? layoutCode(t, s) : "";
-  return '<div class="slide-bg bg-' + st + ' bg-l-' + s.layout + ' bg-v' + (idx % 4) + '" aria-hidden="true">'
+  var url = (s.layout === "cover") ? realBgURL(t) : "";
+  var photo = url ? photoHTML(url, "bg-photo", false) : "";
+  return '<div class="slide-bg bg-' + st + ' bg-l-' + s.layout + ' bg-v' + (idx % 4) + (url ? ' has-photo' : '') + '" aria-hidden="true">'
+    + photo
     + '<span class="bg-tex"></span><span class="bg-geo"></span><span class="bg-geo2"></span>'
     + '<span class="bg-wm">' + esc(wm) + '</span><span class="bg-code">' + esc(code) + '</span><span class="bg-quiet"></span></div>';
 }
@@ -1852,8 +1935,10 @@ function renderGallery(){
     }).join("") + '</div>' : "";
     var pvWm = deckStyle(t)==="swiss" ? String(x.i+1).padStart(2,"0")
       : (cover.title||t.name).replace(/[\[\]【】「」《》]/g,"").trim().slice(0,2);
+    var pvUrl = realBgURL(t);
+    var pvPhoto = pvUrl ? photoHTML(pvUrl, "pv-photo", true) : "";
     return '<article class="card" style="--i:'+x.i+';--ac:'+t.accent+'" data-open="'+x.i+'" tabindex="0" role="button" aria-label="使用模板：'+esc(t.name)+'">'
-      + '<div class="preview pv-'+deckStyle(t)+' pv-pat-'+(x.i%6)+'"><span class="pv-bg" aria-hidden="true"><span class="pv-geo"></span><span class="pv-wm">'+esc(pvWm)+'</span></span><div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
+      + '<div class="preview pv-'+deckStyle(t)+' pv-pat-'+(x.i%6)+(pvUrl?' has-photo':'')+'"><span class="pv-bg" aria-hidden="true">'+pvPhoto+'<span class="pv-geo"></span><span class="pv-wm">'+esc(pvWm)+'</span></span><div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
       + '<div class="pv-title">'+esc(cover.title)+'</div>'
       + '<div class="pv-sub">'+esc(cover.sub||"")+'</div>' + barHTML + '</div>'
       + '<div class="card-body"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p>'
@@ -2156,7 +2241,20 @@ function setPresenter(on){
     toast("演讲者模式已开：右侧是本页目的、要点、转场与计划时长");
   }
 }
-/* 低功耗：停掉动态背景与全部入场动画，页面停在最终静态状态 */
+/* 实景动效一键开关：关掉后雾流动 / 光晕呼吸 / 缓慢推近全部冻结，实景图保留为静态背景 */
+function setPhotoMotion(on){
+  state.photoMotion = on;
+  document.body.classList.toggle("photo-motion-off", !on);
+  var b = $("btnMotion");
+  if (b){
+    b.textContent = on ? "实景动效：开" : "实景动效：关";
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.classList.toggle("on", on);
+  }
+  toast(on ? "实景动效已开：雾流动、光晕呼吸、缓慢推近" : "实景动效已关：背景停在静态画面");
+}
+$("btnMotion").addEventListener("click", function(){ setPhotoMotion(!state.photoMotion); });
+/* 低功耗：停掉动态背景与全部入场动画，页面停在最终静态状态（实景动态层一并冻结，见 CSS） */
 function setLowpower(on){
   state.lowpower = on;
   document.body.classList.toggle("lowpower", on);
