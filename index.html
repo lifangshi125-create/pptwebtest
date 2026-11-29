@@ -117,7 +117,7 @@
     --mx:50%; --my:50%;
     position:relative; background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius-lg);
     overflow:hidden; cursor:pointer; transition:border-color .25s var(--ease), transform .25s var(--ease);
-    animation:cardIn .5s var(--ease) backwards; animation-delay:calc(var(--i)*60ms);
+    animation:cardIn .5s var(--ease) backwards; animation-delay:calc(var(--i)*70ms);
   }
   @keyframes cardIn{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
   .card::before{content:""; position:absolute; inset:0; z-index:0; opacity:0; transition:opacity .3s;
@@ -212,11 +212,12 @@
   .corner.bl{bottom:10px; left:10px; border-width:0 0 1.5px 1.5px}
   .corner.br{bottom:10px; right:10px; border-width:0 1.5px 1.5px 0}
   .slide{position:absolute; inset:0; padding:4.6% 6.5%; display:flex; flex-direction:column; z-index:2}
-  .slide.enter-next{animation:slideNext .38s var(--ease)}
-  .slide.enter-prev{animation:slidePrev .38s var(--ease)}
-  @keyframes slideNext{from{opacity:0; transform:translateX(34px) scale(.995)} to{opacity:1; transform:none}}
-  @keyframes slidePrev{from{opacity:0; transform:translateX(-34px) scale(.995)} to{opacity:1; transform:none}}
-  .slide .anim{animation:rise .28s var(--ease) backwards; animation-delay:calc(var(--i,0)*80ms + 40ms)}
+  /* 页间切换（动效菜单）：同版式连翻 = Morph 式平滑衔接 600ms；换版式/章节 = fade 650ms */
+  .slide.enter-morph{animation:slideMorph .6s var(--ease)}
+  .slide.enter-fade{animation:slideFade .65s var(--ease)}
+  @keyframes slideMorph{from{opacity:.3; transform:translateY(8px) scale(.998)} to{opacity:1; transform:none}}
+  @keyframes slideFade{from{opacity:0} to{opacity:1}}
+  .slide .anim{animation:rise .25s var(--ease) backwards; animation-delay:calc(var(--i,0)*70ms + 40ms)}
   @keyframes rise{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
   .s-kicker{font-family:var(--mono); font-size:max(8px,1.7cqw); letter-spacing:.16em; text-transform:uppercase; color:var(--ac,#58a6ff); margin-bottom:1.2%}
   .s-title{font-size:5.3cqw; font-weight:700; line-height:1.22; letter-spacing:-.01em; margin:0}
@@ -250,12 +251,14 @@
   .bar-row .bl{color:var(--muted)}
   .bar-track{height:2.8cqw; background:rgba(48,54,61,.45); border-radius:4px; overflow:hidden}
   .bar-fill{height:100%; width:0; border-radius:4px; background:linear-gradient(90deg, var(--blue-deep), var(--ac,#58a6ff));
-    transition:width .9s var(--ease); transition-delay:calc(var(--i)*90ms + 150ms)}
+    transition:width .6s var(--ease); transition-delay:calc(var(--i)*70ms + 120ms)}
   .bar-row .bv{font-family:var(--mono); text-align:right; color:var(--text)}
   .line-wrap{flex:1; display:flex; flex-direction:column; justify-content:center}
   .line-wrap svg{width:100%; height:auto; max-height:88%}
-  .line-path{stroke-dasharray:1200; stroke-dashoffset:1200; animation:draw 1.2s var(--ease) .2s forwards}
+  .line-path{stroke-dasharray:1200; stroke-dashoffset:1200; animation:draw 1s var(--ease) .15s forwards}
   @keyframes draw{to{stroke-dashoffset:0}}
+  .line-dot{transform-box:fill-box; transform-origin:center; animation:dotLight .3s var(--ease) backwards; animation-delay:calc(300ms + var(--i,0)*90ms)}
+  @keyframes dotLight{from{opacity:0; transform:scale(.3)} to{opacity:1; transform:scale(1)}}
   .line-labels{display:flex; justify-content:space-between; font-family:var(--mono); font-size:1.7cqw; color:var(--faint); padding:0 2px}
   .timeline{display:flex; align-items:flex-start; gap:0; margin-top:2%}
   .tl-item{flex:1; position:relative; padding:3.6cqw 1.4cqw 0 0}
@@ -263,9 +266,9 @@
   .tl-item::after{content:""; position:absolute; top:.45cqw; left:0; width:1.55cqw; height:1.55cqw; border-radius:50%;
     background:var(--bg); border:2.5px solid var(--ac,#58a6ff);
     animation:nodeLight .3s var(--ease) backwards; animation-delay:calc(var(--i,0)*90ms + 240ms)}
-  @keyframes nodeLight{0%{opacity:.25; transform:scale(.35)}60%{opacity:1; transform:scale(1.45)}100%{opacity:1; transform:scale(1)}}
-  .kpi .kv{animation:kpiPop .3s var(--ease) backwards; animation-delay:calc(var(--i,0)*80ms + 120ms)}
-  @keyframes kpiPop{from{opacity:0; transform:scale(.82)} to{opacity:1; transform:scale(1)}}
+  @keyframes nodeLight{0%{opacity:.25; transform:scale(.4)}60%{opacity:1; transform:scale(1.18)}100%{opacity:1; transform:scale(1)}}
+  .kpi .kv{animation:kpiPop .25s var(--ease) backwards; animation-delay:calc(var(--i,0)*70ms + 100ms)}
+  @keyframes kpiPop{from{opacity:0; transform:scale(.96)} to{opacity:1; transform:scale(1)}}
   .tl-item .tt{font-family:var(--mono); font-size:1.8cqw; color:var(--ac,#58a6ff); margin-bottom:.7cqw}
   .tl-item .th{font-size:2.3cqw; font-weight:600; line-height:1.4}
   .tl-item .td{font-size:1.8cqw; color:var(--muted); line-height:1.5; margin-top:.4cqw}
@@ -397,11 +400,38 @@
   .pr-hint{border-top:1px solid var(--border-soft); padding-top:9px; font-family:var(--mono); font-size:11px; color:var(--faint); line-height:1.6}
   .p-controls button.on{background:rgba(88,166,255,.22); color:#fff}
 
+  /* ---------- 动效菜单补充配方 ---------- */
+  /* cover：规则线 wipe 擦除（方向与阅读方向一致，只动 transform） */
+  .s-rule{transform-origin:left center; animation:ruleWipe .45s var(--ease) .15s backwards}
+  @keyframes ruleWipe{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+  /* agenda：每项目录左侧指示条 wipe 生长，模拟 Morph 当前章指示器 */
+  .agenda-item{position:relative; overflow:hidden}
+  .agenda-item::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--ac,#58a6ff);
+    transform-origin:top; animation:indWipe .4s var(--ease) backwards; animation-delay:calc(var(--i,0)*70ms + 160ms)}
+  @keyframes indWipe{from{transform:scaleY(0)} to{transform:scaleY(1)}}
+  /* flow：箭头在前一步落定后随后淡入（path-draw 式衔接） */
+  .flow-arrow{animation:arrowIn .3s var(--ease) backwards; animation-delay:calc(var(--i,0)*70ms + 140ms)}
+  @keyframes arrowIn{from{opacity:0; transform:translateX(-6px)} to{opacity:1; transform:none}}
+  /* table：表头先行，行逐行淡入，stagger 60ms（菜单表格例外值） */
+  .tbl thead tr{animation:rowIn .25s var(--ease) .05s backwards}
+  .tbl tbody tr{animation:rowIn .25s var(--ease) backwards; animation-delay:calc(var(--i,0)*60ms + 130ms)}
+  @keyframes rowIn{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  /* compare：结论侧边框强调一次（pulse 只用一次） */
+  .cmp.good{animation:cmpGlow .6s var(--ease) .55s 1}
+  @keyframes cmpGlow{0%{box-shadow:0 0 0 0 rgba(63,185,80,0)} 40%{box-shadow:0 0 0 2px rgba(63,185,80,.45)} 100%{box-shadow:0 0 0 0 rgba(63,185,80,0)}}
+
   /* ---------- low power ---------- */
+  .lowpower .slide{animation:none !important}
   .lowpower .slide .anim{animation:none !important}
   .lowpower .tl-item::after{animation:none !important}
   .lowpower .kpi .kv{animation:none !important}
   .lowpower .line-path{animation:none !important; stroke-dashoffset:0 !important}
+  .lowpower .line-dot{animation:none !important}
+  .lowpower .s-rule{animation:none !important}
+  .lowpower .agenda-item::before{animation:none !important}
+  .lowpower .flow-arrow{animation:none !important}
+  .lowpower .tbl thead tr,.lowpower .tbl tbody tr{animation:none !important}
+  .lowpower .cmp.good{animation:none !important}
   .lowpower .bar-fill{transition:none !important}
 
   /* ---------- publish (real links) ---------- */
@@ -479,7 +509,7 @@
   /* slide background layers */
   .slide{isolation:isolate}
   .slide > *:not(.slide-bg){position:relative; z-index:2}
-  .slide-bg{position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; animation:bgIn .9s var(--ease) both}
+  .slide-bg{position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; animation:bgIn .65s var(--ease) both}
   @keyframes bgIn{from{opacity:0} to{opacity:1}}
   .slide-bg .bg-tex,.slide-bg .bg-geo,.slide-bg .bg-geo2,.slide-bg .bg-quiet{position:absolute; inset:0}
   .slide-bg .bg-geo,.slide-bg .bg-geo2{inset:auto}
@@ -660,7 +690,7 @@
     <div class="hero-row">
       <div>
         <h1>挑一套模板，<br />改完就能<span class="hl">放映</span>的 PPT 网站</h1>
-        <p>50 套成套模板、411 页，覆盖五大类场景 —— 工作职场（工作汇报、周报、月度复盘、述职、绩效面谈、项目立项与结项、需求评审、方案汇报、跨部门协同）、学习学术（学术答辩、论文开题、文献综述、实验进展、毕业设计、课程设计、考试复习、读书报告、学术海报、科研基金）、教学培训（教学课件、新员工与技能与安全培训、课程试讲、家长会、班会、实验课、在线课程）、商业营销（产品发布、项目提案、市场与竞品分析、营销方案、品牌介绍、销售汇报、客户提案、招商加盟、创业路演）、生活其他（读书分享、婚礼、旅行计划、个人简历、求职面试、社团招新、公益活动、读书会、家庭理财），外加一套空白演示从零开始。每套第 1 页封面、第 2 页目录、最后一页下一步/致谢，标题写结论句。GitHub Primer 深色风格，动画用 Fade 0.6s、数字递增、柱条生长、折线描绘。选一套进入编辑器，改字、增删页，然后全屏放映。本版按归藏 HTML deck 与 ppt-master 两套标准重做：数据、分析、汇报、产品类用瑞士风锁定版式（S01–S22、直角、单一锚点色），叙事、分享、人文类用电子杂志风（衬线大标题、hero 页与正文页交替）；每页单独定动效配方（数字 counter-up、柱条 bar-grow、折线 path-draw、时间轴节点逐个点亮）；放映带演讲者模式（P 键：每页目的、讲述要点、转场、计划时长）和低功耗切换（B 键停掉动态背景）。</p>
+        <p>50 套成套模板、411 页，覆盖五大类场景 —— 工作职场（工作汇报、周报、月度复盘、述职、绩效面谈、项目立项与结项、需求评审、方案汇报、跨部门协同）、学习学术（学术答辩、论文开题、文献综述、实验进展、毕业设计、课程设计、考试复习、读书报告、学术海报、科研基金）、教学培训（教学课件、新员工与技能与安全培训、课程试讲、家长会、班会、实验课、在线课程）、商业营销（产品发布、项目提案、市场与竞品分析、营销方案、品牌介绍、销售汇报、客户提案、招商加盟、创业路演）、生活其他（读书分享、婚礼、旅行计划、个人简历、求职面试、社团招新、公益活动、读书会、家庭理财），外加一套空白演示从零开始。每套第 1 页封面、第 2 页目录、最后一页下一步/致谢，标题写结论句。GitHub Primer 深色风格，动效按 pptx-morph 动画 skill 的菜单统一重做：入场 150–300ms、逐项间隔 70ms（表格 60ms）、缓动统一 cubic-bezier(0.22,1,0.36,1)、只动 transform 与 opacity、每页不超过 2–3 个动效事件；数字 counter-up 800ms、柱条 bar-grow 600ms、折线 path-draw 1000ms、时间轴节点间隔 90ms 逐个点亮、封面规则线 wipe、对比页结论 pulse 只强调一次。选一套进入编辑器，改字、增删页，然后全屏放映。本版按归藏 HTML deck 与 ppt-master 两套标准重做：数据、分析、汇报、产品类用瑞士风锁定版式（S01–S22、直角、单一锚点色），叙事、分享、人文类用电子杂志风（衬线大标题、hero 页与正文页交替）；每页按版式定动效配方；页间切换分两种：同版式连翻用 Morph 式平滑衔接 600ms（标题区不跳、元素位置连续），换版式或章节用 fade 650ms；放映带演讲者模式（P 键：每页目的、讲述要点、转场、计划时长、本页动效与切换方式）和低功耗切换（B 键停掉全部动效与动态背景，直接显示终态）。</p>
       </div>
       <div class="stats" aria-label="站点统计">
         <div class="stat"><b id="statTpl">50</b><span>套模板（另含空白）</span></div>
@@ -794,7 +824,7 @@
   &lt;<span class="kw">div</span> id=<span class="st">"present"</span>&gt;    <span class="cm">&lt;!-- 沉浸放映：方向键 / 滑动 / 点击翻页 --&gt;</span> &lt;/<span class="kw">div</span>&gt;
   &lt;<span class="kw">script</span>&gt;
     <span class="kw">const</span> TEMPLATES = [ <span class="cm">/* 场景模板每套 7–10 页：封面·目录·KPI·图表·时间轴·对比·流程·表格 */</span> ];
-    <span class="fn">renderSlide</span>(slide) <span class="cm">// 入场 150–300ms，逐项间隔 70ms，只动 transform / opacity</span>
+    <span class="fn">renderSlide</span>(slide) <span class="cm">// 动效菜单：入场 150–300ms · stagger 70ms · counter-up 800ms · bar-grow 600ms · path-draw 1000ms · 同版式 Morph 式衔接 / 换版式 fade</span>
   &lt;/<span class="kw">script</span>&gt;
 &lt;/<span class="kw">body</span>&gt;
 &lt;/<span class="kw">html</span>&gt;</pre></div>
@@ -803,7 +833,7 @@
 
   <footer>
     <span>lifangshi125-create/pptwebtest · GitHub Primer dark · Swiss S01–S22 / Magazine M01–M10</span>
-    <span>动效：逐页语义配方 · 入场 150–300ms · stagger 80ms · cubic-bezier(0.22, 1, 0.36, 1)</span>
+    <span>动效菜单：入场 150–300ms · stagger 70ms（表格 60ms）· counter-up 800ms · bar-grow 600ms · path-draw 1000ms · 节点 90ms · 同版式 Morph 式衔接 600ms / 换版式 fade 650ms · cubic-bezier(0.22,1,0.36,1) · 每页 ≤3 事件</span>
   </footer>
 </div>
 
@@ -887,18 +917,23 @@ function layoutCode(t, s){
 }
 /* 每页语义动效配方（guizang：逐页定配方，不用全站通用淡入） */
 var RECIPE = {
-  cover:"标题 fade-up 300ms · 副标题并行淡入 · 底部小字 stagger 80ms",
-  agenda:"目录 stagger-list · 80ms / 项",
-  bullets:"要点 stagger fade-up · 80ms / 项",
-  kpi:"数字 counter-up 800ms 弹入 · 说明小字并行淡入",
-  bars:"柱条 bar-grow 600ms · 数值随后 counter-up",
-  line:"折线 path-draw 1000ms · 节点与终点数字随后点亮",
-  timeline:"连线 path-draw 600ms · 节点逐个点亮 90ms / 个",
-  compare:"左右双栏 fade-up 300ms · 结论行 highlight",
-  flow:"节点 stagger 80ms · 连接线 path-draw 800ms",
-  table:"表头先行 · 表格行 stagger 60ms",
-  quote:"引文 fade-up 300ms · 出处随后淡入",
-  closing:"标题 fade-up 300ms · 确认项 highlight 200ms"
+  cover:"标题 fade-up 300ms · 副标题并行淡入 · 规则线 wipe 450ms · 背景几何轻微漂移",
+  agenda:"目录逐条上浮 stagger 70ms · 左侧指示条 wipe 生长",
+  bullets:"要点逐条 fade-up 250ms · stagger 70ms",
+  kpi:"数字 counter-up 800ms · 卡片 zoom 0.96→1 · 说明并行淡入",
+  bars:"柱条 bar-grow 600ms · stagger 70ms · 数值随后 counter-up 800ms",
+  line:"折线 path-draw 1000ms · 节点逐个点亮 90ms / 个",
+  timeline:"文字 stagger 70ms · 节点逐个点亮 90ms / 个（轻 pulse 一次）",
+  compare:"左右双栏同时淡入 300ms · 结论侧 pulse 强调一次",
+  flow:"步骤 stagger 70ms · 箭头随后淡入衔接",
+  table:"表头先行 · 行逐行淡入 stagger 60ms",
+  quote:"引文整段 fade-up 300ms · 出处随后淡入",
+  closing:"标题 fade-up 300ms · 内容逐条出现 stagger 70ms"
+};
+/* 页间切换配方（菜单）：同版式连翻走 Morph 式衔接，换版式走 fade */
+var TRANSITION = {
+  morph:"同版式连翻 · Morph 式平滑衔接 600ms（标题区不跳、元素位置连续）",
+  fade:"换版式 / 章节切换 · fade 650ms"
 };
 /* 演讲者模式：每页 purpose / 讲述要点 / 转场 / 计划时长（按页 id 绑定，改序不串） */
 var PURPOSE = {
@@ -1599,7 +1634,7 @@ function slideHTML(s, deckName, idx, total){
   var items = s.items || [];
   if (s.layout === "cover" || s.layout === "closing"){
     return bg + '<div class="cover-c" style="display:flex;flex-direction:column;justify-content:center;flex:1">'
-      + kick + title + '<div class="s-rule anim" style="--i:2"></div>' + sub + '</div>' + foot;
+      + kick + title + '<div class="s-rule"></div>' + sub + '</div>' + foot;
   }
   if (s.layout === "quote"){
     body = '<div class="quote-c" style="display:flex;flex-direction:column;justify-content:center;flex:1">'
@@ -1626,9 +1661,11 @@ function slideHTML(s, deckName, idx, total){
   } else if (s.layout === "bars"){
     inner = '<div class="chart-wrap">' + items.map(function(it, n){
       var p = splitKV(it);
+      var rawV = String(p[2] || ""), mv = /^(\D*)([\d]+(?:\.\d+)?)(\D*)$/.exec(rawV);
+      var bv = mv ? '<span class="count" data-to="'+esc(mv[2])+'" data-pre="'+esc(mv[1])+'" data-suf="'+esc(mv[3])+'">'+esc(mv[1])+'0'+esc(mv[3])+'</span>' : esc(rawV);
       return '<div class="bar-row anim" style="--i:'+(n+3)+'"><span class="bl">'+esc(p[0])+'</span>'
         + '<span class="bar-track"><span class="bar-fill" data-w="'+esc(p[1])+'" style="--i:'+n+'"></span></span>'
-        + '<span class="bv">'+esc(p[2]||"")+'</span></div>';
+        + '<span class="bv">'+bv+'</span></div>';
     }).join("") + '</div>';
   } else if (s.layout === "line"){
     var pts = items.map(function(it){ return splitKV(it); });
@@ -1638,8 +1675,8 @@ function slideHTML(s, deckName, idx, total){
     var coords = pts.map(function(p, n){ return (n*stepX).toFixed(1)+","+(H - (parseFloat(p[1])||0)/max*H).toFixed(1); }).join(" ");
     var dots = pts.map(function(p, n){
       var x = n*stepX, y = H - (parseFloat(p[1])||0)/max*H;
-      return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4.5" fill="#0d1117" stroke="'+ac+'" stroke-width="2.5"/>'
-        + '<text x="'+x.toFixed(1)+'" y="'+(y-12).toFixed(1)+'" fill="#e6edf3" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">'+esc(p[1])+'</text>';
+      return '<g class="line-dot" style="--i:'+n+'"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4.5" fill="#0d1117" stroke="'+ac+'" stroke-width="2.5"/>'
+        + '<text x="'+x.toFixed(1)+'" y="'+(y-12).toFixed(1)+'" fill="#e6edf3" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle">'+esc(p[1])+'</text></g>';
     }).join("");
     var labels = pts.map(function(p){ return '<span>'+esc(p[0])+'</span>'; }).join("");
     inner = '<div class="line-wrap anim" style="--i:3"><svg viewBox="0 0 '+W+' '+(H+6)+'" preserveAspectRatio="none" aria-hidden="true">'
@@ -1661,7 +1698,7 @@ function slideHTML(s, deckName, idx, total){
   } else if (s.layout === "flow"){
     inner = '<div class="flow">' + items.map(function(it, n){
       var p = splitKV(it);
-      return (n>0?'<span class="flow-arrow">→</span>':'')
+      return (n>0?'<span class="flow-arrow" style="--i:'+(n+2)+'">→</span>':'')
         + '<div class="flow-step anim" style="--i:'+(n+3)+'"><div class="fn">STEP '+String(n+1).padStart(2,"0")+'</div>'
         + '<div class="fh">'+esc(p[0])+'</div>' + (p[1]?'<div class="fd">'+esc(p[1])+'</div>':'') + '</div>';
     }).join("") + '</div>';
@@ -1669,10 +1706,10 @@ function slideHTML(s, deckName, idx, total){
     var rows = items.map(function(it){ return String(it).split(",").map(function(c){ return c.trim(); }); });
     var head = rows.length ? rows[0] : [];
     var bodyRows = rows.slice(1);
-    inner = '<div class="anim" style="--i:3;overflow-x:auto"><table class="tbl"><thead><tr>'
+    inner = '<div style="overflow-x:auto"><table class="tbl"><thead><tr>'
       + head.map(function(h, n){ return '<th class="'+(n>0?"num":"")+'">'+esc(h)+'</th>'; }).join("")
       + '</tr></thead><tbody>'
-      + bodyRows.map(function(r){ return '<tr>'+r.map(function(c, n){ return '<td class="'+(n>0?"num":"")+'">'+esc(c)+'</td>'; }).join("")+'</tr>'; }).join("")
+      + bodyRows.map(function(r, ri){ return '<tr style="--i:'+ri+'">'+r.map(function(c, n){ return '<td class="'+(n>0?"num":"")+'">'+esc(c)+'</td>'; }).join("")+'</tr>'; }).join("")
       + '</tbody></table></div>';
   } else { /* bullets 默认 */
     inner = '<ul class="bullets">' + items.map(function(it, n){
@@ -1684,26 +1721,38 @@ function slideHTML(s, deckName, idx, total){
   return bg + kick + title + sub + body + foot;
 }
 
+/* 菜单统一缓动 cubic-bezier(0.22, 1, 0.36, 1)：JS 计数与 CSS 共用同一条曲线 */
+function easeMenu(x){
+  var x1 = 0.22, y1 = 1, x2 = 0.36, y2 = 1, t = x, i;
+  for (i = 0; i < 5; i++){
+    var cx = 3*(1-t)*(1-t)*t*x1 + 3*(1-t)*t*t*x2 + t*t*t - x;
+    var dx = 3*(1-t)*(1-t)*x1 + 6*(1-t)*t*(x2-x1) + 3*t*t*(1-x2);
+    if (Math.abs(dx) < 1e-5) break;
+    t -= cx/dx; t = Math.max(0, Math.min(1, t));
+  }
+  return 3*(1-t)*(1-t)*t*y1 + 3*(1-t)*t*t*y2 + t*t*t;
+}
 function animateSlideBits(root){
-  /* 柱条生长（bar-grow 600ms，逐条 stagger 90ms 由 CSS transition-delay 控制） */
+  /* 柱条生长（bar-grow 600ms，逐条 stagger 70ms 由 CSS transition-delay 控制） */
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.querySelectorAll(".bar-fill").forEach(function(el){
-    if (state.lowpower){ el.style.width = (parseFloat(el.getAttribute("data-w"))||0) + "%"; return; }
+    if (state.lowpower || reduce){ el.style.width = (parseFloat(el.getAttribute("data-w"))||0) + "%"; return; }
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.style.width = (parseFloat(el.getAttribute("data-w"))||0) + "%"; }); });
   });
-  /* 数字递增（counter-up 800ms） */
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* 数字递增（counter-up 800ms，缓动 cubic-bezier(0.22,1,0.36,1)；KPI 与柱条数值共用） */
   root.querySelectorAll(".count").forEach(function(el){
     var raw = el.getAttribute("data-to");
     if (/[^0-9.\-]/.test(raw)){ el.textContent = raw; return; }
     var to = parseFloat(raw);
     if (isNaN(to)){ el.textContent = raw; return; }
-    var dec = (String(el.getAttribute("data-to")).split(".")[1]||"").length;
-    if (reduce || state.lowpower){ el.textContent = to.toFixed(dec); return; }
+    var dec = (String(raw).split(".")[1]||"").length;
+    var pre = el.getAttribute("data-pre") || "", suf = el.getAttribute("data-suf") || "";
+    if (reduce || state.lowpower){ el.textContent = pre + to.toFixed(dec) + suf; return; }
     var t0 = null, dur = 800;
     function tick(ts){
       if (!t0) t0 = ts;
-      var p = Math.min(1, (ts - t0)/dur), e = 1 - Math.pow(1-p, 3);
-      el.textContent = (to*e).toFixed(dec);
+      var p = Math.min(1, (ts - t0)/dur);
+      el.textContent = pre + (to * easeMenu(p)).toFixed(dec) + suf;
       if (p < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
@@ -1790,6 +1839,17 @@ function openTemplate(i, presentNow){
   if (presentNow) setTimeout(openPresent, 450);
 }
 function curSlide(){ return state.slides[state.cur]; }
+/* 页间切换选择：与上一页同版式且确实翻了页 → Morph 式衔接；否则 fade */
+function pickTransition(el){
+  var cur = curSlide();
+  var trans = (state._lastLayout === cur.layout && state._lastIdx !== state.cur) ? "enter-morph" : "enter-fade";
+  el.classList.remove("enter-next","enter-prev","enter-morph","enter-fade"); void el.offsetWidth;
+  el.classList.add(trans);
+  el.setAttribute("data-transition", trans === "enter-morph" ? "morph" : "fade");
+  state._lastLayout = cur.layout; state._lastIdx = state.cur;
+  state._trans = trans === "enter-morph" ? "morph" : "fade";
+  return trans;
+}
 function renderEditor(forceAnim){
   if (state.tplIndex < 0) return;
   var t = TEMPLATES[state.tplIndex];
@@ -1819,12 +1879,11 @@ function renderEditor(forceAnim){
   el.setAttribute("data-style", deckStyle(t));
   el.setAttribute("data-layout", layoutCode(t, curSlide()));
   el.setAttribute("data-motion", RECIPE[curSlide().layout] || "");
-  el.classList.remove("enter-next","enter-prev"); void el.offsetWidth;
-  el.classList.add(state.dir >= 0 ? "enter-next" : "enter-prev");
+  pickTransition(el);
   animateSlideBits(el);
   $("stagePos").textContent = (state.cur+1) + " / " + state.slides.length;
   $("stageProg").style.width = ((state.cur+1)/state.slides.length*100) + "%";
-  $("stageLayoutName").textContent = layoutCode(t, curSlide()) + " " + LAYOUTS[curSlide().layout] + " · " + (RECIPE[curSlide().layout] || "");
+  $("stageLayoutName").textContent = layoutCode(t, curSlide()) + " " + LAYOUTS[curSlide().layout] + " · " + (RECIPE[curSlide().layout] || "") + " · 切换 " + (state._trans === "morph" ? "Morph 式衔接 600ms" : "fade 650ms");
   $("btnPrev").disabled = state.cur === 0;
   $("btnNext").disabled = state.cur === state.slides.length - 1;
   $("btnDel").disabled = state.slides.length <= 1;
@@ -1933,8 +1992,7 @@ function renderPresent(){
   el.setAttribute("data-style", deckStyle(t));
   el.setAttribute("data-layout", layoutCode(t, curSlide()));
   el.setAttribute("data-motion", RECIPE[curSlide().layout] || "");
-  el.classList.remove("enter-next","enter-prev"); void el.offsetWidth;
-  el.classList.add(state.dir >= 0 ? "enter-next" : "enter-prev");
+  pickTransition(el);
   animateSlideBits(el);
   $("pPos").innerHTML = (state.cur+1) + " / " + state.slides.length + '<span class="p-deck"> · ' + esc(state.deckName) + '</span>';
   $("pProg").style.width = ((state.cur+1)/state.slides.length*100) + "%";
@@ -1949,7 +2007,7 @@ function renderPresenter(){
   $("prPoints").innerHTML = note.points.map(function(p){ return "<li>" + esc(p) + "</li>"; }).join("");
   $("prTrans").textContent = note.trans;
   $("prPlan").textContent = note.plan + "（全场约 " + deckMinutes(t) + " 分钟，计划总时长 ≤ 90%）";
-  $("prMotion").textContent = note.motion;
+  $("prMotion").textContent = note.motion + " ｜ 切换：" + (TRANSITION[state._trans || "fade"] || "");
   $("prNext").textContent = note.nextTitle;
 }
 function setPresenter(on){
@@ -2074,8 +2132,8 @@ $("btnDownload2").addEventListener("click", downloadSite);
     var t0 = null;
     function tick(ts){
       if (!t0) t0 = ts;
-      var p = Math.min(1, (ts - t0) / 900), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(to * e);
+      var p = Math.min(1, (ts - t0) / 800);
+      el.textContent = Math.round(to * easeMenu(p));
       if (p < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
