@@ -883,6 +883,177 @@
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
     html{scroll-behavior:auto}
   }
+  /* 每套一套 CSS 变量（背景/面板/边框/正文/次要/强调/强调2 + 标题/正文字体族） */
+  [data-persona="work-report"]{--p-bg:#0E1626; --p-panel:#182234; --p-border:#2A3A52; --p-text:#E6EDF3; --p-muted:#9AA8BC; --p-accent:#58A6FF; --p-accent2:#79C0FF; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="weekly-report"]{--p-bg:#F2F4F7; --p-panel:#FFFFFF; --p-border:#D8DEE6; --p-text:#1C2733; --p-muted:#5B6B7C; --p-accent:#1F6FEB; --p-accent2:#58A6FF; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="monthly-review"]{--p-bg:#0C1F22; --p-panel:#123038; --p-border:#1F4550; --p-text:#E6F2F0; --p-muted:#8FB3B5; --p-accent:#39C5CF; --p-accent2:#7DE3EA; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="job-review"]{--p-bg:#11141A; --p-panel:#1B2029; --p-border:#2E3742; --p-text:#E6EDF3; --p-muted:#93A0B0; --p-accent:#3FB950; --p-accent2:#7EE787; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="performance-review"]{--p-bg:#FAFAF7; --p-panel:#FFFFFF; --p-border:#E3E0D8; --p-text:#23272E; --p-muted:#6B7280; --p-accent:#CF222E; --p-accent2:#F778BA; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="project-closeout"]{--p-bg:#FAF5EC; --p-panel:#FFFFFF; --p-border:#EADFC8; --p-text:#2B2416; --p-muted:#7A6F5C; --p-accent:#B7791F; --p-accent2:#D29922; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="requirement-review"]{--p-bg:#141B24; --p-panel:#1D2836; --p-border:#2E3D4F; --p-text:#E6EDF3; --p-muted:#93A5B8; --p-accent:#39C5CF; --p-accent2:#A5D6FF; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="cross-team-collab"]{--p-bg:#F3F1FA; --p-panel:#FFFFFF; --p-border:#DDD6F0; --p-text:#241E33; --p-muted:#6E6488; --p-accent:#8250DF; --p-accent2:#A371F7; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="project-kickoff"]{--p-bg:#16100A; --p-panel:#221708; --p-border:#3A2A14; --p-text:#F5EDE3; --p-muted:#B09A7A; --p-accent:#F0883E; --p-accent2:#FFA657; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="solution-proposal"]{--p-bg:#F2F8F5; --p-panel:#FFFFFF; --p-border:#D5E5DB; --p-text:#1E2A26; --p-muted:#5F7268; --p-accent:#1F883D; --p-accent2:#56D364; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="client-proposal"]{--p-bg:#0F1E33; --p-panel:#16283F; --p-border:#24405F; --p-text:#E8EEF6; --p-muted:#93A8C4; --p-accent:#D29922; --p-accent2:#E3B341; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="project-pitch"]{--p-bg:#1E0F1A; --p-panel:#2A1424; --p-border:#452638; --p-text:#F7E9F1; --p-muted:#C09AB0; --p-accent:#F778BA; --p-accent2:#DB61A2; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="thesis-proposal"]{--p-bg:#FBFAF7; --p-panel:#FFFFFF; --p-border:#E5E1D8; --p-text:#1F2937; --p-muted:#6B7280; --p-accent:#0969DA; --p-accent2:#54AEFF; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif}
+  [data-persona="academic-defense"]{--p-bg:#0E1F16; --p-panel:#14291D; --p-border:#21402F; --p-text:#E9F5EC; --p-muted:#93B89C; --p-accent:#3FB950; --p-accent2:#7EE787; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="graduation-design"]{--p-bg:#F0F6FF; --p-panel:#FFFFFF; --p-border:#D3E2F7; --p-text:#16233A; --p-muted:#5B6B85; --p-accent:#1F6FEB; --p-accent2:#79C0FF; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="research-fund"]{--p-bg:#0C1420; --p-panel:#132032; --p-border:#1E3348; --p-text:#E6EDF3; --p-muted:#8FA6BE; --p-accent:#79C0FF; --p-accent2:#A5D6FF; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="literature-review"]{--p-bg:#F7F3EA; --p-panel:#FFFDF8; --p-border:#E4DCC8; --p-text:#2A2620; --p-muted:#7A7264; --p-accent:#9A6700; --p-accent2:#D29922; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif}
+  [data-persona="book-report"]{--p-bg:#F3F7F4; --p-panel:#FFFFFF; --p-border:#D8E4DA; --p-text:#1E2A24; --p-muted:#5F7268; --p-accent:#1F883D; --p-accent2:#56D364; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="book-sharing"]{--p-bg:#FDF2F4; --p-panel:#FFFFFF; --p-border:#F3D3DC; --p-text:#33202A; --p-muted:#8A6B76; --p-accent:#DB61A2; --p-accent2:#F778BA; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="reading-club"]{--p-bg:#F6F1F8; --p-panel:#FFFFFF; --p-border:#E2D6EC; --p-text:#2A2130; --p-muted:#7A6E88; --p-accent:#8250DF; --p-accent2:#BC8CFF; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif}
+  [data-persona="experiment-progress"]{--p-bg:#0A0E0A; --p-panel:#10160F; --p-border:#1E2E1E; --p-text:#D6F5D6; --p-muted:#7FB07F; --p-accent:#56D364; --p-accent2:#7EE787; --p-title-font:"SF Mono",Menlo,Consolas,"Courier New",monospace; --p-body-font:"SF Mono",Menlo,Consolas,"Courier New",monospace}
+  [data-persona="course-project"]{--p-bg:#0B0B10; --p-panel:#14141C; --p-border:#262633; --p-text:#F0E6CC; --p-muted:#A89A72; --p-accent:#E3B341; --p-accent2:#FFD866; --p-title-font:"SF Mono",Menlo,Consolas,"Courier New",monospace; --p-body-font:"SF Mono",Menlo,Consolas,"Courier New",monospace}
+  [data-persona="academic-poster"]{--p-bg:#0A0F1A; --p-panel:#111A2B; --p-border:#1E2E47; --p-text:#DCE9F7; --p-muted:#7E96B5; --p-accent:#79C0FF; --p-accent2:#A5D6FF; --p-title-font:"SF Mono",Menlo,Consolas,"Courier New",monospace; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="tech-talk"]{--p-bg:#0D1117; --p-panel:#161B22; --p-border:#30363D; --p-text:#E6EDF3; --p-muted:#8B949E; --p-accent:#56D364; --p-accent2:#39C5CF; --p-title-font:"SF Mono",Menlo,Consolas,"Courier New",monospace; --p-body-font:"SF Mono",Menlo,Consolas,"Courier New",monospace}
+  [data-persona="exam-review"]{--p-bg:#1C2B22; --p-panel:#243729; --p-border:#38513F; --p-text:#F0EFE6; --p-muted:#A8B5A0; --p-accent:#FFD866; --p-accent2:#FFA198; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="teaching"]{--p-bg:#16233A; --p-panel:#1D2F4D; --p-border:#2C4568; --p-text:#F2F0E6; --p-muted:#A9B8CC; --p-accent:#79C0FF; --p-accent2:#A5D6FF; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="demo-lesson"]{--p-bg:#0F2B2B; --p-panel:#143939; --p-border:#1F5252; --p-text:#EAF6F2; --p-muted:#8FB8B2; --p-accent:#39C5CF; --p-accent2:#7DE3EA; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="lab-class"]{--p-bg:#241A2E; --p-panel:#2F2340; --p-border:#46365C; --p-text:#F2EAF7; --p-muted:#B3A1C7; --p-accent:#D2A8FF; --p-accent2:#F778BA; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="online-course"]{--p-bg:#2B2118; --p-panel:#382C1E; --p-border:#52402A; --p-text:#F7F0E3; --p-muted:#C2AF90; --p-accent:#E3B341; --p-accent2:#FFD866; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="parent-meeting"]{--p-bg:#FBF7EF; --p-panel:#FFFFFF; --p-border:#EADFC8; --p-text:#2E2620; --p-muted:#7D7264; --p-accent:#BC4B26; --p-accent2:#E8A87C; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="class-meeting"]{--p-bg:#FFF9E6; --p-panel:#FFFFFF; --p-border:#F0E3B0; --p-text:#2A2410; --p-muted:#7A6F4A; --p-accent:#9A6700; --p-accent2:#D29922; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="onboarding-training"]{--p-bg:#EFF6FF; --p-panel:#FFFFFF; --p-border:#CDE3FA; --p-text:#16233A; --p-muted:#5B6B85; --p-accent:#1F6FEB; --p-accent2:#58A6FF; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="skills-training"]{--p-bg:#F2F6F2; --p-panel:#FFFFFF; --p-border:#D2E0D2; --p-text:#1E2A22; --p-muted:#5F7268; --p-accent:#1F883D; --p-accent2:#56D364; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="safety-training"]{--p-bg:#1A1408; --p-panel:#241C0C; --p-border:#3D2F14; --p-text:#F7EFD6; --p-muted:#B8A26E; --p-accent:#F0883E; --p-accent2:#FFA657; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="market-analysis"]{--p-bg:#0F141A; --p-panel:#161D27; --p-border:#26313F; --p-text:#E6EDF3; --p-muted:#8FA0B5; --p-accent:#58A6FF; --p-accent2:#79C0FF; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="competitor-analysis"]{--p-bg:#1F0E12; --p-panel:#2B1218; --p-border:#452028; --p-text:#FBE9E7; --p-muted:#C99A96; --p-accent:#F85149; --p-accent2:#FF7B72; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="marketing-plan"]{--p-bg:#FFF6ED; --p-panel:#FFFFFF; --p-border:#F2DCC0; --p-text:#2B1D12; --p-muted:#7D6A58; --p-accent:#BC4B26; --p-accent2:#F0883E; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="sales-report"]{--p-bg:#0D1117; --p-panel:#161B22; --p-border:#30363D; --p-text:#E6EDF3; --p-muted:#8B949E; --p-accent:#39C5CF; --p-accent2:#7DE3EA; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="family-finance"]{--p-bg:#F5EFE3; --p-panel:#FFFBF2; --p-border:#E3D5B8; --p-text:#2B2118; --p-muted:#7A6C55; --p-accent:#9A6700; --p-accent2:#D29922; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="brand-intro"]{--p-bg:#0A0A0A; --p-panel:#141414; --p-border:#2A2A2A; --p-text:#F5F0E6; --p-muted:#A8A094; --p-accent:#E3B341; --p-accent2:#FFD866; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="franchise-pitch"]{--p-bg:#2A0E12; --p-panel:#381019; --p-border:#57202C; --p-text:#FBE9EC; --p-muted:#D69AA6; --p-accent:#F778BA; --p-accent2:#FF9EBB; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="startup-roadshow"]{--p-bg:#0B1226; --p-panel:#111C38; --p-border:#1D2F55; --p-text:#E6EDF3; --p-muted:#8FA3C8; --p-accent:#58A6FF; --p-accent2:#79C0FF; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="product-launch"]{--p-bg:#0D1117; --p-panel:#161B22; --p-border:#30363D; --p-text:#E6EDF3; --p-muted:#8B949E; --p-accent:#F0883E; --p-accent2:#FFA657; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="year-review"]{--p-bg:#221A12; --p-panel:#2E2418; --p-border:#453722; --p-text:#F5EDDD; --p-muted:#B8A67E; --p-accent:#D29922; --p-accent2:#E3B341; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif}
+  [data-persona="wedding"]{--p-bg:#FAF6EF; --p-panel:#FFFFFF; --p-border:#E5DCCB; --p-text:#2B2320; --p-muted:#8A7A6E; --p-accent:#C24B8A; --p-accent2:#DB61A2; --p-title-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif; --p-body-font:Georgia,"Times New Roman","Songti SC","STSong","Noto Serif SC",serif}
+  [data-persona="travel-plan"]{--p-bg:#FDF6EC; --p-panel:#FFFFFF; --p-border:#F0DFC0; --p-text:#2A2118; --p-muted:#7D6A52; --p-accent:#C2410C; --p-accent2:#FFB35C; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="resume"]{--p-bg:#FFFFFF; --p-panel:#F6F8FA; --p-border:#D8DEE6; --p-text:#1F2937; --p-muted:#5B6B7C; --p-accent:#1F6FEB; --p-accent2:#58A6FF; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="job-interview"]{--p-bg:#0F1E33; --p-panel:#16283F; --p-border:#24405F; --p-text:#E8EEF6; --p-muted:#93A8C4; --p-accent:#3FB950; --p-accent2:#7EE787; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="club-recruitment"]{--p-bg:#FFF3CD; --p-panel:#FFFDF5; --p-border:#F0DFA0; --p-text:#2A2110; --p-muted:#7A6F4A; --p-accent:#B45309; --p-accent2:#F0883E; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  [data-persona="charity-event"]{--p-bg:#EFF7EE; --p-panel:#FFFFFF; --p-border:#CFE6CF; --p-text:#1E2A1E; --p-muted:#5F7268; --p-accent:#1F883D; --p-accent2:#56D364; --p-title-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif; --p-body-font:-apple-system,"PingFang SC","Microsoft YaHei","Heiti SC",sans-serif}
+  /* 标志元素：每套一个小 class（.mark-<id>），只做点缀 */
+  .mark-work-report::before{content:"✒"}
+  .mark-weekly-report::before{content:"▦"}
+  .mark-monthly-review::before{content:"◐"}
+  .mark-job-review::before{content:"═"}
+  .mark-performance-review::before{content:"◯"}
+  .mark-project-closeout::before{content:"印"}
+  .mark-requirement-review::before{content:"☑"}
+  .mark-cross-team-collab::before{content:"◎"}
+  .mark-project-kickoff::before{content:"➤"}
+  .mark-solution-proposal::before{content:"▧"}
+  .mark-client-proposal::before{content:"⋈"}
+  .mark-project-pitch::before{content:"↗"}
+  .mark-thesis-proposal::before{content:"‡"}
+  .mark-academic-defense::before{content:"❧"}
+  .mark-graduation-design::before{content:"🎓"}
+  .mark-research-fund::before{content:"◉"}
+  .mark-literature-review::before{content:"❦"}
+  .mark-book-report::before{content:"◰"}
+  .mark-book-sharing::before{content:"❝"}
+  .mark-reading-club::before{content:"☾"}
+  .mark-experiment-progress::before{content:"$"}
+  .mark-course-project::before{content:"{}"}
+  .mark-academic-poster::before{content:"✚"}
+  .mark-tech-talk::before{content:"●●●"}
+  .mark-exam-review::before{content:"﹏"}
+  .mark-teaching::before{content:"▢"}
+  .mark-demo-lesson::before{content:"➔"}
+  .mark-lab-class::before{content:"⚗"}
+  .mark-online-course::before{content:"▶"}
+  .mark-parent-meeting::before{content:"♡"}
+  .mark-class-meeting::before{content:"⚑"}
+  .mark-onboarding-training::before{content:"✧"}
+  .mark-skills-training::before{content:"⚙"}
+  .mark-safety-training::before{content:"⚠"}
+  .mark-market-analysis::before{content:"⌕"}
+  .mark-competitor-analysis::before{content:"‖"}
+  .mark-marketing-plan::before{content:"≫"}
+  .mark-sales-report::before{content:"▬"}
+  .mark-family-finance::before{content:"◍"}
+  .mark-brand-intro::before{content:"◢"}
+  .mark-franchise-pitch::before{content:"❖"}
+  .mark-startup-roadshow::before{content:"↑"}
+  .mark-product-launch::before{content:"03"}
+  .mark-year-review::before{content:"▞"}
+  .mark-wedding::before{content:"❀"}
+  .mark-travel-plan::before{content:"✈"}
+  .mark-resume::before{content:"▭"}
+  .mark-job-interview::before{content:"◆"}
+  .mark-club-recruitment::before{content:"◫"}
+  .mark-charity-event::before{content:"♥"}
+  /* ---------- 50 套人物主题：通用挂接（--p-* 变量只在带 data-persona 的卡片/幻灯片内生效） ---------- */
+  /* 实景封面氛围层：该套强调色轻罩在照片上，不盖主体（photoHTML 里追加的 .photo-tint） */
+  .photo-tint{position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg, color-mix(in srgb, var(--p-accent, var(--ac,#58a6ff)) 16%, transparent) 0%, transparent 42%, color-mix(in srgb, var(--p-accent2, var(--ac,#58a6ff)) 14%, transparent) 100%)}
+  /* 标志元素：每套一个小 class，封面/内页右上角 + 卡片右上角，只做点缀 */
+  .p-mark{pointer-events:none; font-style:normal; line-height:1}
+  .p-mark::before{content:"\2726"}
+  .slide > .p-mark{position:absolute; top:3.6%; right:4.6%; z-index:3; font-size:2.4cqw; color:var(--p-accent); opacity:.95}
+  .preview > .p-mark{position:absolute; top:10px; right:12px; z-index:2; font-size:15px; color:var(--p-accent)}
+  /* ---- 模板卡片：背景/边框/标题色/眉题/副标题/人物签 ---- */
+  .card[data-persona]{background:var(--p-panel); border-color:var(--p-border); font-family:var(--p-body-font)}
+  .card[data-persona]:hover{border-color:var(--p-accent)}
+  .card[data-persona]::before{background:radial-gradient(340px circle at var(--mx) var(--my), color-mix(in srgb, var(--p-accent) 18%, transparent), transparent 65%)}
+  .card[data-persona] .preview{background:var(--p-panel)}
+  .card[data-persona] .preview .pv-bg::after{background:linear-gradient(90deg, color-mix(in srgb, var(--p-bg) 88%, transparent) 0%, color-mix(in srgb, var(--p-bg) 55%, transparent) 52%, transparent 82%)}
+  .card[data-persona] .preview.has-photo .pv-bg::after{background:linear-gradient(180deg, rgba(7,9,13,.20) 0%, transparent 38%, rgba(7,9,13,.34) 100%), linear-gradient(90deg, rgba(7,9,13,.84) 0%, rgba(7,9,13,.60) 50%, rgba(7,9,13,.18) 82%)}
+  .card[data-persona] .preview .pv-kicker{color:var(--p-accent)}
+  .card[data-persona] .preview .pv-title{color:var(--p-text); font-family:var(--p-title-font)}
+  .card[data-persona] .preview .pv-sub{color:var(--p-muted)}
+  .card[data-persona] .preview.has-photo .pv-title{color:#f0f6fc}
+  .card[data-persona] .preview.has-photo .pv-sub{color:#c9d6e4}
+  .card[data-persona] .preview .pv-bars i{background:var(--p-accent)}
+  .card[data-persona] .preview .pv-wm{color:color-mix(in srgb, var(--p-accent) 16%, transparent)}
+  .card[data-persona] .preview .pv-geo{background:linear-gradient(180deg, color-mix(in srgb, var(--p-accent) 20%, transparent), transparent 85%); border-left-color:color-mix(in srgb, var(--p-accent) 36%, transparent)}
+  .card[data-persona] .card-body h3{color:var(--p-text); font-family:var(--p-title-font)}
+  .card[data-persona] .card-body p{color:var(--p-muted)}
+  .card[data-persona] .meta-row span{background:var(--p-bg); border-color:var(--p-border); color:var(--p-muted)}
+  .card[data-persona] .meta-row span.style-tag{color:var(--p-accent); border-color:var(--p-border)}
+  .card[data-persona] .meta-row span.persona-tag{color:var(--p-accent2); border-color:var(--p-accent)}
+  /* ---- 幻灯片：底色/正文/标题字体 ---- */
+  .slide[data-persona]{background:var(--p-bg); color:var(--p-text); font-family:var(--p-body-font)}
+  .slide[data-persona] .s-title{font-family:var(--p-title-font); color:var(--p-text)}
+  .slide[data-persona] .s-kicker{color:var(--p-accent)}
+  .slide[data-persona] .s-sub{color:var(--p-muted)}
+  .slide[data-persona] .s-foot{color:var(--p-muted); border-top-color:var(--p-border)}
+  .slide[data-persona] .quote-text{font-family:var(--p-title-font); color:var(--p-text)}
+  .slide[data-persona] .quote-from{color:var(--p-muted)}
+  /* 内页 quiet zone 改用该套底色做暗角（浅底不再压深色罩）；有实景照片的封面沿用原深色 quiet 保可读 */
+  .slide[data-persona] .bg-quiet{background:linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--p-bg) 55%, transparent) 100%), linear-gradient(90deg, color-mix(in srgb, var(--p-bg) 78%, transparent) 0%, color-mix(in srgb, var(--p-bg) 42%, transparent) 48%, transparent 78%)}
+  .slide[data-persona] .slide-bg.has-photo .bg-quiet{background:linear-gradient(180deg, transparent 52%, rgba(1,4,9,.38) 100%), linear-gradient(90deg, rgba(7,9,13,.55) 0%, rgba(7,9,13,.30) 48%, rgba(7,9,13,0) 78%)}
+  /* ---- 内页点缀：KPI 卡 / 表格表头 / 时间线节点 / 要点 / 对比 / 流程 / 图表文字 ---- */
+  .slide[data-persona] .kpi{background:var(--p-panel); border-color:var(--p-border)}
+  .slide[data-persona] .kpi .kv{color:var(--p-text)}
+  .slide[data-persona] .kpi .kl{color:var(--p-muted)}
+  .slide[data-persona] .tbl th{color:var(--p-accent); border-bottom-color:var(--p-border)}
+  .slide[data-persona] .tbl td{color:var(--p-text); border-bottom-color:var(--p-border)}
+  .slide[data-persona] .tbl tr td:first-child{color:var(--p-text)}
+  .slide[data-persona] .tl-item::before{background:var(--p-border)}
+  .slide[data-persona] .tl-item::after{background:var(--p-bg); border-color:var(--p-accent)}
+  .slide[data-persona] .tl-item .tt{color:var(--p-accent)}
+  .slide[data-persona] .tl-item .th{color:var(--p-text)}
+  .slide[data-persona] .tl-item .td{color:var(--p-muted)}
+  .slide[data-persona] .bullets li{color:var(--p-text)}
+  .slide[data-persona] .bullets li b{color:var(--p-text)}
+  .slide[data-persona] .agenda-item{background:var(--p-panel); border-color:var(--p-border)}
+  .slide[data-persona] .agenda-item .at{color:var(--p-text)}
+  .slide[data-persona] .agenda-item .ad{color:var(--p-muted)}
+  .slide[data-persona] .flow-step{background:var(--p-panel); border-color:var(--p-border)}
+  .slide[data-persona] .flow-step .fh{color:var(--p-text)}
+  .slide[data-persona] .flow-step .fd{color:var(--p-muted)}
+  .slide[data-persona] .cmp{background:var(--p-panel); border-color:var(--p-border)}
+  .slide[data-persona] .cmp h4{color:var(--p-text)}
+  .slide[data-persona] .cmp ul{color:var(--p-text)}
+  .slide[data-persona] .bar-row .bl{color:var(--p-muted)}
+  .slide[data-persona] .bar-row .bv{color:var(--p-text)}
+  .slide[data-persona] .line-labels{color:var(--p-muted)}
+  .slide[data-persona] .line-wrap text{fill:var(--p-text)}
+  .slide[data-persona] .duo-c{background:var(--p-panel); border-color:var(--p-border)}
+
 </style>
 </head>
 <body>
@@ -1274,6 +1445,87 @@ function slideNote(s, next, totalCount, mins){
     nextTitle: next ? (next.title || "") : "（结束）",
     motion: motionFor(TEMPLATES[state.tplIndex], s)
   };
+}
+
+/* ================= 50 套人物主题（persona，唯一依据：ppt-templates/50-personas.md） =================
+/* 每套一套 CSS 变量（背景/面板/边框/正文/次要/强调/强调2）+ 标题/正文字体族 + 标志元素 class；
+   空白模板 blank 不在表内，不参与打扮。婚礼行已锁定：奶油底 #FAF6EF、衬线、#C24B8A。 */
+var PERSONA_SERIF = 'Georgia,\"Times New Roman\",\"Songti SC\",\"STSong\",\"Noto Serif SC\",serif';
+var PERSONA_SANS = '-apple-system,\"PingFang SC\",\"Microsoft YaHei\",\"Heiti SC\",sans-serif';
+var PERSONA_MONO = '\"SF Mono\",Menlo,Consolas,\"Courier New\",monospace';
+var PERSONA = {
+  "work-report":{name:"干练", bg:"#0E1626", panel:"#182234", border:"#2A3A52", text:"#E6EDF3", muted:"#9AA8BC", accent:"#58A6FF", accent2:"#79C0FF", tf:"sans", bf:"sans"},
+  "weekly-report":{name:"利落", bg:"#F2F4F7", panel:"#FFFFFF", border:"#D8DEE6", text:"#1C2733", muted:"#5B6B7C", accent:"#1F6FEB", accent2:"#58A6FF", tf:"sans", bf:"sans"},
+  "monthly-review":{name:"沉稳", bg:"#0C1F22", panel:"#123038", border:"#1F4550", text:"#E6F2F0", muted:"#8FB3B5", accent:"#39C5CF", accent2:"#7DE3EA", tf:"sans", bf:"sans"},
+  "job-review":{name:"挺拔", bg:"#11141A", panel:"#1B2029", border:"#2E3742", text:"#E6EDF3", muted:"#93A0B0", accent:"#3FB950", accent2:"#7EE787", tf:"sans", bf:"sans"},
+  "performance-review":{name:"锐利", bg:"#FAFAF7", panel:"#FFFFFF", border:"#E3E0D8", text:"#23272E", muted:"#6B7280", accent:"#CF222E", accent2:"#F778BA", tf:"sans", bf:"sans"},
+  "project-closeout":{name:"圆满", bg:"#FAF5EC", panel:"#FFFFFF", border:"#EADFC8", text:"#2B2416", muted:"#7A6F5C", accent:"#B7791F", accent2:"#D29922", tf:"serif", bf:"sans"},
+  "requirement-review":{name:"较真", bg:"#141B24", panel:"#1D2836", border:"#2E3D4F", text:"#E6EDF3", muted:"#93A5B8", accent:"#39C5CF", accent2:"#A5D6FF", tf:"sans", bf:"sans"},
+  "cross-team-collab":{name:"合群", bg:"#F3F1FA", panel:"#FFFFFF", border:"#DDD6F0", text:"#241E33", muted:"#6E6488", accent:"#8250DF", accent2:"#A371F7", tf:"sans", bf:"sans"},
+  "project-kickoff":{name:"点火", bg:"#16100A", panel:"#221708", border:"#3A2A14", text:"#F5EDE3", muted:"#B09A7A", accent:"#F0883E", accent2:"#FFA657", tf:"sans", bf:"sans"},
+  "solution-proposal":{name:"巧思", bg:"#F2F8F5", panel:"#FFFFFF", border:"#D5E5DB", text:"#1E2A26", muted:"#5F7268", accent:"#1F883D", accent2:"#56D364", tf:"sans", bf:"sans"},
+  "client-proposal":{name:"得体", bg:"#0F1E33", panel:"#16283F", border:"#24405F", text:"#E8EEF6", muted:"#93A8C4", accent:"#D29922", accent2:"#E3B341", tf:"serif", bf:"sans"},
+  "project-pitch":{name:"野心", bg:"#1E0F1A", panel:"#2A1424", border:"#452638", text:"#F7E9F1", muted:"#C09AB0", accent:"#F778BA", accent2:"#DB61A2", tf:"sans", bf:"sans"},
+  "thesis-proposal":{name:"严谨", bg:"#FBFAF7", panel:"#FFFFFF", border:"#E5E1D8", text:"#1F2937", muted:"#6B7280", accent:"#0969DA", accent2:"#54AEFF", tf:"serif", bf:"serif"},
+  "academic-defense":{name:"从容", bg:"#0E1F16", panel:"#14291D", border:"#21402F", text:"#E9F5EC", muted:"#93B89C", accent:"#3FB950", accent2:"#7EE787", tf:"serif", bf:"sans"},
+  "graduation-design":{name:"朝气", bg:"#F0F6FF", panel:"#FFFFFF", border:"#D3E2F7", text:"#16233A", muted:"#5B6B85", accent:"#1F6FEB", accent2:"#79C0FF", tf:"sans", bf:"sans"},
+  "research-fund":{name:"深耕", bg:"#0C1420", panel:"#132032", border:"#1E3348", text:"#E6EDF3", muted:"#8FA6BE", accent:"#79C0FF", accent2:"#A5D6FF", tf:"serif", bf:"sans"},
+  "literature-review":{name:"博学", bg:"#F7F3EA", panel:"#FFFDF8", border:"#E4DCC8", text:"#2A2620", muted:"#7A7264", accent:"#9A6700", accent2:"#D29922", tf:"serif", bf:"serif"},
+  "book-report":{name:"清秀", bg:"#F3F7F4", panel:"#FFFFFF", border:"#D8E4DA", text:"#1E2A24", muted:"#5F7268", accent:"#1F883D", accent2:"#56D364", tf:"serif", bf:"sans"},
+  "book-sharing":{name:"俏皮", bg:"#FDF2F4", panel:"#FFFFFF", border:"#F3D3DC", text:"#33202A", muted:"#8A6B76", accent:"#DB61A2", accent2:"#F778BA", tf:"serif", bf:"sans"},
+  "reading-club":{name:"娴静", bg:"#F6F1F8", panel:"#FFFFFF", border:"#E2D6EC", text:"#2A2130", muted:"#7A6E88", accent:"#8250DF", accent2:"#BC8CFF", tf:"serif", bf:"serif"},
+  "experiment-progress":{name:"精准", bg:"#0A0E0A", panel:"#10160F", border:"#1E2E1E", text:"#D6F5D6", muted:"#7FB07F", accent:"#56D364", accent2:"#7EE787", tf:"mono", bf:"mono"},
+  "course-project":{name:"极客", bg:"#0B0B10", panel:"#14141C", border:"#262633", text:"#F0E6CC", muted:"#A89A72", accent:"#E3B341", accent2:"#FFD866", tf:"mono", bf:"mono"},
+  "academic-poster":{name:"冷峻", bg:"#0A0F1A", panel:"#111A2B", border:"#1E2E47", text:"#DCE9F7", muted:"#7E96B5", accent:"#79C0FF", accent2:"#A5D6FF", tf:"mono", bf:"sans"},
+  "tech-talk":{name:"飒爽", bg:"#0D1117", panel:"#161B22", border:"#30363D", text:"#E6EDF3", muted:"#8B949E", accent:"#56D364", accent2:"#39C5CF", tf:"mono", bf:"mono"},
+  "exam-review":{name:"专注", bg:"#1C2B22", panel:"#243729", border:"#38513F", text:"#F0EFE6", muted:"#A8B5A0", accent:"#FFD866", accent2:"#FFA198", tf:"sans", bf:"sans"},
+  "teaching":{name:"耐心", bg:"#16233A", panel:"#1D2F4D", border:"#2C4568", text:"#F2F0E6", muted:"#A9B8CC", accent:"#79C0FF", accent2:"#A5D6FF", tf:"sans", bf:"sans"},
+  "demo-lesson":{name:"灵动", bg:"#0F2B2B", panel:"#143939", border:"#1F5252", text:"#EAF6F2", muted:"#8FB8B2", accent:"#39C5CF", accent2:"#7DE3EA", tf:"sans", bf:"sans"},
+  "lab-class":{name:"好奇", bg:"#241A2E", panel:"#2F2340", border:"#46365C", text:"#F2EAF7", muted:"#B3A1C7", accent:"#D2A8FF", accent2:"#F778BA", tf:"sans", bf:"sans"},
+  "online-course":{name:"亲切", bg:"#2B2118", panel:"#382C1E", border:"#52402A", text:"#F7F0E3", muted:"#C2AF90", accent:"#E3B341", accent2:"#FFD866", tf:"sans", bf:"sans"},
+  "parent-meeting":{name:"和蔼", bg:"#FBF7EF", panel:"#FFFFFF", border:"#EADFC8", text:"#2E2620", muted:"#7D7264", accent:"#BC4B26", accent2:"#E8A87C", tf:"serif", bf:"sans"},
+  "class-meeting":{name:"热闹", bg:"#FFF9E6", panel:"#FFFFFF", border:"#F0E3B0", text:"#2A2410", muted:"#7A6F4A", accent:"#9A6700", accent2:"#D29922", tf:"sans", bf:"sans"},
+  "onboarding-training":{name:"新人", bg:"#EFF6FF", panel:"#FFFFFF", border:"#CDE3FA", text:"#16233A", muted:"#5B6B85", accent:"#1F6FEB", accent2:"#58A6FF", tf:"sans", bf:"sans"},
+  "skills-training":{name:"手巧", bg:"#F2F6F2", panel:"#FFFFFF", border:"#D2E0D2", text:"#1E2A22", muted:"#5F7268", accent:"#1F883D", accent2:"#56D364", tf:"sans", bf:"sans"},
+  "safety-training":{name:"警醒", bg:"#1A1408", panel:"#241C0C", border:"#3D2F14", text:"#F7EFD6", muted:"#B8A26E", accent:"#F0883E", accent2:"#FFA657", tf:"sans", bf:"sans"},
+  "market-analysis":{name:"精明", bg:"#0F141A", panel:"#161D27", border:"#26313F", text:"#E6EDF3", muted:"#8FA0B5", accent:"#58A6FF", accent2:"#79C0FF", tf:"sans", bf:"sans"},
+  "competitor-analysis":{name:"好胜", bg:"#1F0E12", panel:"#2B1218", border:"#452028", text:"#FBE9E7", muted:"#C99A96", accent:"#F85149", accent2:"#FF7B72", tf:"sans", bf:"sans"},
+  "marketing-plan":{name:"张扬", bg:"#FFF6ED", panel:"#FFFFFF", border:"#F2DCC0", text:"#2B1D12", muted:"#7D6A58", accent:"#BC4B26", accent2:"#F0883E", tf:"sans", bf:"sans"},
+  "sales-report":{name:"豪爽", bg:"#0D1117", panel:"#161B22", border:"#30363D", text:"#E6EDF3", muted:"#8B949E", accent:"#39C5CF", accent2:"#7DE3EA", tf:"sans", bf:"sans"},
+  "family-finance":{name:"会过日子", bg:"#F5EFE3", panel:"#FFFBF2", border:"#E3D5B8", text:"#2B2118", muted:"#7A6C55", accent:"#9A6700", accent2:"#D29922", tf:"serif", bf:"sans"},
+  "brand-intro":{name:"大气", bg:"#0A0A0A", panel:"#141414", border:"#2A2A2A", text:"#F5F0E6", muted:"#A8A094", accent:"#E3B341", accent2:"#FFD866", tf:"serif", bf:"sans"},
+  "franchise-pitch":{name:"热络", bg:"#2A0E12", panel:"#381019", border:"#57202C", text:"#FBE9EC", muted:"#D69AA6", accent:"#F778BA", accent2:"#FF9EBB", tf:"sans", bf:"sans"},
+  "startup-roadshow":{name:"冲劲", bg:"#0B1226", panel:"#111C38", border:"#1D2F55", text:"#E6EDF3", muted:"#8FA3C8", accent:"#58A6FF", accent2:"#79C0FF", tf:"sans", bf:"sans"},
+  "product-launch":{name:"耀眼", bg:"#0D1117", panel:"#161B22", border:"#30363D", text:"#E6EDF3", muted:"#8B949E", accent:"#F0883E", accent2:"#FFA657", tf:"sans", bf:"sans"},
+  "year-review":{name:"念旧", bg:"#221A12", panel:"#2E2418", border:"#453722", text:"#F5EDDD", muted:"#B8A67E", accent:"#D29922", accent2:"#E3B341", tf:"serif", bf:"serif"},
+  "wedding":{name:"温婉", bg:"#FAF6EF", panel:"#FFFFFF", border:"#E5DCCB", text:"#2B2320", muted:"#8A7A6E", accent:"#C24B8A", accent2:"#DB61A2", tf:"serif", bf:"serif"},
+  "travel-plan":{name:"自由", bg:"#FDF6EC", panel:"#FFFFFF", border:"#F0DFC0", text:"#2A2118", muted:"#7D6A52", accent:"#C2410C", accent2:"#FFB35C", tf:"sans", bf:"sans"},
+  "resume":{name:"清爽", bg:"#FFFFFF", panel:"#F6F8FA", border:"#D8DEE6", text:"#1F2937", muted:"#5B6B7C", accent:"#1F6FEB", accent2:"#58A6FF", tf:"sans", bf:"sans"},
+  "job-interview":{name:"自信", bg:"#0F1E33", panel:"#16283F", border:"#24405F", text:"#E8EEF6", muted:"#93A8C4", accent:"#3FB950", accent2:"#7EE787", tf:"sans", bf:"sans"},
+  "club-recruitment":{name:"青春", bg:"#FFF3CD", panel:"#FFFDF5", border:"#F0DFA0", text:"#2A2110", muted:"#7A6F4A", accent:"#B45309", accent2:"#F0883E", tf:"sans", bf:"sans"},
+  "charity-event":{name:"善良", bg:"#EFF7EE", panel:"#FFFFFF", border:"#CFE6CF", text:"#1E2A1E", muted:"#5F7268", accent:"#1F883D", accent2:"#56D364", tf:"sans", bf:"sans"},
+};
+function personaFont(k){ return k==="serif" ? PERSONA_SERIF : (k==="mono" ? PERSONA_MONO : PERSONA_SANS); }
+function personaOf(t){ return (t && PERSONA[t.id]) || null; }
+/* 主题强调色：有形象表的套用形象表强调色（图表/柱条/折线/--ac 共用），其余沿用模板自带 accent */
+function accentOf(t){ var p = personaOf(t); return p ? p.accent : (t ? t.accent : "#58a6ff"); }
+/* 标志元素：每套一个小 class（.p-mark.mark-<id>），只做点缀，不改任何文字内容 */
+function personaMark(t){ var p = personaOf(t); return p ? '<span class="p-mark mark-' + t.id + '" aria-hidden="true"></span>' : ''; }
+/* 把一套形象变量挂到当前幻灯片/放映根元素上（行内变量 + data-persona 属性，供 CSS 按套分发） */
+var PERSONA_VARS = ["--p-bg","--p-panel","--p-border","--p-text","--p-muted","--p-accent","--p-accent2"];
+function applyPersona(el, t){
+  if (!el) return;
+  var p = personaOf(t);
+  if (!p){ el.removeAttribute("data-persona"); PERSONA_VARS.forEach(function(k){ el.style.removeProperty(k); });
+    el.style.removeProperty("--p-title-font"); el.style.removeProperty("--p-body-font"); return; }
+  el.setAttribute("data-persona", t.id);
+  el.style.setProperty("--p-bg", p.bg); el.style.setProperty("--p-panel", p.panel);
+  el.style.setProperty("--p-border", p.border); el.style.setProperty("--p-text", p.text);
+  el.style.setProperty("--p-muted", p.muted); el.style.setProperty("--p-accent", p.accent);
+  el.style.setProperty("--p-accent2", p.accent2);
+  el.style.setProperty("--p-title-font", personaFont(p.tf));
+  el.style.setProperty("--p-body-font", personaFont(p.bf));
+  el.style.setProperty("--ac", p.accent);
 }
 
 var TEMPLATES = [
@@ -1976,7 +2228,7 @@ function realBgURL(t){
 function photoHTML(url, cls, lazy){
   return '<span class="' + cls + '" aria-hidden="true"><img src="' + url + '" alt=""'
     + (lazy ? ' loading="lazy"' : '') + ' decoding="async" onerror="photoErr(this)" />'
-    + '<span class="photo-glow"></span><span class="photo-fog"></span><span class="photo-shade"></span></span>';
+    + '<span class="photo-glow"></span><span class="photo-fog"></span><span class="photo-shade"></span><span class="photo-tint"></span></span>';
 }
 /* 图加载失败时撤掉实景层，回到原分层背景，不留破图 */
 function photoErr(img){
@@ -2005,7 +2257,7 @@ function bgHTML(s, idx){
     + '<span class="bg-motif motif-' + lang + '"></span></div>';
 }
 function slideHTML(s, deckName, idx, total){
-  var ac = (TEMPLATES[state.tplIndex] ? TEMPLATES[state.tplIndex].accent : "#58a6ff");
+  var ac = accentOf(TEMPLATES[state.tplIndex]);
   var lang = sceneOf(TEMPLATES[state.tplIndex]).lang;
   var bg = bgHTML(s, idx);
   var foot = '<div class="s-foot"><span>'+esc(deckName||"")+'</span><span>'+(idx+1)+' / '+total+'</span></div>';
@@ -2015,7 +2267,7 @@ function slideHTML(s, deckName, idx, total){
   var body = "";
   var items = s.items || [];
   if (s.layout === "cover" || s.layout === "closing"){
-    return bg + '<div class="cover-c" style="display:flex;flex-direction:column;justify-content:center;flex:1">'
+    return bg + personaMark(TEMPLATES[state.tplIndex]) + '<div class="cover-c" style="display:flex;flex-direction:column;justify-content:center;flex:1">'
       + kick + title + '<div class="s-rule"></div><div class="s-motif motif-' + lang + '"></div>' + sub + '</div>' + foot;
   }
   if (s.layout === "quote"){
@@ -2023,7 +2275,7 @@ function slideHTML(s, deckName, idx, total){
       + '<div class="quote-mark anim" style="--i:1">&ldquo;</div>'
       + '<div class="quote-text anim" style="--i:2">'+esc(s.quote||"")+'</div>'
       + '<div class="quote-from anim" style="--i:3">'+esc(s.from||"")+'</div></div>';
-    return bg + kick + body + foot;
+    return bg + personaMark(TEMPLATES[state.tplIndex]) + kick + body + foot;
   }
   var inner = "";
   var i, parts;
@@ -2133,7 +2385,7 @@ function slideHTML(s, deckName, idx, total){
     inner = '<ul class="bullets">' + lis + '</ul>';
   }
   body = '<div class="s-body">' + inner + '</div>';
-  return bg + kick + title + sub + body + foot;
+  return bg + personaMark(TEMPLATES[state.tplIndex]) + kick + title + sub + body + foot;
 }
 
 /* 菜单统一缓动 cubic-bezier(0.22, 1, 0.36, 1)：JS 计数与 CSS 共用同一条曲线 */
@@ -2207,12 +2459,14 @@ function renderGallery(){
     var pvUrl = realBgURL(t);
     var pvPhoto = pvUrl ? photoHTML(pvUrl, "pv-photo", true) : "";
     var sc = sceneOf(t);
-    return '<article class="card sc-'+sc.lang+'" style="--i:'+x.i+';--ac:'+t.accent+'" data-open="'+x.i+'" tabindex="0" role="button" aria-label="使用模板：'+esc(t.name)+'">'
-      + '<div class="preview pv-'+deckStyle(t)+' pv-pat-'+(x.i%6)+' pv-cover-'+sc.cover+(pvUrl?' has-photo':'')+'"><span class="pv-bg" aria-hidden="true">'+pvPhoto+'<span class="pv-geo"></span><span class="pv-wm">'+esc(pvWm)+'</span></span><div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
+    var pAttr = personaOf(t) ? ' data-persona="'+t.id+'"' : '';
+    return '<article class="card sc-'+sc.lang+'"'+pAttr+' style="--i:'+x.i+';--ac:'+accentOf(t)+'" data-open="'+x.i+'" tabindex="0" role="button" aria-label="使用模板：'+esc(t.name)+'">'
+      + '<div class="preview pv-'+deckStyle(t)+' pv-pat-'+(x.i%6)+' pv-cover-'+sc.cover+(pvUrl?' has-photo':'')+'"><span class="pv-bg" aria-hidden="true">'+pvPhoto+'<span class="pv-geo"></span><span class="pv-wm">'+esc(pvWm)+'</span></span>'+personaMark(t)+'<div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
       + '<div class="pv-title">'+esc(cover.title)+'</div>'
       + '<div class="pv-sub">'+esc(cover.sub||"")+'</div>' + barHTML + '</div>'
       + '<div class="card-body"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p>'
       + '<div class="meta-row"><span>'+esc(t.scene)+'</span><span>'+t.slides.length+' 页</span>'
+      + (personaOf(t) ? '<span class="persona-tag">'+esc(personaOf(t).name)+'</span>' : '')
       + (t.id==="blank" ? '<span class="style-tag mag">空白 · 自由创作</span>'
         : '<span class="style-tag '+deckStyle(t)+'">'+(deckStyle(t)==="swiss" ? "瑞士风 · S01–S22" : "电子杂志风 · M01–M10")+'</span>')
       + '<span class="style-tag lang">'+esc(LANG_NAME[sc.lang]||"")+'</span>' + '<span>'
@@ -2354,8 +2608,8 @@ function swapSlide(el, html){
 function renderEditor(forceAnim){
   if (state.tplIndex < 0) return;
   var t = TEMPLATES[state.tplIndex];
-  document.documentElement.style.setProperty("--ac", t.accent);
-  $("stage").style.setProperty("--ac", t.accent);
+  document.documentElement.style.setProperty("--ac", accentOf(t));
+  $("stage").style.setProperty("--ac", accentOf(t));
   $("stage").classList.toggle("swiss", deckStyle(t) === "swiss");
   $("stage").classList.toggle("mag", deckStyle(t) === "mag");
   $("edCount").textContent = state.slides.length + " 页 · " + t.scene + " · " + (deckStyle(t) === "swiss" ? "瑞士风" : "电子杂志风");
@@ -2365,7 +2619,7 @@ function renderEditor(forceAnim){
     var bars = s.layout==="bars" ? '<span class="mbars">' + (s.items||[]).slice(0,4).map(function(it){
       var v = parseFloat(splitKV(it)[1])||40; return '<s style="height:'+Math.max(3, v*0.14)+'px"></s>';
     }).join("") + '</span>' : "";
-    return '<button type="button" class="thumb'+(n===state.cur?" on":"")+'" data-th="'+n+'" style="--ac:'+t.accent+'">'
+    return '<button type="button" class="thumb'+(n===state.cur?" on":"")+'" data-th="'+n+'" style="--ac:'+accentOf(t)+'">'
       + '<span class="mini"><i>'+esc(layoutCode(t, s))+' · '+esc(LAYOUTS[s.layout])+'</i><b>'+esc(s.title || s.quote || "（无标题）")+'</b>'+bars+'</span>'
       + '<span class="tmeta"><span>第 '+(n+1)+' 页</span><span>'+esc(s.kicker||"")+'</span></span></button>';
   }).join("");
@@ -2384,6 +2638,7 @@ function renderEditor(forceAnim){
   el.setAttribute("data-cover", scEd.cover);
   el.setAttribute("data-mv", scEd.mv);
   el.setAttribute("data-motion", motionFor(t, curSlide()));
+  applyPersona(el, t);
   swapSlide(el, slideHTML(curSlide(), state.deckName, state.cur, state.slides.length));
   animateSlideBits(el);
   $("stagePos").textContent = (state.cur+1) + " / " + state.slides.length;
@@ -2490,10 +2745,11 @@ $("btnResetDeck").addEventListener("click", function(){
 function renderPresent(){
   var el = $("pSlide");
   var t = TEMPLATES[state.tplIndex];
-  $("pFrame").style.setProperty("--ac", t.accent);
+  $("pFrame").style.setProperty("--ac", accentOf(t));
   $("pFrame").classList.toggle("swiss", deckStyle(t) === "swiss");
   $("pFrame").classList.toggle("mag", deckStyle(t) === "mag");
-  el.style.setProperty("--ac", t.accent);
+  el.style.setProperty("--ac", accentOf(t));
+  applyPersona(el, t);
   var scPr = sceneOf(t);
   el.setAttribute("data-style", deckStyle(t));
   el.setAttribute("data-layout", layoutCode(t, curSlide()));
