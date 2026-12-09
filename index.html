@@ -121,7 +121,7 @@
   }
   @keyframes cardIn{from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:none}}
   .card::before{content:""; position:absolute; inset:0; z-index:0; opacity:0; transition:opacity .3s;
-    background:radial-gradient(340px circle at var(--mx) var(--my), rgba(88,166,255,.13), transparent 65%)}
+    background:radial-gradient(340px circle at var(--mx) var(--my), color-mix(in srgb, var(--ac,#58a6ff) 15%, transparent), transparent 65%)}
   .card:hover{border-color:var(--border); transform:translateY(-3px)}
   .card:hover::before{opacity:1}
   .card > *{position:relative; z-index:1}
@@ -891,6 +891,30 @@
   .preview.pv-cover-poster .pv-title{font-size:23px; font-weight:800}
   .preview.pv-cover-window .pv-title{font-family:var(--mono)}
 
+  /* 9) 图库卡片动效性格：与幻灯片内五档同源（soft 婚礼/书香慢而柔 · type 终端快闪无位移 ·
+     snap 路演/培训利落轻缩放 · sweep 舞台/旅程横扫 · std 汇报稳重上浮），入场/悬停/封面呼吸都按档走；
+     stagger 按筛选后位置算并封顶 11 步，最后一张不再等 3 秒；只动 transform / opacity */
+  .card{animation-duration:.28s; animation-delay:calc(min(var(--i,0),11)*60ms)}
+  .card.mv-soft{animation:fadeOnly .55s var(--ease) backwards; animation-delay:calc(min(var(--i,0),11)*90ms);
+    transition:border-color .45s var(--ease), transform .45s var(--ease)}
+  .card.mv-type{animation:typeIn .14s var(--ease) backwards; animation-delay:calc(min(var(--i,0),11)*35ms);
+    transition:border-color .14s var(--ease), transform .14s var(--ease)}
+  .card.mv-snap{animation:snapIn .2s var(--ease) backwards; animation-delay:calc(min(var(--i,0),11)*45ms);
+    transition:border-color .16s var(--ease), transform .16s var(--ease)}
+  @keyframes cardSweepIn{from{opacity:0; transform:translateX(-18px)} to{opacity:1; transform:none}}
+  .card.mv-sweep{animation:cardSweepIn .32s var(--ease) backwards; animation-delay:calc(min(var(--i,0),11)*60ms)}
+  .card.mv-soft:hover{transform:translateY(-2px)}
+  .card.mv-type:hover{transform:none}
+  .card.mv-snap:hover{transform:translateY(-4px) scale(1.005)}
+  .card .pv-title{transition:transform .3s var(--ease)}
+  .card.mv-sweep:hover .pv-title{transform:translateX(4px)}
+  .card.mv-soft .pv-photo img{animation-duration:34s}
+  .card.mv-type .pv-photo img{animation-duration:16s}
+  .card.mv-snap .pv-photo img{animation-duration:20s}
+  .card.mv-sweep .pv-photo img{animation-duration:26s}
+  .meta-row span.mv-tag{color:var(--ac,#58a6ff); border-color:color-mix(in srgb, var(--ac,#58a6ff) 45%, transparent)}
+  body.lowpower .card{animation:none !important}
+
   /* ---------- responsive ---------- */
   @media (max-width:1020px){
     .ed-layout{grid-template-columns:150px minmax(0,1fr)}
@@ -1399,6 +1423,7 @@ var SCENE = {
 var LANG_NAME = {report:"汇报风",defense:"学术风",chalk:"黑板风",terminal:"终端风",stage:"舞台风",
 pitch:"路演风",ledger:"账本风",review:"复盘风",training:"培训风",romance:"婚礼风",
 journey:"旅程风",story:"书香风",profile:"简历风",poster:"海报风",year:"年鉴风"};
+var MV_NAME = {soft:"动效 · 柔和慢入", type:"动效 · 终端快闪", snap:"动效 · 利落快进", sweep:"动效 · 横扫入场", std:"动效 · 稳重上浮"};
 function sceneOf(t){
   return (t && SCENE[t.id]) || {lang:"report", cover:"left", mv:"std"};
 }
@@ -2481,7 +2506,7 @@ function renderGallery(){
   });
   $("galleryCount").textContent = list.length + " / " + TEMPLATES.length + " 套";
   $("galleryEmpty").hidden = list.length > 0;
-  $("galleryGrid").innerHTML = list.map(function(x){
+  $("galleryGrid").innerHTML = list.map(function(x, j){
     var t = x.t, cover = t.slides[0];
     var bars = t.slides.filter(function(s){ return s.layout==="bars"; })[0];
     var barHTML = bars ? '<div class="pv-bars">' + bars.items.slice(0,4).map(function(it){
@@ -2494,7 +2519,7 @@ function renderGallery(){
     var pvPhoto = pvUrl ? photoHTML(pvUrl, "pv-photo", true) : "";
     var sc = sceneOf(t);
     var pAttr = personaOf(t) ? ' data-persona="'+t.id+'"' : '';
-    return '<article class="card sc-'+sc.lang+'"'+pAttr+' style="--i:'+x.i+';--ac:'+accentOf(t)+'" data-open="'+x.i+'" tabindex="0" role="button" aria-label="使用模板：'+esc(t.name)+'">'
+    return '<article class="card sc-'+sc.lang+' mv-'+sc.mv+'"'+pAttr+' style="--i:'+j+';--ac:'+accentOf(t)+'" data-open="'+x.i+'" tabindex="0" role="button" aria-label="使用模板：'+esc(t.name)+'">'
       + '<div class="preview pv-'+deckStyle(t)+' pv-pat-'+(x.i%6)+' pv-cover-'+sc.cover+(pvUrl?' has-photo':'')+'"><span class="pv-bg" aria-hidden="true">'+pvPhoto+'<span class="pv-geo"></span><span class="pv-wm">'+esc(pvWm)+'</span></span>'+personaMark(t)+'<div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
       + '<div class="pv-title">'+esc(cover.title)+'</div>'
       + '<div class="pv-sub">'+esc(cover.sub||"")+'</div>' + barHTML + '</div>'
@@ -2503,7 +2528,8 @@ function renderGallery(){
       + (personaOf(t) ? '<span class="persona-tag">'+esc(personaOf(t).name)+'</span>' : '')
       + (t.id==="blank" ? '<span class="style-tag mag">空白 · 自由创作</span>'
         : '<span class="style-tag '+deckStyle(t)+'">'+(deckStyle(t)==="swiss" ? "瑞士风 · S01–S22" : "电子杂志风 · M01–M10")+'</span>')
-      + '<span class="style-tag lang">'+esc(LANG_NAME[sc.lang]||"")+'</span>' + '<span>'
+      + '<span class="style-tag lang">'+esc(LANG_NAME[sc.lang]||"")+'</span>'
+      + '<span class="mv-tag">'+esc(MV_NAME[sc.mv]||MV_NAME.std)+'</span>' + '<span>'
       + t.slides.map(function(s){ return LAYOUTS[s.layout]; }).filter(function(v,i,a){ return a.indexOf(v)===i; }).length + ' 种版式</span></div>'
       + '<div class="card-actions"><button type="button" class="btn primary" data-use="'+x.i+'">使用这套模板</button>'
       + '<button type="button" class="btn ghost" data-preview="'+x.i+'">直接放映</button>'
