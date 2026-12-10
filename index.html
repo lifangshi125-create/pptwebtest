@@ -416,6 +416,22 @@
   .pr-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px}
   .pr-head b{font-size:14px; letter-spacing:.04em}
   .pr-clock{font-family:var(--mono); font-size:15px; color:var(--blue)}
+  .presenter.pace-warn .pr-clock{color:#d29922}
+  .presenter.pace-over .pr-clock{color:#f85149}
+  /* 配速条：填充=已用时间/全场计划，竖线=按页数应到的位置，两者对齐即不快不慢 */
+  .pr-pacebar{position:relative; height:6px; border-radius:3px; background:rgba(139,148,158,.22); overflow:hidden; margin:2px 0 7px}
+  .pr-pacefill{position:absolute; inset:0; background:var(--blue); border-radius:3px; transform-origin:left center; transform:scaleX(0); transition:transform .5s linear, background-color .3s var(--ease)}
+  .presenter.pace-warn .pr-pacefill{background:#d29922}
+  .presenter.pace-over .pr-pacefill{background:#f85149}
+  .pr-pacetick{position:absolute; top:-1px; bottom:-1px; width:2px; margin-left:-1px; background:#e6edf3; opacity:.85; transition:left .28s var(--ease)}
+  .pr-pace{font-family:var(--mono); font-size:11.5px; line-height:1.65; color:var(--muted); margin:0 0 12px}
+  .pr-pace b{color:var(--text); font-weight:600}
+  .pr-pace .pace-good{color:#3fb950} .pr-pace .pace-bad{color:#d29922} .pr-pace .pace-bad2{color:#f85149}
+  .pr-dwell-over{color:#d29922 !important}
+  .pr-next-tag{display:inline-block; font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; color:var(--blue);
+    border:1px solid rgba(88,166,255,.45); border-radius:4px; padding:0 5px; margin-right:6px; vertical-align:1px}
+  .pr-next-pts{margin-top:4px; font-size:12.5px; color:var(--muted); line-height:1.55}
+  .lowpower .pr-pacefill,.lowpower .pr-pacetick{transition:none}
   .pr-sec{margin-bottom:12px}
   .pr-sec h5{margin:0 0 5px; font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint)}
   .pr-sec p{margin:0; font-size:13.5px; line-height:1.6; color:var(--text)}
@@ -1305,15 +1321,18 @@
   </div>
   <aside class="presenter" id="presenter" aria-label="演讲者模式">
     <div class="pr-head"><b>演讲者模式</b><span class="pr-clock" id="prClock">00:00</span></div>
+    <div class="pr-pacebar" aria-hidden="true"><div class="pr-pacefill" id="prPaceFill"></div><div class="pr-pacetick" id="prPaceTick"></div></div>
+    <p class="pr-pace" id="prPace"></p>
     <div class="pr-sec"><h5>本页目的 · Purpose</h5><p id="prPurpose"></p></div>
     <div class="pr-sec"><h5>讲述要点</h5><ul id="prPoints"></ul></div>
     <div class="pr-sec"><h5>转场</h5><p id="prTrans"></p></div>
     <div class="pr-sec pr-row">
       <div><h5>本页计划时长</h5><p id="prPlan"></p></div>
-      <div><h5>本页动效</h5><p id="prMotion"></p></div>
+      <div><h5>本页已停留</h5><p id="prDwell">00:00</p></div>
     </div>
-    <div class="pr-sec"><h5>下一页</h5><p id="prNext"></p></div>
-    <div class="pr-hint">P 关闭演讲者模式 · B 低功耗（停动态背景与入场动画）· ← / → / 空格翻页 · Esc 退出</div>
+    <div class="pr-sec"><h5>本页动效</h5><p id="prMotion"></p></div>
+    <div class="pr-sec"><h5>下一页</h5><p id="prNext"></p><p class="pr-next-pts" id="prNextPts"></p></div>
+    <div class="pr-hint">P 关闭演讲者模式 · R 计时归零 · B 低功耗（停动态背景与入场动画）· ← / → / 空格翻页 · Esc 退出</div>
   </aside>
   <div class="p-controls">
     <button id="pPrev" type="button">← 上一页</button>
@@ -2821,20 +2840,74 @@ function renderPresent(){
   animateSlideBits(el);
   $("pPos").innerHTML = (state.cur+1) + " / " + state.slides.length + '<span class="p-deck"> · ' + esc(state.deckName) + '</span>';
   $("pProg").style.width = ((state.cur+1)/state.slides.length*100) + "%";
+  if (state._dwellCur !== state.cur){ state._dwellCur = state.cur; state.prSlideStart = Date.now(); }
   syncPptxLinks();
   renderPresenter();
 }
-/* 演讲者模式：purpose / 讲述要点 / 转场 / 计划时长 / 本页动效 + 计时 */
+/* 演讲者模式：purpose / 讲述要点 / 转场 / 计划时长 / 本页动效 + 配速计时 */
+var LAYOUT_LABEL = {cover:"封面", agenda:"目录", bullets:"要点", kpi:"数字", bars:"柱状对比",
+  line:"趋势", timeline:"时间线", compare:"对照", flow:"流程", table:"表格", quote:"引文", closing:"收尾"};
+function fmtClock(sec){
+  sec = Math.max(0, Math.round(sec));
+  return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+}
+function fmtDur(sec){
+  sec = Math.round(Math.abs(sec));
+  if (sec < 60) return sec + " 秒";
+  var m = Math.floor(sec / 60), r = sec % 60;
+  return r ? (m + " 分 " + r + " 秒") : (m + " 分钟");
+}
+/* 配速：计划讲述时长 = 全场分钟数 × 90%（留 10% 缓冲）；应到位置按页数均摊，
+   落后 ≤60 秒算跟得上（黄），>60 秒红色提醒压缩后面。填充只动 transform。 */
+function updatePresenterClock(){
+  if (!state.presenter || state.tplIndex < 0 || !state.prStart) return;
+  var t = TEMPLATES[state.tplIndex];
+  var total = state.slides.length;
+  var planSec = deckMinutes(t) * 60 * 0.9;
+  var elapsed = (Date.now() - state.prStart) / 1000;
+  var expect = planSec * state.cur / Math.max(1, total);
+  var diff = elapsed - expect;
+  $("prClock").textContent = fmtClock(elapsed);
+  $("prPaceFill").style.transform = "scaleX(" + Math.min(1, elapsed / planSec).toFixed(4) + ")";
+  $("prPaceTick").style.left = (state.cur / Math.max(1, total) * 100).toFixed(1) + "%";
+  var box = $("presenter");
+  box.classList.toggle("pace-warn", diff > 0 && diff <= 60);
+  box.classList.toggle("pace-over", diff > 60);
+  var paceTxt = diff <= 0
+    ? '<span class="pace-good">超前 ' + fmtDur(diff) + "</span>"
+    : (diff <= 60 ? '<span class="pace-bad">落后 ' + fmtDur(diff) + "，还跟得上</span>"
+                  : '<span class="pace-bad2">落后 ' + fmtDur(diff) + "，后面要压缩</span>");
+  $("prPace").innerHTML = "已用 <b>" + fmtClock(elapsed) + "</b> / 计划讲述 <b>" + fmtClock(planSec) +
+    "</b>（全场 " + deckMinutes(t) + " 分钟，留 10% 缓冲）<br>第 " + (state.cur + 1) + "/" + total +
+    " 页应到 <b>" + fmtClock(expect) + "</b> · " + paceTxt + " · 剩余计划 " + fmtClock(planSec - elapsed);
+  var dwell = state.prSlideStart ? (Date.now() - state.prSlideStart) / 1000 : 0;
+  var perSec = planSec / Math.max(1, total);
+  var dw = $("prDwell");
+  dw.textContent = fmtClock(dwell) + " / 计划 " + fmtClock(perSec);
+  dw.classList.toggle("pr-dwell-over", dwell > perSec);
+}
 function renderPresenter(){
   if (!state.presenter || state.tplIndex < 0) return;
   var t = TEMPLATES[state.tplIndex];
-  var note = slideNote(curSlide(), state.slides[state.cur + 1] || null, state.slides.length, deckMinutes(t));
+  var next = state.slides[state.cur + 1] || null;
+  var note = slideNote(curSlide(), next, state.slides.length, deckMinutes(t));
   $("prPurpose").textContent = note.purpose;
   $("prPoints").innerHTML = note.points.map(function(p){ return "<li>" + esc(p) + "</li>"; }).join("");
   $("prTrans").textContent = note.trans;
-  $("prPlan").textContent = note.plan + "（全场约 " + deckMinutes(t) + " 分钟，计划总时长 ≤ 90%）";
+  $("prPlan").textContent = note.plan + "（全场约 " + deckMinutes(t) + " 分钟）";
   $("prMotion").textContent = note.motion + " ｜ 切换：" + (TRANSITION[state._trans || "fade"] || "");
-  $("prNext").textContent = note.nextTitle;
+  if (next){
+    $("prNext").innerHTML = '<span class="pr-next-tag">' + esc(LAYOUT_LABEL[next.layout] || next.layout || "") +
+      "</span>" + esc(note.nextTitle);
+    var np = (next.items || []).slice(0, 2).map(function(it){
+      return String(it).split("｜")[0].split("|")[0].split(",")[0].trim();
+    }).filter(Boolean);
+    $("prNextPts").textContent = np.length ? ("先想好怎么接：" + np.join("；")) : "";
+  } else {
+    $("prNext").textContent = note.nextTitle;
+    $("prNextPts").textContent = "";
+  }
+  updatePresenterClock();
 }
 function setPresenter(on){
   state.presenter = on;
@@ -2842,13 +2915,8 @@ function setPresenter(on){
   $("pPresenter").classList.toggle("on", on);
   if (on){
     if (!state.prStart) state.prStart = Date.now();
-    if (!state.prTimer){
-      state.prTimer = setInterval(function(){
-        var sec = Math.floor((Date.now() - state.prStart) / 1000);
-        var mm = String(Math.floor(sec / 60)).padStart(2, "0"), ss = String(sec % 60).padStart(2, "0");
-        $("prClock").textContent = mm + ":" + ss;
-      }, 500);
-    }
+    if (!state.prSlideStart) state.prSlideStart = Date.now();
+    if (!state.prTimer) state.prTimer = setInterval(updatePresenterClock, 500);
     renderPresenter();
     toast("演讲者模式已开：右侧是本页目的、要点、转场与计划时长");
   }
@@ -2881,6 +2949,7 @@ function openPresent(){
   if (state.tplIndex < 0){ toast("先从模板库选一套模板"); return; }
   $("present").classList.add("open");
   document.body.style.overflow = "hidden";
+  state.prStart = Date.now(); state.prSlideStart = Date.now(); state._dwellCur = state.cur;
   renderPresent();
 }
 function closePresent(){
@@ -2909,6 +2978,7 @@ document.addEventListener("keydown", function(e){
     else if (e.key === "Home"){ state.dir=-1; state.cur=0; renderPresent(); }
     else if (e.key === "End"){ state.dir=1; state.cur=state.slides.length-1; renderPresent(); }
     else if (e.key === "p" || e.key === "P"){ setPresenter(!state.presenter); }
+    else if (e.key === "r" || e.key === "R"){ state.prStart = Date.now(); state.prSlideStart = Date.now(); updatePresenterClock(); toast("演讲计时已归零"); }
     else if (e.key === "b" || e.key === "B"){ setLowpower(!state.lowpower); }
   } else if (!typing){
     if (e.key === "/"){ e.preventDefault(); var si = $("searchInput"); si.scrollIntoView({behavior:"smooth", block:"center"}); si.focus(); si.select(); }
