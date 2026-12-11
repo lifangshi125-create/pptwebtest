@@ -334,6 +334,25 @@
   .field textarea{resize:vertical; min-height:96px}
   .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue); outline:none; box-shadow:0 0 0 3px rgba(88,166,255,.16)}
   .insp-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px}
+  /* content audit: conclusion / numbers / source / placeholders, live while editing */
+  .audit{border:1px solid var(--border-soft); border-radius:var(--radius); background:var(--bg); padding:11px 12px 9px; margin:0 0 14px}
+  .audit-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; margin-bottom:8px}
+  .audit-head b{font-size:13px; font-weight:600}
+  .audit-score{font-family:var(--mono); font-size:12px; color:var(--ac,var(--blue))}
+  .audit-deck{flex:1 1 100%; font-family:var(--mono); font-size:11px; color:var(--faint)}
+  .audit-bar{height:4px; border-radius:99px; background:var(--panel-3); overflow:hidden; margin-bottom:9px}
+  .audit-bar i{display:block; height:100%; width:100%; border-radius:99px; background:var(--ac,var(--blue));
+    transform-origin:left center; transform:scaleX(0); transition:transform .25s var(--ease)}
+  body.lowpower .audit-bar i{transition:none}
+  .audit-row{display:flex; gap:8px; align-items:flex-start; padding:4px 0; font-size:12px; line-height:1.45}
+  .audit-row + .audit-row{border-top:1px solid var(--border-soft)}
+  .audit-dot{flex:0 0 auto; width:16px; height:16px; margin-top:1px; border-radius:50%; display:grid; place-items:center;
+    font-family:var(--mono); font-size:10px; font-weight:700; border:1px solid var(--border)}
+  .audit-row.ok .audit-dot{color:var(--green); border-color:rgba(63,185,80,.55); background:rgba(63,185,80,.12)}
+  .audit-row.warn .audit-dot{color:var(--amber); border-color:rgba(210,153,34,.55); background:rgba(210,153,34,.12)}
+  .audit-row.bad .audit-dot{color:var(--red); border-color:rgba(248,81,73,.55); background:rgba(248,81,73,.12)}
+  .audit-row .al{flex:0 0 64px; color:var(--text); font-weight:600}
+  .audit-row .an{color:var(--muted)}
 
   /* ---------- present mode ---------- */
   .present{position:fixed; inset:0; z-index:100; background:#000; display:none}
@@ -1227,6 +1246,11 @@
       <aside class="inspector" aria-label="页面属性">
         <h3>本页内容</h3>
         <p class="hint">在下面改文字，舞台会立刻更新。本页的修改只保留在这次打开期间，刷新后恢复模板原文。</p>
+        <div class="audit" id="audit" aria-label="本页内容体检">
+          <div class="audit-head"><b>内容体检</b><span class="audit-score" id="auditScore"></span><span class="audit-deck" id="auditDeck"></span></div>
+          <div class="audit-bar" aria-hidden="true"><i id="auditBar"></i></div>
+          <div id="auditRows"></div>
+        </div>
         <div class="field">
           <label for="fLayout">版式</label>
           <select id="fLayout"></select>
@@ -2730,6 +2754,67 @@ function renderEditor(forceAnim){
   $("btnDown").disabled = state.cur === state.slides.length - 1;
   syncInspector();
 }
+/* ---- content audit (day 4): factual checks only, no fake score ---- */
+function slideText(s){
+  var parts = [s.kicker||"", s.title||"", s.sub||"", s.quote||"", s.from||""];
+  (s.items||[]).forEach(function(it){ parts.push(String(it)); });
+  ["left","right"].forEach(function(k){
+    var c = s[k]; if (!c) return;
+    parts.push(c.h||""); (c.items||[]).forEach(function(it){ parts.push(String(it)); });
+  });
+  return parts.join(" ");
+}
+function slideAudit(s){
+  var rows = [], text = slideText(s), title = s.title || s.quote || "";
+  var structural = (s.layout==="cover" || s.layout==="agenda" || s.layout==="closing" || s.layout==="quote");
+  var digits = (text.match(/\d+(\.\d+)?/g) || []).length;
+  var ph = (text.match(/\[/g) || []).length;
+  var need = structural ? 6 : 9;
+  rows.push({st: title.length>=need ? "ok" : (title.length>=5 ? "warn" : "bad"), label:"标题具体",
+    note: title.length + " 字" + (/\d/.test(title) ? "，含数字" : "") + (title.length>=need ? "" : "；写成一句结论，别只写主题词")});
+  if (structural){
+    var subLen = (s.sub||"").length;
+    rows.push({st: subLen>=10 ? "ok" : "warn", label:"场合交代",
+      note: subLen>=10 ? "副标题已交代对象 / 时间 / 场合" : "副标题补上对象、时间或场合"});
+  } else {
+    rows.push({st: digits>0 ? "ok" : "warn", label:"事实锚点",
+      note: digits>0 ? "本页有 " + digits + " 处数字" : "还没数字，补一个可核对的数"});
+    if (digits>0){
+      var kw = /(来源|截止|周期|分母|样本|环比|同比|统计|截至|口径|数据来自)/.exec(text);
+      rows.push({st: kw ? "ok" : "warn", label:"数字口径",
+        note: kw ? "已写「" + kw[1] + "」" : "有数字但没写来源 / 周期 / 分母"});
+    }
+  }
+  rows.push({st: ph===0 ? "ok" : (ph<=2 ? "warn" : "bad"), label:"占位符",
+    note: ph===0 ? "已全部填完" : "还剩 " + ph + " 处 [ ] 待填"});
+  if (!structural){
+    var n = (s.items||[]).length;
+    rows.push({st: (n>=2 && n<=5) ? "ok" : ((n===1 || n===6) ? "warn" : "bad"), label:"条目密度",
+      note: n + " 条" + (n>5 ? "，偏多，一页只留一个主张" : (n<2 ? "，偏少，证据不够" : "（2–5 条）"))});
+  }
+  return rows;
+}
+function renderAudit(){
+  var box = $("audit"); if (!box || state.tplIndex < 0 || !curSlide()) return;
+  var t = TEMPLATES[state.tplIndex];
+  box.style.setProperty("--ac", accentOf(t));
+  var rows = slideAudit(curSlide());
+  var ok = rows.filter(function(r){ return r.st==="ok"; }).length;
+  $("auditScore").textContent = "本页 " + ok + "/" + rows.length;
+  $("auditBar").style.transform = "scaleX(" + (rows.length ? ok/rows.length : 0) + ")";
+  $("auditRows").innerHTML = rows.map(function(r){
+    return '<div class="audit-row ' + r.st + '"><span class="audit-dot" aria-hidden="true">'
+      + (r.st==="ok" ? "✓" : "!") + '</span><span class="al">' + esc(r.label)
+      + '</span><span class="an">' + esc(r.note) + '</span></div>';
+  }).join("");
+  var phAll = 0, dataPages = 0;
+  state.slides.forEach(function(sl){
+    phAll += (slideText(sl).match(/\[/g) || []).length;
+    if (sl.layout==="kpi" || sl.layout==="bars" || sl.layout==="line" || sl.layout==="table") dataPages++;
+  });
+  $("auditDeck").textContent = "全套 " + state.slides.length + " 页 · 数据页 " + dataPages
+    + " · 待填 " + phAll + " 处 · 约 " + deckMinutes(t) + " 分钟";
+}
 function syncInspector(){
   var s = curSlide(); if (!s) return;
   var sel = $("fLayout");
@@ -2742,6 +2827,7 @@ function syncInspector(){
   $("fItems").disabled = (s.layout === "compare" || s.layout === "quote");
   $("fItems").placeholder = s.layout === "compare" ? "对比版式的内容在模板数据里（左右两栏），此处不可编辑" :
     (s.layout === "quote" ? "引用版式请改模板里的引文，此处不可编辑" : "每行一条；要点可用「标题｜说明」，KPI 用「数值|单位|标签|涨跌」，柱状用「标签|数值|显示值」");
+  renderAudit();
 }
 function markEdited(){ $("saveState").textContent = "已修改 · 本次打开期间有效"; }
 ["fKicker","fTitle","fSub"].forEach(function(id){
@@ -2764,6 +2850,7 @@ $("fLayout").addEventListener("change", function(){
 });
 $("deckName").addEventListener("input", function(){ state.deckName = this.value; markEdited(); renderStageOnly(); });
 function renderStageOnly(){
+  renderAudit();
   var el = $("stageSlide");
   el.classList.remove("morph-on", "enter-morph");
   el.innerHTML = slideHTML(curSlide(), state.deckName, state.cur, state.slides.length);
