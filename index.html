@@ -967,6 +967,59 @@
   .meta-row span.mv-tag{color:var(--ac,#58a6ff); border-color:color-mix(in srgb, var(--ac,#58a6ff) 45%, transparent)}
   body.lowpower .card{animation:none !important}
 
+  /* 10) 实景氛围性格：五档不只入场不同，封面照片的推近方式 / 雾 / 光也各走各的
+     （此前 50 套共用同一条 26s 推近 + 19s 雾 + 7s 光，婚礼和终端一个呼吸节奏）。
+     soft 慢推小幅 + 厚雾慢漂 + 暖光长呼吸；type 近乎静止的阶梯微推、无雾、左上角一小团冷光；
+     snap 对角快推 + 薄雾快掠 + 光呼吸短而亮；sweep 不推近、横向平移扫过 + 雾同向流动；
+     std 保持原 26s 推近。卡片封面同规则（时长沿用第 9 节的档位值），只动 transform / opacity。 */
+  @keyframes photoZoomSoft{from{transform:scale(1.03) translate3d(.4%,.3%,0)} to{transform:scale(1.09) translate3d(-.6%,-.4%,0)}}
+  @keyframes photoZoomType{from{transform:scale(1.02) translate3d(0,0,0)} to{transform:scale(1.06) translate3d(-.4%,0,0)}}
+  @keyframes photoZoomSnap{from{transform:scale(1.05) translate3d(.8%,.6%,0)} to{transform:scale(1.16) translate3d(-1.8%,-1.4%,0)}}
+  @keyframes photoPan{from{transform:scale(1.10) translate3d(1.6%,0,0)} to{transform:scale(1.10) translate3d(-1.6%,0,0)}}
+  @keyframes fogSoft{from{transform:translate3d(-2.6%,.8%,0); opacity:.50} to{transform:translate3d(2.6%,-.8%,0); opacity:.78}}
+  @keyframes fogSnap{from{transform:translate3d(-4.6%,.4%,0); opacity:.22} to{transform:translate3d(4.6%,-.4%,0); opacity:.42}}
+  @keyframes fogSweep{from{transform:translate3d(-5.2%,0,0); opacity:.34} to{transform:translate3d(5.2%,0,0); opacity:.58}}
+  @keyframes glowSoft{from{opacity:.26; transform:scale(.97)} to{opacity:.50; transform:scale(1.04)}}
+  @keyframes glowType{from{opacity:.18; transform:scale(.98)} to{opacity:.34; transform:scale(1.02)}}
+  @keyframes glowSnap{from{opacity:.38; transform:scale(.95)} to{opacity:.78; transform:scale(1.07)}}
+  .slide[data-mv="soft"] .bg-photo img{animation:photoZoomSoft 40s ease-in-out infinite alternate}
+  .slide[data-mv="type"] .bg-photo img{animation:photoZoomType 14s steps(28,end) infinite alternate}
+  .slide[data-mv="snap"] .bg-photo img{animation:photoZoomSnap 18s ease-in-out infinite alternate}
+  .slide[data-mv="sweep"] .bg-photo img{animation:photoPan 28s ease-in-out infinite alternate}
+  .card.mv-soft .pv-photo img{animation:photoZoomSoft 34s ease-in-out infinite alternate}
+  .card.mv-type .pv-photo img{animation:photoZoomType 16s steps(28,end) infinite alternate}
+  .card.mv-snap .pv-photo img{animation:photoZoomSnap 20s ease-in-out infinite alternate}
+  .card.mv-sweep .pv-photo img{animation:photoPan 26s ease-in-out infinite alternate}
+  .slide[data-mv="soft"] .photo-fog,.card.mv-soft .photo-fog{filter:blur(10px); animation:fogSoft 28s ease-in-out infinite alternate}
+  .slide[data-mv="snap"] .photo-fog,.card.mv-snap .photo-fog{filter:blur(3px); animation:fogSnap 12s ease-in-out infinite alternate}
+  .slide[data-mv="sweep"] .photo-fog,.card.mv-sweep .photo-fog{filter:blur(5px); animation:fogSweep 16s ease-in-out infinite alternate}
+  .slide[data-mv="type"] .photo-fog,.card.mv-type .photo-fog{display:none}
+  .slide[data-mv="soft"] .photo-glow,.card.mv-soft .photo-glow{animation:glowSoft 11s ease-in-out infinite alternate;
+    background:radial-gradient(closest-side at 82% 14%, color-mix(in srgb, var(--ac,#58a6ff) 24%, rgba(255,214,170,.55)), transparent 72%)}
+  .slide[data-mv="type"] .photo-glow,.card.mv-type .photo-glow{animation:glowType 4s ease-in-out infinite alternate;
+    background:radial-gradient(closest-side at 12% 10%, color-mix(in srgb, var(--ac,#58a6ff) 34%, transparent), transparent 58%)}
+  .slide[data-mv="snap"] .photo-glow,.card.mv-snap .photo-glow{animation:glowSnap 5s ease-in-out infinite alternate;
+    background:radial-gradient(closest-side at 70% 10%, color-mix(in srgb, var(--ac,#58a6ff) 38%, rgba(255,216,160,.5)), transparent 70%)}
+  .slide[data-mv="sweep"] .photo-glow,.card.mv-sweep .photo-glow{animation-duration:8s;
+    background:radial-gradient(closest-side at 50% 0%, color-mix(in srgb, var(--ac,#58a6ff) 30%, rgba(255,216,160,.45)), transparent 74%)}
+  /* 收尾页实景：与封面同一张图做书挡——封面推近、收尾缓慢拉远，罩子更深、雾更低、光更暗，
+     一眼是「讲完了」而不是又一张封面；特异性高于上面的档位规则，五档收尾都走拉远 */
+  @keyframes photoPull{from{transform:scale(1.14) translate3d(-1.2%,-1%,0)} to{transform:scale(1.05) translate3d(0,0,0)}}
+  @keyframes fogCalm{from{transform:translate3d(2%,1.2%,0); opacity:.26} to{transform:translate3d(-2%,.4%,0); opacity:.44}}
+  @keyframes glowCalm{from{opacity:.16; transform:scale(1.03)} to{opacity:.32; transform:scale(.97)}}
+  .slide .slide-bg.bg-l-closing .bg-photo img{animation:photoPull 36s ease-in-out infinite alternate}
+  .slide .slide-bg.bg-l-closing .photo-fog{display:block; filter:blur(8px); animation:fogCalm 24s ease-in-out infinite alternate}
+  .slide .slide-bg.bg-l-closing .photo-glow{animation:glowCalm 10s ease-in-out infinite alternate}
+  .slide .slide-bg.bg-l-closing .photo-shade{background:
+    linear-gradient(180deg, rgba(7,9,13,.44) 0%, rgba(7,9,13,.18) 38%, rgba(7,9,13,.24) 62%, rgba(7,9,13,.58) 100%),
+    linear-gradient(90deg, rgba(7,9,13,.86) 0%, rgba(7,9,13,.66) 46%, rgba(7,9,13,.28) 78%, rgba(7,9,13,.14) 100%)}
+  /* 有实景图的封面/收尾：照片 + 深罩之下文字一律走浅色（与卡片封面同规则）。
+     浅底人设（婚礼/周报/简历等）的深色标题此前直接压在深罩上，对比不足；内页无照片不受影响 */
+  .slide:has(.slide-bg.has-photo) .cover-c .s-title{color:#f0f6fc; text-shadow:0 2px 22px rgba(0,0,0,.6)}
+  .slide:has(.slide-bg.has-photo) .cover-c .s-sub{color:#c9d6e4; text-shadow:0 1px 12px rgba(0,0,0,.65)}
+  .slide:has(.slide-bg.has-photo) .s-kicker{color:color-mix(in srgb, var(--p-accent,var(--ac,#58a6ff)) 52%, #ffffff)}
+  .slide:has(.slide-bg.has-photo) .s-foot{color:#9fb0c0; border-top-color:rgba(230,237,243,.22)}
+
   /* ---------- responsive ---------- */
   @media (max-width:1020px){
     .ed-layout{grid-template-columns:150px minmax(0,1fr)}
@@ -1518,7 +1571,7 @@ var RECIPE = {
   flow:"步骤 stagger 70ms · 箭头随后淡入衔接",
   table:"表头先行 · 行逐行淡入 stagger 60ms",
   quote:"引文整段 fade-up 300ms · 出处随后淡入",
-  closing:"标题 fade-up 300ms · 内容逐条出现 stagger 70ms"
+  closing:"标题 fade-up 300ms · 内容逐条出现 stagger 70ms · 实景缓慢拉远收尾（与封面推近相对）"
 };
 /* 页间切换配方（菜单）：同版式连翻走 Morph 式衔接，换版式走 fade */
 var TRANSITION = {
@@ -2358,7 +2411,8 @@ function photoErr(img){
 
 /* ================= 幻灯片渲染 ================= */
 /* 分层背景：底纹（bg-tex）+ 几何造型 / 巨型水印（bg-geo / bg-wm）+ quiet zone（bg-quiet），内容在最上层；
-   封面页（cover）若该模板有实景图，实景层垫在分层背景之下、内容之上另加暗角 quiet zone */
+   封面页（cover）与收尾页（closing）若该模板有实景图，实景层垫在分层背景之下、内容之上另加暗角 quiet zone；
+   收尾页复用封面图做书挡（CSS 里拉远 + 深罩，与封面推近相对） */
 function bgHTML(s, idx){
   var t = TEMPLATES[state.tplIndex];
   var st = t ? deckStyle(t) : "swiss";
@@ -2367,7 +2421,7 @@ function bgHTML(s, idx){
   if (st === "swiss"){ wm = String(idx + 1).padStart(2, "0"); }
   else { wm = (s.title || s.kicker || "刊").replace(/[\[\]【】「」《》]/g, "").trim().slice(0, 2) || "刊"; }
   var code = t ? layoutCode(t, s) : "";
-  var url = (s.layout === "cover") ? realBgURL(t) : "";
+  var url = (s.layout === "cover" || s.layout === "closing") ? realBgURL(t) : "";
   var photo = url ? photoHTML(url, "bg-photo", false) : "";
   return '<div class="slide-bg bg-' + st + ' bg-l-' + s.layout + ' bg-v' + (idx % 4) + (url ? ' has-photo' : '') + '" aria-hidden="true">'
     + photo
