@@ -789,6 +789,10 @@
   body.photo-motion-off .bg-photo img, body.lowpower .bg-photo img,
   body.photo-motion-off .pv-photo img, body.lowpower .pv-photo img{transform:scale(1.06)}
   #btnMotion.on{color:var(--blue); border-color:rgba(88,166,255,.45)}
+  /* 屏外卡片暂停实景动效：50 张卡的推镜/雾/光晕只在进视口时跑，省手机内存与电量 */
+  .card:not(.inview) .pv-photo img,
+  .card:not(.inview) .photo-glow,
+  .card:not(.inview) .photo-fog{animation-play-state:paused; will-change:auto}
 
   /* ---------- 场景设计语言（15 种：按 .slide 的 data-lang / data-cover / data-mv 分发） ----------
      每种语言 = 标题字体 + kicker + 分隔线母题 + 正文变体 + 背景母题 + 动效档位；
@@ -965,6 +969,29 @@
   .card.mv-snap .pv-photo img{animation-duration:20s}
   .card.mv-sweep .pv-photo img{animation-duration:26s}
   .meta-row span.mv-tag{color:var(--ac,#58a6ff); border-color:color-mix(in srgb, var(--ac,#58a6ff) 45%, transparent)}
+  /* 11) 内容地图：每张卡一条按真实页序生成的结构带（封面/目录/数据/叙事/文字/收尾），
+     50 套页序不同、带子就不同；颜色只用各套自己的强调色分深浅，形状随动效档走
+     （soft 全圆、type 直角、snap 微圆、sweep 斜切、std 小圆角）。悬停时逐段抬起，
+     stagger 45ms 只动 transform；低功耗停过渡。下方 mono 行给可核对的数：
+     数据页/总页、待填占位处数、计划分钟（与编辑器内容体检、演示者配速同口径）。 */
+  .deck-map{display:flex; gap:2px; margin:0 0 7px}
+  .deck-map i{flex:1 1 0; height:6px; border-radius:3px; background:color-mix(in srgb, var(--ac,#58a6ff) 34%, transparent);
+    transition:transform .22s var(--ease); transition-delay:calc(var(--k,0)*45ms)}
+  .deck-map i.dm-frame{background:color-mix(in srgb, var(--ac,#58a6ff) 82%, transparent)}
+  .deck-map i.dm-agenda{background:color-mix(in srgb, var(--ac,#58a6ff) 55%, transparent)}
+  .deck-map i.dm-data{background:var(--ac,#58a6ff)}
+  .deck-map i.dm-story{background:color-mix(in srgb, var(--ac,#58a6ff) 62%, #fff 12%)}
+  .deck-map i.dm-text{background:color-mix(in srgb, var(--ac,#58a6ff) 26%, transparent)}
+  .card.mv-soft .deck-map i{border-radius:99px}
+  .card.mv-type .deck-map i{border-radius:0}
+  .card.mv-snap .deck-map i{border-radius:2px}
+  .card.mv-sweep .deck-map i{border-radius:1px; transform:skewX(-14deg)}
+  .card:hover .deck-map i{transform:translateY(-2px)}
+  .card.mv-sweep:hover .deck-map i{transform:skewX(-14deg) translateY(-2px)}
+  .card.mv-type:hover .deck-map i{transform:none}
+  .deck-stats{font-family:var(--mono); font-size:11px; color:var(--muted); margin:0 0 12px; font-variant-numeric:tabular-nums}
+  .card[data-persona] .deck-stats{color:var(--p-muted)}
+  body.lowpower .deck-map i{transition:none}
   body.lowpower .card{animation:none !important}
 
   /* 10) 实景氛围性格：五档不只入场不同，封面照片的推近方式 / 雾 / 光也各走各的
@@ -2640,7 +2667,9 @@ function renderGallery(){
   var q = state.query.trim();
   var list = TEMPLATES.map(function(t, i){ return {t:t, i:i}; }).filter(function(x){
     var okScene = state.filter==="全部" || x.t.scene===state.filter;
-    var okQ = !q || (x.t.name+x.t.scene+x.t.desc).indexOf(q) > -1;
+    var hay = x.t.name+x.t.scene+x.t.desc+(personaOf(x.t)?personaOf(x.t).name:"")
+      + x.t.slides.map(function(sl){ return LAYOUTS[sl.layout]||""; }).join("");
+    var okQ = !q || hay.indexOf(q) > -1;
     return okScene && okQ;
   });
   $("galleryCount").textContent = list.length + " / " + TEMPLATES.length + " 套";
@@ -2658,11 +2687,25 @@ function renderGallery(){
     var pvPhoto = pvUrl ? photoHTML(pvUrl, "pv-photo", true) : "";
     var sc = sceneOf(t);
     var pAttr = personaOf(t) ? ' data-persona="'+t.id+'"' : '';
+    var dmCat = {cover:"frame", closing:"frame", agenda:"agenda", kpi:"data", bars:"data",
+      line:"data", table:"data", timeline:"story", flow:"story", compare:"story",
+      bullets:"text", quote:"text"};
+    var dataPages = 0, phAll = 0;
+    t.slides.forEach(function(sl){
+      if (dmCat[sl.layout]==="data") dataPages++;
+      phAll += (slideText(sl).match(/\[/g) || []).length;
+    });
+    var seq = t.slides.map(function(sl){ return LAYOUTS[sl.layout]||sl.layout; }).join(" → ");
+    var mapHTML = '<div class="deck-map" aria-hidden="true" title="页序：'+esc(seq)+'">'
+      + t.slides.map(function(sl,k){
+          return '<i class="dm-'+(dmCat[sl.layout]||"text")+'" style="--k:'+k+'"></i>';
+        }).join("") + '</div>'
+      + '<div class="deck-stats">数据页 '+dataPages+'/'+t.slides.length+' · 待填 '+phAll+' 处 · 约 '+deckMinutes(t)+' 分钟</div>';
     return '<article class="card sc-'+sc.lang+' mv-'+sc.mv+'"'+pAttr+' style="--i:'+j+';--ac:'+accentOf(t)+'" data-open="'+x.i+'" tabindex="0" role="button" aria-label="使用模板：'+esc(t.name)+'">'
       + '<div class="preview pv-'+deckStyle(t)+' pv-pat-'+(x.i%6)+' pv-cover-'+sc.cover+(pvUrl?' has-photo':'')+'"><span class="pv-bg" aria-hidden="true">'+pvPhoto+'<span class="pv-geo"></span><span class="pv-wm">'+esc(pvWm)+'</span></span>'+personaMark(t)+'<div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
       + '<div class="pv-title">'+esc(cover.title)+'</div>'
       + '<div class="pv-sub">'+esc(cover.sub||"")+'</div>' + barHTML + '</div>'
-      + '<div class="card-body"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p>'
+      + '<div class="card-body"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p>' + mapHTML
       + '<div class="meta-row"><span>'+esc(t.scene)+'</span><span>'+t.slides.length+' 页</span>'
       + (personaOf(t) ? '<span class="persona-tag">'+esc(personaOf(t).name)+'</span>' : '')
       + (t.id==="blank" ? '<span class="style-tag mag">空白 · 自由创作</span>'
@@ -2675,6 +2718,16 @@ function renderGallery(){
       + (t.id==="blank" ? '' : '<a class="btn dl-pptx" href="downloads/'+esc(t.id)+'.pptx" download="'+esc(t.id)+'.pptx" data-dl="'+x.i+'" aria-label="下载 '+esc(t.name)+' 的 PPTX 文件，含逐页演讲备注" title="含逐页演讲备注 · Morph 页间切换 · 入场点击逐个出现">↓ 下载 PPTX</a>')
       + '</div></div></article>';
   }).join("");
+  /* 只让视口内（及上下 240px 预热区）的卡片跑动效 */
+  if (window._cardIO) window._cardIO.disconnect();
+  if ("IntersectionObserver" in window){
+    window._cardIO = new IntersectionObserver(function(es){
+      es.forEach(function(e){ e.target.classList.toggle("inview", e.isIntersecting); });
+    }, {rootMargin:"240px 0px"});
+    $("galleryGrid").querySelectorAll(".card").forEach(function(c){ window._cardIO.observe(c); });
+  } else {
+    $("galleryGrid").querySelectorAll(".card").forEach(function(c){ c.classList.add("inview"); });
+  }
   /* 鼠标追随光晕 */
   $("galleryGrid").querySelectorAll(".card").forEach(function(card){
     card.addEventListener("pointermove", function(e){
