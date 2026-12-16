@@ -232,6 +232,29 @@
   .s-body{flex:1; display:flex; flex-direction:column; justify-content:center; min-height:0}
   .s-foot{margin-top:auto; padding-top:2%; display:flex; justify-content:space-between; align-items:center;
     font-family:var(--mono); font-size:max(8px,1.55cqw); color:var(--faint); border-top:1px solid rgba(48,54,61,.6)}
+  /* 2026-12-16 数据页读图条：94 页数据页此前只有图、没有读图结论，50 页还没写来源/周期/分母。
+     条内数字全部由本页真实条目现算（最高/最低/起点→终点/行列数），口径状态与内容体检同一关键词表；
+     形状随五档动效走（soft 全圆 / type 直角 / snap 微圆 / sweep 斜切 / std 小圆角），只动 transform/opacity。 */
+  .evidence-strip{margin-top:auto; display:flex; align-items:center; gap:1.4cqw; flex-wrap:wrap;
+    font-family:var(--mono); font-size:max(8px,1.6cqw); line-height:1.5; color:var(--muted);
+    border-left:3px solid var(--ac,#58a6ff); border-radius:6px; padding:.85cqw 1.4cqw;
+    background:color-mix(in srgb, var(--ac,#58a6ff) 9%, transparent);
+    animation:evIn .22s var(--ease) .18s backwards}
+  @keyframes evIn{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .evidence-strip + .s-foot{margin-top:1.1cqw}
+  .ev-tag{flex:none; font-weight:700; letter-spacing:.14em; color:var(--ac,#58a6ff)}
+  .ev-facts{color:var(--text); font-variant-numeric:tabular-nums}
+  .ev-cal{margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:.55cqw}
+  .ev-cal::before{content:""; width:.85cqw; height:.85cqw; min-width:6px; min-height:6px; border-radius:50%; background:var(--amber)}
+  .ev-cal.ok{color:var(--green)} .ev-cal.ok::before{background:var(--green)}
+  .ev-cal.warn{color:var(--amber)}
+  .slide[data-mv="soft"] .evidence-strip{border-radius:99px; animation-duration:.34s}
+  .slide[data-mv="type"] .evidence-strip{border-radius:0; animation-duration:.14s}
+  .slide[data-mv="snap"] .evidence-strip{border-radius:3px; animation-duration:.18s}
+  .slide[data-mv="sweep"] .evidence-strip{border-radius:0; clip-path:polygon(0 0,100% 0,calc(100% - 1.6cqw) 100%,0 100%); animation-duration:.28s}
+  .slide[data-persona] .evidence-strip{color:var(--p-muted)}
+  .slide[data-persona] .ev-facts{color:var(--p-text)}
+  body.lowpower .evidence-strip{animation:none}
   /* layouts inside slide */
   .cover-c{justify-content:center}
   .cover-c .s-title{font-size:calc(7.5cqw * var(--ts,1)); line-height:1.14}
@@ -2481,6 +2504,50 @@ function bulletsDensity(items){
   if (items.length <= 2 && tot < 44) return " b-roomy";
   return "";
 }
+/* ---- 数据页读图条（2026-12-16）：数字现算自本页条目，不写死、不编造 ---- */
+function evNum(v){ return String(Math.round(v*10)/10).replace(/\.0$/,""); }
+function evLabel(t){ t = String(t||"").trim(); return t.length>14 ? t.slice(0,14)+"…" : t; }
+function evidenceStrip(s){
+  if (["kpi","bars","line","table"].indexOf(s.layout) < 0) return "";
+  var items = s.items || [], facts = [];
+  if (s.layout === "kpi"){
+    var withDelta = 0;
+    items.forEach(function(it){
+      var p = splitKV(it);
+      if (p[3]) withDelta++;
+      var frac = /^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/.exec(String(p[0]||"").trim());
+      if (frac && parseFloat(frac[2]) !== 0)
+        facts.push(evLabel(p[2]||"占比")+" "+p[0]+" = "+evNum(parseFloat(frac[1])/parseFloat(frac[2])*100)+"%");
+    });
+    facts.unshift(items.length+" 个指标"+(withDelta ? " · "+withDelta+" 个带涨跌" : ""));
+  } else if (s.layout === "bars" || s.layout === "line"){
+    var d = chartData(items).filter(function(x){ return x.disp; });
+    if (s.layout === "bars" && d.length >= 2){
+      var hi = d[0], lo = d[0];
+      d.forEach(function(x){ if (x.value > hi.value) hi = x; if (x.value < lo.value) lo = x; });
+      facts.push("最高 "+evLabel(hi.label)+" "+hi.disp+" · 最低 "+evLabel(lo.label)+" "+lo.disp);
+      if (lo.value > 0 && hi.value > lo.value) facts.push("相差 "+evNum(hi.value/lo.value)+" 倍");
+      else if (hi.value !== lo.value) facts.push("相差 "+evNum(hi.value-lo.value));
+    } else if (s.layout === "line" && d.length >= 2){
+      var a = d[0], b = d[d.length-1], delta = b.value - a.value;
+      facts.push(evLabel(a.label)+" "+a.disp+" → "+evLabel(b.label)+" "+b.disp
+        +"（"+(delta>0?"+":"")+evNum(delta)+(a.value ? "，"+(delta>0?"+":"")+evNum(delta/Math.abs(a.value)*100)+"%" : "")+"）");
+      var peak = d[0]; d.forEach(function(x){ if (x.value > peak.value) peak = x; });
+      if (peak !== a && peak !== b) facts.push("峰值 "+evLabel(peak.label)+" "+peak.disp);
+    }
+  } else if (s.layout === "table"){
+    var rows = items.map(function(it){ return String(it).split(","); });
+    var cols = rows.length ? rows[0].length : 0, numCells = 0;
+    rows.slice(1).forEach(function(r){ r.forEach(function(c){ if (/\d/.test(c)) numCells++; }); });
+    facts.push(Math.max(0, rows.length-1)+" 行 × "+cols+" 列 · 含数字单元格 "+numCells+" 个");
+  }
+  var kw = /(来源|截止|周期|分母|样本|环比|同比|统计|截至|口径|测试条件|数据来自)/.exec(slideText(s));
+  var need = {kpi:"分母 / 周期 / 来源", bars:"同一分母 / 来源", line:"时间范围 / 单位", table:"更新日期 / 行列定义"}[s.layout];
+  var cal = kw ? '<span class="ev-cal ok">口径已写「'+esc(kw[1])+'」</span>'
+               : '<span class="ev-cal warn">待补口径：'+need+'</span>';
+  return '<div class="evidence-strip"><span class="ev-tag">读图</span><span class="ev-facts">'
+    + esc(facts.join(" · ")) + '</span>' + cal + '</div>';
+}
 function slideHTML(s, deckName, idx, total){
   var ac = accentOf(TEMPLATES[state.tplIndex]);
   var lang = sceneOf(TEMPLATES[state.tplIndex]).lang;
@@ -2610,7 +2677,7 @@ function slideHTML(s, deckName, idx, total){
     inner = '<ul class="bullets' + bulletsDensity(items) + '">' + lis + '</ul>';
   }
   body = '<div class="s-body">' + inner + '</div>';
-  return bg + personaMark(TEMPLATES[state.tplIndex]) + kick + title + sub + body + foot;
+  return bg + personaMark(TEMPLATES[state.tplIndex]) + kick + title + sub + body + evidenceStrip(s) + foot;
 }
 
 /* 菜单统一缓动 cubic-bezier(0.22, 1, 0.36, 1)：JS 计数与 CSS 共用同一条曲线 */
@@ -2787,7 +2854,7 @@ function curSlide(){ return state.slides[state.cur]; }
    不卸载重建 —— 旧节点原样移植进新页树，只同步文本/类名，随后 FLIP：先摆回旧位置/尺寸，
    再用 600ms transform transition 插值到新位置/尺寸；全程不碰 opacity，标题始终可见、不闪烁。
    换版式/章节/首帧 = fade 650ms（整页重挂载）。低功耗与减少动态偏好下 Morph 降级为直接换页（终态完整）。 */
-var MORPH_SEL = [".slide-bg", ".s-kicker", ".s-title", ".s-sub", ".s-rule", ".s-motif", ".s-foot",
+var MORPH_SEL = [".slide-bg", ".s-kicker", ".s-title", ".s-sub", ".s-rule", ".s-motif", ".evidence-strip", ".s-foot",
   ".quote-mark", ".quote-text", ".quote-from"];
 function morphSwap(el, html){
   var host = document.createElement("div");
