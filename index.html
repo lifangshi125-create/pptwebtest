@@ -1314,7 +1314,7 @@
     <div class="hero-row">
       <div>
         <h1><span class="h-line">挑一套模板，</span><span class="h-line">改完就能<span class="hl">放映</span>的 PPT 网站</span></h1>
-        <p class="hero-lead">50 套成套模板、411 页，覆盖工作、学术、教学、商业、生活五大类。每套从封面、目录到结论页齐全，标题直接写结论——选一套改字、增删页，就能全屏放映，也能下载 .pptx——411 页逐页带演讲备注（目的 / 要点 / 转场 / 计划时长），演讲者视图打开就能照着讲。</p>
+        <p class="hero-lead">50 套成套模板、411 页，覆盖工作、学术、教学、商业、生活五大类。每套从封面、目录到结论页齐全，标题直接写结论——选一套改字、增删页，就能全屏放映，也能下载 .pptx——411 页逐页带演讲备注（目的 / 要点 / 转场 / 加权计划时长与应到时刻），演讲者视图打开就能照着讲。</p>
         <ul class="hero-specs" aria-label="设计规格">
           <li style="--i:0"><span><b>15</b> 种场景语言 · <b>50</b> 个人设，各穿各的</span></li>
           <li style="--i:1"><span>实景封面 · 雾漂移 / 光晕 / Ken Burns</span></li>
@@ -1364,7 +1364,7 @@
       <button class="btn sm" id="btnDown" type="button">↓ 下移</button>
       <span class="sep"></span>
       <button class="btn sm" id="btnDownload" type="button">下载 HTML</button>
-      <a class="btn sm dl-pptx" id="btnPptx" href="#" download hidden title="含逐页演讲备注 · Morph 页间切换 · 入场点击逐个出现">↓ 下载 PPTX</a>
+      <a class="btn sm dl-pptx" id="btnPptx" href="#" download hidden title="含逐页演讲备注（加权配速，与网页演讲者模式同口径）· Morph 页间切换 · 入场点击逐个出现">↓ 下载 PPTX</a>
       <button class="btn sm blue" id="btnPresent" type="button">▶ 开始放映</button>
     </div>
     <div class="ed-layout">
@@ -1507,7 +1507,7 @@
     <button id="pNext" type="button">下一页 →</button>
     <button id="pPresenter" type="button">演讲者 (P)</button>
     <button id="pLow" type="button">低功耗 (B)</button>
-    <a id="pPptx" href="#" download hidden title="含逐页演讲备注 · Morph 页间切换 · 入场点击逐个出现">↓ 下载 PPTX</a>
+    <a id="pPptx" href="#" download hidden title="含逐页演讲备注（加权配速，与网页演讲者模式同口径）· Morph 页间切换 · 入场点击逐个出现">↓ 下载 PPTX</a>
     <button id="pExit" type="button">退出 (Esc)</button>
   </div>
 </div>
@@ -2823,7 +2823,7 @@ function renderGallery(){
       + t.slides.map(function(s){ return LAYOUTS[s.layout]; }).filter(function(v,i,a){ return a.indexOf(v)===i; }).length + ' 种版式</span></div>'
       + '<div class="card-actions"><button type="button" class="btn primary" data-use="'+x.i+'">使用这套模板</button>'
       + '<button type="button" class="btn ghost" data-preview="'+x.i+'">直接放映</button>'
-      + (t.id==="blank" ? '' : '<a class="btn dl-pptx" href="downloads/'+esc(t.id)+'.pptx" download="'+esc(t.id)+'.pptx" data-dl="'+x.i+'" aria-label="下载 '+esc(t.name)+' 的 PPTX 文件，含逐页演讲备注" title="含逐页演讲备注 · Morph 页间切换 · 入场点击逐个出现">↓ 下载 PPTX</a>')
+      + (t.id==="blank" ? '' : '<a class="btn dl-pptx" href="downloads/'+esc(t.id)+'.pptx" download="'+esc(t.id)+'.pptx" data-dl="'+x.i+'" aria-label="下载 '+esc(t.name)+' 的 PPTX 文件，含逐页演讲备注" title="含逐页演讲备注（加权配速，与网页演讲者模式同口径）· Morph 页间切换 · 入场点击逐个出现">↓ 下载 PPTX</a>')
       + '</div></div></article>';
   }).join("");
   /* 只让视口内（及上下 240px 预热区）的卡片跑动效 */
