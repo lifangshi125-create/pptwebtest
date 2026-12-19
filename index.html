@@ -646,13 +646,59 @@
   .hero-specs li:nth-child(3)::before{background:var(--green)}
   .hero-specs li:nth-child(4)::before{background:var(--amber)}
   .hero-specs b{color:var(--text); font-weight:600}
+  /* 2026-12-19 hero 第二轮：五大类入口带——真实套数/页数占比/数据页/代表模板，点选直达筛选后的图库；
+     五类各走自己的颜色、字形与速度（商业 180ms 有冲击、学术 340ms calm、生活大圆角慢入），只动 transform/opacity */
+  .hero-cats{position:relative; z-index:1; display:grid; grid-template-columns:repeat(5,1fr);
+    gap:10px; margin:20px 0 2px}
+  .hero-cat{--dur:240ms; position:relative; overflow:hidden; text-align:left; cursor:pointer;
+    background:rgba(22,27,34,.88); border:1px solid var(--border-soft); border-radius:var(--radius-lg);
+    color:var(--text); padding:13px 14px 11px; min-height:38px;
+    transition:transform var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+    animation:heroIn var(--dur) var(--ease) backwards; animation-delay:calc(300ms + var(--i)*70ms)}
+  .hero-cat::before{content:""; position:absolute; left:0; right:0; top:0; height:3px;
+    background:var(--cat); transform:scaleX(.32); transform-origin:left;
+    transition:transform var(--dur) var(--ease)}
+  .hero-cat:hover::before,.hero-cat.on::before{transform:scaleX(1)}
+  .hero-cat:hover{border-color:color-mix(in srgb, var(--cat) 55%, var(--border))}
+  .hero-cat.on{border-color:color-mix(in srgb, var(--cat) 70%, var(--border));
+    background:color-mix(in srgb, var(--cat) 13%, rgba(22,27,34,.92))}
+  .hero-cat[data-cat="工作职场"]{--dur:200ms; border-radius:8px}
+  .hero-cat[data-cat="工作职场"]:hover{transform:translateY(-3px)}
+  .hero-cat[data-cat="学习学术"]{--dur:340ms}
+  .hero-cat[data-cat="学习学术"]:hover{transform:translateY(-1px)}
+  .hero-cat[data-cat="学习学术"] .hc-name{font-family:var(--serif); letter-spacing:.02em}
+  .hero-cat[data-cat="教学培训"]{--dur:240ms}
+  .hero-cat[data-cat="教学培训"]:hover{transform:translateY(-2px)}
+  .hero-cat[data-cat="商业营销"]{--dur:180ms; border-radius:6px}
+  .hero-cat[data-cat="商业营销"]:hover{transform:translateY(-4px) scale(1.015)}
+  .hero-cat[data-cat="生活其他"]{--dur:320ms; border-radius:16px}
+  .hero-cat[data-cat="生活其他"]:hover{transform:translateY(-2px)}
+  .hc-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+  .hc-name{font-size:15px; font-weight:700}
+  .hc-arrow{color:var(--cat); font-family:var(--mono); font-size:14px;
+    transition:transform var(--dur) var(--ease)}
+  .hero-cat:hover .hc-arrow,.hero-cat.on .hc-arrow{transform:translateX(3px)}
+  .hc-num{display:block; margin-top:5px; font-family:var(--mono); font-size:12px;
+    color:var(--muted); font-variant-numeric:tabular-nums}
+  .hc-num b{color:var(--text); font-size:15px; font-weight:700}
+  .hc-bar{display:block; height:4px; margin-top:8px; border-radius:2px;
+    background:var(--panel-3); overflow:hidden}
+  .hc-bar i{display:block; height:100%; background:var(--cat); border-radius:2px;
+    transform:scaleX(var(--share)); transform-origin:left; opacity:.9}
+  .hc-sub{display:block; margin-top:6px; font-family:var(--mono); font-size:11.5px;
+    color:var(--faint); font-variant-numeric:tabular-nums}
+  .hc-names{display:block; margin-top:7px; font-size:12px; line-height:1.55; color:var(--muted)}
+  @media (max-width:920px){ .hero-cats{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:560px){ .hero-cats{grid-template-columns:repeat(2,1fr)} }
   .searchbox input{padding-right:46px}
   .search-kbd{position:absolute; right:10px; top:50%; transform:translateY(-50%);
     font-family:var(--mono); font-size:12px; color:var(--faint); border:1px solid var(--border);
     border-bottom-width:2px; border-radius:4px; padding:1px 7px; background:var(--bg); pointer-events:none}
   .searchbox:focus-within .search-kbd{opacity:0}
   body.lowpower .hero h1 .h-line, body.lowpower .hero h1 .hl::after,
-  body.lowpower .hero .hero-lead, body.lowpower .hero-specs li{animation:none}
+  body.lowpower .hero .hero-lead, body.lowpower .hero-specs li,
+  body.lowpower .hero-cat{animation:none; transition:none}
+  body.lowpower .hero-cat::before, body.lowpower .hc-arrow{transition:none}
   /* slide background layers */
   .slide{isolation:isolate}
   .slide > *:not(.slide-bg){position:relative; z-index:2}
@@ -1328,6 +1374,7 @@
         <div class="stat"><b>12</b><span>幻灯片版式</span></div>
       </div>
     </div>
+    <div class="hero-cats" id="heroCats" role="group" aria-label="按五大类进入模板库（再点一次恢复全部）"></div>
     <div class="searchbar">
       <div class="searchbox">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10.68 11.74a6 6 0 1 1 1.06-1.06l3.3 3.3a.75.75 0 1 1-1.06 1.06l-3.3-3.3ZM11 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"/></svg>
@@ -2762,6 +2809,51 @@ function animateSlideBits(root){
 }
 
 /* ================= 模板库 ================= */
+/* hero 五大类入口带：套数/页数/数据页/占比全部由 TEMPLATES 现算，与图库筛选同一状态；
+   点一类 = 筛选该类并滚到图库，再点一次恢复全部；与场景 chips 双向同步 */
+var HERO_CATS = [["工作职场","var(--blue)"],["学习学术","var(--green)"],["教学培训","var(--cyan)"],
+  ["商业营销","var(--amber)"],["生活其他","var(--pink)"]];
+function syncHeroCats(){
+  var box = $("heroCats"); if (!box) return;
+  box.querySelectorAll(".hero-cat").forEach(function(b){
+    var on = state.filter === b.getAttribute("data-cat");
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function renderHeroCats(){
+  var real = TEMPLATES.filter(function(t){ return t.id !== "blank"; });
+  var totalPages = real.reduce(function(n, t){ return n + t.slides.length; }, 0);
+  var dataLayouts = {kpi:1, bars:1, line:1, table:1};
+  $("heroCats").innerHTML = HERO_CATS.map(function(meta, i){
+    var sets = real.filter(function(t){ return t.scene === meta[0]; });
+    var pages = sets.reduce(function(n, t){ return n + t.slides.length; }, 0);
+    var dataPages = sets.reduce(function(n, t){
+      return n + t.slides.filter(function(sl){ return dataLayouts[sl.layout]; }).length;
+    }, 0);
+    var names = sets.slice(0, 3).map(function(t){ return t.name; }).join(" / ");
+    return '<button type="button" class="hero-cat" data-cat="' + esc(meta[0]) + '" aria-pressed="false"'
+      + ' style="--i:' + i + ';--cat:' + meta[1] + ';--share:' + (pages / totalPages).toFixed(3) + '"'
+      + ' aria-label="只看' + esc(meta[0]) + '：' + sets.length + ' 套、' + pages + ' 页">'
+      + '<span class="hc-top"><span class="hc-name">' + esc(meta[0]) + '</span>'
+      + '<span class="hc-arrow" aria-hidden="true">→</span></span>'
+      + '<span class="hc-num"><b>' + sets.length + '</b> 套 · ' + pages + '/' + totalPages + ' 页</span>'
+      + '<span class="hc-bar" aria-hidden="true"><i></i></span>'
+      + '<span class="hc-sub">数据页 ' + dataPages + ' · 占全站 ' + Math.round(pages / totalPages * 100) + '%</span>'
+      + '<span class="hc-names">' + esc(names) + ' …</span></button>';
+  }).join("");
+  $("heroCats").querySelectorAll(".hero-cat").forEach(function(b){
+    b.addEventListener("click", function(){
+      var cat = b.getAttribute("data-cat");
+      state.filter = state.filter === cat ? "全部" : cat;
+      state.query = ""; $("searchInput").value = "";
+      renderChips(); renderGallery();
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $("gallerySec").scrollIntoView({behavior:(state.lowpower || reduce) ? "auto" : "smooth", block:"start"});
+    });
+  });
+  syncHeroCats();
+}
 function renderChips(){
   var scenes = ["全部"].concat(TEMPLATES.map(function(t){ return t.scene; }).filter(function(v, i, a){ return a.indexOf(v)===i; }));
   $("sceneChips").innerHTML = scenes.map(function(sc){
@@ -2770,6 +2862,7 @@ function renderChips(){
   $("sceneChips").querySelectorAll(".chip").forEach(function(ch){
     ch.addEventListener("click", function(){ state.filter = ch.getAttribute("data-scene"); renderChips(); renderGallery(); });
   });
+  syncHeroCats();
 }
 function renderGallery(){
   var q = state.query.trim();
@@ -3417,6 +3510,7 @@ $("btnDownload2").addEventListener("click", downloadSite);
     }
     requestAnimationFrame(tick);
   });
+  renderHeroCats();
   renderChips();
   renderGallery();
 })();
