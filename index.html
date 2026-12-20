@@ -1326,6 +1326,52 @@
   .slide[data-persona] .line-labels{color:var(--p-muted)}
   .slide[data-persona] .line-wrap text{fill:var(--p-text)}
   .slide[data-persona] .duo-c{background:var(--p-panel); border-color:var(--p-border)}
+  /* ---------- 版式密度自适应（2026-12-20 排版第二轮） ----------
+     上轮只做了标题/引言/要点；其余版式字号全是死的：柱状 9 行页（lab-class）轨道+间距
+     合计约 42cqw 高、正文区只有约 34cqw，必然挤压页脚；目录 6 项、KPI 4 格、
+     流程长标题（单步 26 宽）、表格长首列（27 宽）同理。现 JS 按条目数+视觉宽度
+     给容器加 d-dense / d-roomy：密页收字号/间距/内边距，疏页放大撑版面；
+     只改字号与间距，不动各套颜色/字体/动效性格。副标题同理走 --ss。 */
+  .slide .s-sub{font-size:calc(2.4cqw * var(--ss,1))}
+  .agenda-list.d-dense{gap:1.05cqw}
+  .agenda-list.d-dense .agenda-item{padding:1.05% 2.6%}
+  .agenda-list.d-dense .no{font-size:2.3cqw}
+  .agenda-list.d-dense .at{font-size:2cqw; white-space:normal; text-wrap:balance}
+  .agenda-list.d-dense .ad{font-size:1.55cqw}
+  .agenda-list.d-roomy{gap:2.1cqw}
+  .agenda-list.d-roomy .agenda-item{padding:2.1% 3.4%}
+  .agenda-list.d-roomy .no{font-size:3.2cqw}
+  .agenda-list.d-roomy .at{font-size:2.65cqw}
+  .kpi-grid.d-dense .kpi{padding:5% 6%}
+  .kpi-grid.d-dense .kpi .kv{font-size:4.7cqw}
+  .kpi-grid.d-dense .kpi .kl{font-size:1.7cqw}
+  .kpi-grid.d-dense .kpi .kd{font-size:1.55cqw}
+  .kpi-grid.d-roomy .kpi{padding:7% 8%}
+  .kpi-grid.d-roomy .kpi .kv{font-size:7cqw}
+  .kpi-grid.d-roomy .kpi .kl{font-size:2.1cqw}
+  .chart-wrap.d-dense{gap:1.2cqw}
+  .chart-wrap.d-dense .bar-row{font-size:1.75cqw}
+  .chart-wrap.d-dense .bar-track{height:2cqw}
+  .chart-wrap.d-roomy{gap:2.9cqw}
+  .chart-wrap.d-roomy .bar-row{font-size:2.3cqw}
+  .chart-wrap.d-roomy .bar-track{height:3.6cqw}
+  .line-wrap.d-dense .line-labels{font-size:1.45cqw}
+  .timeline.d-dense .tl-item{padding-top:3cqw}
+  .timeline.d-dense .tt{font-size:1.6cqw}
+  .timeline.d-dense .th{font-size:2cqw}
+  .timeline.d-dense .td{font-size:1.6cqw}
+  .timeline.d-roomy .th{font-size:2.7cqw}
+  .timeline.d-roomy .td{font-size:2cqw}
+  .flow.d-dense .flow-step{padding:3.2% 3.8%}
+  .flow.d-dense .fh{font-size:2cqw}
+  .flow.d-dense .fd{font-size:1.6cqw}
+  .flow.d-roomy .flow-step{padding:5.2% 5.5%}
+  .flow.d-roomy .fh{font-size:2.9cqw}
+  .flow.d-roomy .fd{font-size:2.05cqw}
+  .tbl.d-dense{font-size:1.8cqw}
+  .tbl.d-dense th,.tbl.d-dense td{padding:.8cqw 1.4cqw}
+  .tbl.d-roomy{font-size:2.45cqw}
+  .tbl.d-roomy th,.tbl.d-roomy td{padding:1.5cqw 2cqw}
 
 </style>
 </head>
@@ -2592,6 +2638,40 @@ function bulletsDensity(items){
   if (items.length <= 2 && tot < 44) return " b-roomy";
   return "";
 }
+/* 版式密度（2026-12-20）：目录/KPI/柱状/折线/时间线/流程/表格按条目数 + 视觉宽度分档，
+   阈值按全站真实分布定（柱状 2–9 行、目录 3–6 项、KPI 2–4 格、流程单步最宽 26、表格首列最宽 27）；
+   标准档不加类、保持原样，改字后随渲染即时重算。 */
+function layoutDensity(s){
+  var items = s.items || [], n = items.length, tot = 0, mx = 0;
+  items.forEach(function(it){ var w = visW(it); tot += w; if (w > mx) mx = w; });
+  if (s.layout === "agenda") return (n >= 5 || tot > 38) ? " d-dense" : (n <= 3 && tot < 26 ? " d-roomy" : "");
+  if (s.layout === "kpi"){
+    var mv = 0, ml = 0;
+    items.forEach(function(it){ var p = splitKV(it); mv = Math.max(mv, visW(p[0])); ml = Math.max(ml, visW(p[2])); });
+    return (n >= 4 || mv > 6.5 || ml > 13) ? " d-dense" : (n <= 2 ? " d-roomy" : "");
+  }
+  if (s.layout === "bars") return n >= 5 ? " d-dense" : (n <= 2 ? " d-roomy" : "");
+  if (s.layout === "line") return n >= 6 ? " d-dense" : "";
+  if (s.layout === "timeline") return (n >= 5 || tot > 58) ? " d-dense" : (n <= 3 && tot <= 42 ? " d-roomy" : "");
+  if (s.layout === "flow"){
+    var mh = 0;
+    items.forEach(function(it){ mh = Math.max(mh, visW(splitKV(it)[0])); });
+    return (n >= 5 || tot > 52 || mh > 16) ? " d-dense" : (n <= 3 && tot < 26 ? " d-roomy" : "");
+  }
+  if (s.layout === "table"){
+    var mc = 0;
+    items.forEach(function(it){ String(it).split(",").forEach(function(c){ mc = Math.max(mc, visW(c.trim())); }); });
+    return (tot > 62 || mc > 16) ? " d-dense" : (n <= 2 && tot < 40 ? " d-roomy" : "");
+  }
+  return "";
+}
+/* 副标题缩放：198 条副标题里 31 条视觉宽度 >55（2.4cqw 下必然折两行以上挤正文），
+   长的收档、封面/收尾短副标题放大；标准档不写变量。 */
+function subScale(s){
+  var w = visW(s.sub);
+  var ss = w > 72 ? 0.8 : w > 56 ? 0.88 : ((s.layout === "cover" || s.layout === "closing") && w > 0 && w <= 24 ? 1.12 : 1);
+  return ss === 1 ? "" : ";--ss:" + ss;
+}
 /* ---- 数据页读图条（2026-12-16）：数字现算自本页条目，不写死、不编造 ---- */
 function evNum(v){ return String(Math.round(v*10)/10).replace(/\.0$/,""); }
 function evLabel(t){ t = String(t||"").trim(); return t.length>14 ? t.slice(0,14)+"…" : t; }
@@ -2643,7 +2723,7 @@ function slideHTML(s, deckName, idx, total){
   var foot = '<div class="s-foot"><span>'+esc(deckName||"")+'</span><span>'+(idx+1)+' / '+total+'</span></div>';
   var kick = s.kicker ? '<div class="s-kicker anim" style="--i:0">'+esc(s.kicker)+'</div>' : '';
   var title = s.title ? '<h3 class="s-title anim" style="--i:1'+titleScale(s)+'">'+esc(s.title)+'</h3>' : '';
-  var sub = s.sub ? '<div class="s-sub anim" style="--i:2">'+esc(s.sub)+'</div>' : '';
+  var sub = s.sub ? '<div class="s-sub anim" style="--i:2'+subScale(s)+'">'+esc(s.sub)+'</div>' : '';
   var body = "";
   var items = s.items || [];
   if (s.layout === "cover" || s.layout === "closing"){
@@ -2660,14 +2740,14 @@ function slideHTML(s, deckName, idx, total){
   var inner = "";
   var i, parts;
   if (s.layout === "agenda"){
-    inner = '<div class="agenda-list">' + items.map(function(it, n){
+    inner = '<div class="agenda-list' + layoutDensity(s) + '">' + items.map(function(it, n){
       var p = String(it).split("｜");
       return '<div class="agenda-item anim" style="--i:'+(n+3)+'"><span class="no">'+String(n+1).padStart(2,"0")
         +'</span><span class="at">'+esc(p[0])+'</span>'+(p[1]?'<span class="ad">'+esc(p[1])+'</span>':'')+'</div>';
     }).join("") + '</div>';
   } else if (s.layout === "kpi"){
     var kpiCls = lang === "ledger" ? " kpi-strip" : (lang === "pitch" ? " kpi-hero" : "");
-    inner = '<div class="kpi-grid' + kpiCls + '">' + items.map(function(it, n){
+    inner = '<div class="kpi-grid' + kpiCls + layoutDensity(s) + '">' + items.map(function(it, n){
       var p = splitKV(it);
       var cls = (p[3]||"").indexOf("↓")>-1 ? "down" : ((p[3]||"").indexOf("↑")>-1 ? "up" : "flat");
       return '<div class="kpi anim" style="--i:'+(n+3)+'"><div class="kv"><span class="count" data-to="'+esc(p[0])+'">0</span><em>'+esc(p[1]||"")+'</em></div>'
@@ -2677,7 +2757,7 @@ function slideHTML(s, deckName, idx, total){
     /* 柱条长度按本页数值比例（最大值 = 满宽），主题蓝填充；数值来自 chartData 的真实数据提取 */
     var bdata = chartData(items);
     var bmax = 0; bdata.forEach(function(d){ bmax = Math.max(bmax, d.value); });
-    inner = '<div class="chart-wrap">' + bdata.map(function(d, n){
+    inner = '<div class="chart-wrap' + layoutDensity(s) + '">' + bdata.map(function(d, n){
       var w = bmax > 0 ? (d.value / bmax * 100) : 0;
       var mv = /^(\D*)([\d]+(?:\.\d+)?)(\D*)$/.exec(d.disp);
       var bv = mv ? '<span class="count" data-to="'+esc(mv[2])+'" data-pre="'+esc(mv[1])+'" data-suf="'+esc(mv[3])+'">'+esc(mv[1])+'0'+esc(mv[3])+'</span>' : esc(d.disp);
@@ -2709,12 +2789,12 @@ function slideHTML(s, deckName, idx, total){
         + '<text x="'+p.x.toFixed(1)+'" y="'+(p.y-12).toFixed(1)+'" fill="#e6edf3" font-size="13" font-family="ui-monospace,monospace" text-anchor="middle" paint-order="stroke" stroke="#0d1117" stroke-width="3.5" stroke-linejoin="round">'+esc(ldata[n].disp)+'</text></g>';
     }).join("");
     var labels = ldata.map(function(d){ return '<span>'+esc(d.label)+'</span>'; }).join("");
-    inner = '<div class="line-wrap anim" style="--i:3"><svg viewBox="0 0 '+W+' '+(H+6)+'" preserveAspectRatio="none" aria-hidden="true">'
+    inner = '<div class="line-wrap' + layoutDensity(s) + ' anim" style="--i:3"><svg viewBox="0 0 '+W+' '+(H+6)+'" preserveAspectRatio="none" aria-hidden="true">'
       + areaPath
       + '<path class="line-path" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="'+dAttr+'" fill="none" stroke="'+ac+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' + dots + '</svg>'
       + '<div class="line-labels">'+labels+'</div></div>';
   } else if (s.layout === "timeline"){
-    inner = '<div class="timeline tl-' + lang + '">' + items.map(function(it, n){
+    inner = '<div class="timeline tl-' + lang + layoutDensity(s) + '">' + items.map(function(it, n){
       var p = splitKV(it);
       return '<div class="tl-item anim" style="--i:'+(n+3)+'"><div class="tt">'+esc(p[0])+'</div><div class="th">'+esc(p[1]||"")+'</div>'
         + (p[2]?'<div class="td">'+esc(p[2])+'</div>':'') + '</div>';
@@ -2727,7 +2807,7 @@ function slideHTML(s, deckName, idx, total){
     }
     inner = '<div class="compare">' + cmpBox(s.left,"bad") + cmpBox(s.right,"good") + '</div>';
   } else if (s.layout === "flow"){
-    inner = '<div class="flow flow-' + lang + '">' + items.map(function(it, n){
+    inner = '<div class="flow flow-' + lang + layoutDensity(s) + '">' + items.map(function(it, n){
       var p = splitKV(it);
       return (n>0?'<span class="flow-arrow" style="--i:'+(n+2)+'">→</span>':'')
         + '<div class="flow-step anim" style="--i:'+(n+3)+'"><div class="fn">STEP '+String(n+1).padStart(2,"0")+'</div>'
@@ -2737,7 +2817,7 @@ function slideHTML(s, deckName, idx, total){
     var rows = items.map(function(it){ return String(it).split(",").map(function(c){ return c.trim(); }); });
     var head = rows.length ? rows[0] : [];
     var bodyRows = rows.slice(1);
-    inner = '<div style="overflow-x:auto"><table class="tbl tbl-' + lang + '"><thead><tr>'
+    inner = '<div style="overflow-x:auto"><table class="tbl tbl-' + lang + layoutDensity(s) + '"><thead><tr>'
       + head.map(function(h, n){ return '<th class="'+(n>0?"num":"")+'">'+esc(h)+'</th>'; }).join("")
       + '</tr></thead><tbody>'
       + bodyRows.map(function(r, ri){ return '<tr style="--i:'+ri+'">'+r.map(function(c, n){ return '<td class="'+(n>0?"num":"")+'">'+esc(c)+'</td>'; }).join("")+'</tr>'; }).join("")
