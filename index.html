@@ -1352,6 +1352,11 @@
   .chart-wrap.d-dense{gap:1.2cqw}
   .chart-wrap.d-dense .bar-row{font-size:1.75cqw}
   .chart-wrap.d-dense .bar-track{height:2cqw}
+  /* 9 行柱状（lab-class 第 7 页）密档仍溢出：标题两行+副标题+读图条都在时正文区只剩约 24cqw，
+     需再收一档（行高 1.5cqw 轨道 + 0.65cqw 间距，9 行合计约 22cqw） */
+  .chart-wrap.d-xdense{gap:.65cqw}
+  .chart-wrap.d-xdense .bar-row{font-size:1.5cqw; line-height:1.25}
+  .chart-wrap.d-xdense .bar-track{height:1.5cqw}
   .chart-wrap.d-roomy{gap:2.9cqw}
   .chart-wrap.d-roomy .bar-row{font-size:2.3cqw}
   .chart-wrap.d-roomy .bar-track{height:3.6cqw}
@@ -2650,7 +2655,7 @@ function layoutDensity(s){
     items.forEach(function(it){ var p = splitKV(it); mv = Math.max(mv, visW(p[0])); ml = Math.max(ml, visW(p[2])); });
     return (n >= 4 || mv > 6.5 || ml > 13) ? " d-dense" : (n <= 2 ? " d-roomy" : "");
   }
-  if (s.layout === "bars") return n >= 5 ? " d-dense" : (n <= 2 ? " d-roomy" : "");
+  if (s.layout === "bars") return n >= 7 ? " d-xdense" : n >= 5 ? " d-dense" : (n <= 2 ? " d-roomy" : "");
   if (s.layout === "line") return n >= 6 ? " d-dense" : "";
   if (s.layout === "timeline") return (n >= 5 || tot > 58) ? " d-dense" : (n <= 3 && tot <= 42 ? " d-roomy" : "");
   if (s.layout === "flow"){
