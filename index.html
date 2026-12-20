@@ -1354,9 +1354,13 @@
   .chart-wrap.d-dense .bar-track{height:2cqw}
   /* 9 行柱状（lab-class 第 7 页）密档仍溢出：标题两行+副标题+读图条都在时正文区只剩约 24cqw，
      需再收一档（行高 1.5cqw 轨道 + 0.65cqw 间距，9 行合计约 22cqw） */
-  .chart-wrap.d-xdense{gap:.65cqw}
-  .chart-wrap.d-xdense .bar-row{font-size:1.5cqw; line-height:1.25}
-  .chart-wrap.d-xdense .bar-track{height:1.5cqw}
+  .chart-wrap.d-xdense{gap:.5cqw}
+  .chart-wrap.d-xdense .bar-row{font-size:1.4cqw; line-height:1.2}
+  .chart-wrap.d-xdense .bar-track{height:1.35cqw}
+  /* 9 行页整页让位：上下内边距、副标题、读图条同步收一档（实测只收柱条仍上下各溢一行） */
+  .slide:has(.chart-wrap.d-xdense){padding-top:3.2%; padding-bottom:3.2%}
+  .slide:has(.chart-wrap.d-xdense) .s-sub{font-size:2cqw; margin-top:1%}
+  .slide:has(.chart-wrap.d-xdense) .evidence-strip{font-size:max(8px,1.45cqw); padding:.6cqw 1.2cqw}
   .chart-wrap.d-roomy{gap:2.9cqw}
   .chart-wrap.d-roomy .bar-row{font-size:2.3cqw}
   .chart-wrap.d-roomy .bar-track{height:3.6cqw}
