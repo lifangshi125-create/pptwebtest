@@ -1026,6 +1026,76 @@
   .slide[data-mv="snap"] .line-path{animation-duration:.6s}
   .slide[data-mv="soft"] .line-path{animation-duration:1.4s}
   .slide[data-mv="type"] .line-path{animation-duration:.4s}
+  /* 7b) 内页次级动效五档化（2026-12-21）：此前只有 .anim 入场与柱/线时长分档，
+     规则线、目录指示条、流程箭头、表格行、时间线节点、KPI 弹出、折线节点、结论脉冲、
+     页间 fade/Morph 全站一套——婚礼和终端翻页一个速度。现全部随档走，只动 transform/opacity，
+     低功耗与减动效沿用既有冻结规则。std 保持原值不变。 */
+  @keyframes morphSoft{from{transform:translateY(6px)} to{transform:none}}
+  @keyframes morphSnap{from{transform:translateY(14px) scale(.995)} to{transform:none}}
+  @keyframes morphSweep{from{transform:translateX(2.2cqw)} to{transform:none}}
+  @keyframes nodeSoft{from{opacity:0; transform:scale(.6)} to{opacity:1; transform:scale(1)}}
+  @keyframes nodeSnap{0%{opacity:0; transform:scale(.3)}60%{opacity:1; transform:scale(1.3)}100%{opacity:1; transform:scale(1)}}
+  @keyframes nodeSweep{from{opacity:0; transform:translateX(-1.4cqw) scale(.6)} to{opacity:1; transform:none}}
+  @keyframes kpiSnap{from{opacity:0; transform:scale(.92)} to{opacity:1; transform:scale(1)}}
+  @keyframes kpiSweep{from{opacity:0; transform:translateX(-1.2cqw)} to{opacity:1; transform:none}}
+  @keyframes rowSweep{from{opacity:0; transform:translateX(-1.2cqw)} to{opacity:1; transform:none}}
+  @keyframes dotSnap{0%{opacity:0; transform:scale(.2)}60%{opacity:1; transform:scale(1.35)}100%{opacity:1; transform:scale(1)}}
+  /* 页间切换：soft 慢溶 800/850ms · type 快切 180/300 · snap 利落 320/420 · sweep 横扫 500/700 · std 650/600 */
+  .slide[data-mv="soft"].enter-fade{animation-duration:.8s}
+  .slide[data-mv="type"].enter-fade{animation-duration:.18s}
+  .slide[data-mv="snap"].enter-fade{animation-duration:.32s}
+  .slide[data-mv="sweep"].enter-fade{animation-duration:.5s}
+  .slide[data-mv="soft"].morph-on > .s-body{animation:morphSoft .85s var(--ease) !important}
+  .slide[data-mv="type"].morph-on > .s-body{animation:none !important}
+  .slide[data-mv="snap"].morph-on > .s-body{animation:morphSnap .42s var(--ease) !important}
+  .slide[data-mv="sweep"].morph-on > .s-body{animation:morphSweep .7s var(--ease) !important}
+  /* 封面规则线 wipe：soft 长擦、type 阶梯、snap 短促、sweep 宽幅 */
+  .slide[data-mv="soft"] .s-rule{animation-duration:.7s; animation-delay:.3s}
+  .slide[data-mv="type"] .s-rule{animation-duration:.18s; animation-delay:.06s; animation-timing-function:steps(6,end)}
+  .slide[data-mv="snap"] .s-rule{animation-duration:.28s; animation-delay:.08s}
+  .slide[data-mv="sweep"] .s-rule{animation-duration:.55s; animation-delay:.12s}
+  /* 目录指示条 / 流程箭头 / 表格行：stagger 与形状随档 */
+  .slide[data-mv="soft"] .agenda-item::before{animation-duration:.6s; animation-delay:calc(var(--i,0)*100ms + 60ms)}
+  .slide[data-mv="type"] .agenda-item::before{animation-duration:.15s; animation-delay:calc(var(--i,0)*40ms + 20ms)}
+  .slide[data-mv="snap"] .agenda-item::before{animation-duration:.25s; animation-delay:calc(var(--i,0)*50ms + 30ms)}
+  .slide[data-mv="sweep"] .agenda-item::before{animation-duration:.45s; animation-delay:calc(var(--i,0)*70ms + 60ms)}
+  .slide[data-mv="soft"] .flow-arrow{animation:fadeOnly .5s var(--ease) backwards; animation-delay:calc(var(--i,0)*100ms + 80ms)}
+  .slide[data-mv="type"] .flow-arrow{animation:typeIn .12s var(--ease) backwards; animation-delay:calc(var(--i,0)*40ms + 20ms)}
+  .slide[data-mv="snap"] .flow-arrow{animation-duration:.18s; animation-delay:calc(var(--i,0)*50ms + 40ms)}
+  .slide[data-mv="sweep"] .flow-arrow{animation-duration:.35s; animation-delay:calc(var(--i,0)*70ms + 60ms)}
+  .slide[data-mv="soft"] .tbl thead tr{animation:fadeOnly .45s var(--ease) .1s backwards}
+  .slide[data-mv="soft"] .tbl tbody tr{animation:fadeOnly .45s var(--ease) backwards; animation-delay:calc(var(--i,0)*90ms + 180ms)}
+  .slide[data-mv="type"] .tbl thead tr{animation:typeIn .12s var(--ease) .02s backwards}
+  .slide[data-mv="type"] .tbl tbody tr{animation:typeIn .12s var(--ease) backwards; animation-delay:calc(var(--i,0)*35ms + 50ms)}
+  .slide[data-mv="snap"] .tbl tbody tr{animation-duration:.18s; animation-delay:calc(var(--i,0)*45ms + 70ms)}
+  .slide[data-mv="sweep"] .tbl tbody tr{animation:rowSweep .3s var(--ease) backwards; animation-delay:calc(var(--i,0)*60ms + 100ms)}
+  /* 时间线节点：soft 无过冲慢亮、type 只闪现、snap 过冲、sweep 横移点亮 */
+  .slide[data-mv="soft"] .tl-item::after{animation:nodeSoft .5s var(--ease) backwards; animation-delay:calc(var(--i,0)*110ms + 90ms)}
+  .slide[data-mv="type"] .tl-item::after{animation:typeIn .12s steps(2,end) backwards; animation-delay:calc(var(--i,0)*45ms + 30ms)}
+  .slide[data-mv="snap"] .tl-item::after{animation:nodeSnap .22s var(--ease) backwards; animation-delay:calc(var(--i,0)*55ms + 40ms)}
+  .slide[data-mv="sweep"] .tl-item::after{animation:nodeSweep .35s var(--ease) backwards; animation-delay:calc(var(--i,0)*80ms + 120ms)}
+  /* KPI 数字弹出 / 折线节点 / 柱条 stagger / 折线描绘延迟 */
+  .slide[data-mv="soft"] .kpi .kv{animation:fadeOnly .5s var(--ease) backwards; animation-delay:calc(var(--i,0)*100ms + 120ms)}
+  .slide[data-mv="type"] .kpi .kv{animation:typeIn .12s var(--ease) backwards; animation-delay:calc(var(--i,0)*40ms + 30ms)}
+  .slide[data-mv="snap"] .kpi .kv{animation:kpiSnap .2s var(--ease) backwards; animation-delay:calc(var(--i,0)*50ms + 50ms)}
+  .slide[data-mv="sweep"] .kpi .kv{animation:kpiSweep .32s var(--ease) backwards; animation-delay:calc(var(--i,0)*70ms + 80ms)}
+  .slide[data-mv="soft"] .line-dot{animation:nodeSoft .5s var(--ease) backwards; animation-delay:calc(500ms + var(--i,0)*140ms)}
+  .slide[data-mv="type"] .line-dot{animation:typeIn .15s var(--ease) backwards; animation-delay:calc(120ms + var(--i,0)*50ms)}
+  .slide[data-mv="snap"] .line-dot{animation:dotSnap .22s var(--ease) backwards; animation-delay:calc(200ms + var(--i,0)*65ms)}
+  .slide[data-mv="sweep"] .line-dot{animation:nodeSweep .35s var(--ease) backwards; animation-delay:calc(300ms + var(--i,0)*90ms)}
+  .slide[data-mv="soft"] .bar-fill{animation-delay:calc(var(--i,0)*100ms + 200ms)}
+  .slide[data-mv="type"] .bar-fill{animation-delay:calc(var(--i,0)*40ms + 60ms)}
+  .slide[data-mv="snap"] .bar-fill{animation-delay:calc(var(--i,0)*50ms + 80ms)}
+  .slide[data-mv="sweep"] .bar-fill{animation-duration:.75s; animation-delay:calc(var(--i,0)*80ms + 140ms)}
+  .slide[data-mv="soft"] .line-path{animation-delay:.3s}
+  .slide[data-mv="type"] .line-path{animation-delay:.05s}
+  .slide[data-mv="snap"] .line-path{animation-delay:.08s}
+  .slide[data-mv="sweep"] .line-path{animation-duration:.85s; animation-delay:.12s}
+  /* 对照结论脉冲：soft 晚而缓、type 终端不发光、snap 早而短、sweep 居中 */
+  .slide[data-mv="soft"] .cmp.good{animation-duration:.9s; animation-delay:.95s}
+  .slide[data-mv="type"] .cmp.good{animation:none}
+  .slide[data-mv="snap"] .cmp.good{animation-duration:.45s; animation-delay:.35s}
+  .slide[data-mv="sweep"] .cmp.good{animation-duration:.6s; animation-delay:.65s}
   /* 低功耗：冻结场景新增动画 */
   .lowpower .bg-motif,.lowpower .s-motif{animation:none !important}
   /* 8) 模板卡片：语言标签 + 封面构图 + 标题字体按语言走 */
@@ -1419,7 +1489,7 @@
         <ul class="hero-specs" aria-label="设计规格">
           <li style="--i:0"><span><b>15</b> 种场景语言 · <b>50</b> 个人设，各穿各的</span></li>
           <li style="--i:1"><span>实景封面 · 雾漂移 / 光晕 / Ken Burns</span></li>
-          <li style="--i:2"><span>Morph 衔接 <b>600ms</b> · 入场 <b>150–300ms</b></span></li>
+          <li style="--i:2"><span>Morph 衔接 <b>300–850ms</b> 按动效档 · 入场 <b>120–500ms</b></span></li>
           <li style="--i:3"><span><b>P</b> 演讲者模式 · <b>B</b> 低功耗 · <b>/</b> 搜索</span></li>
         </ul>
       </div>
@@ -1563,7 +1633,7 @@
   &lt;<span class="kw">div</span> id=<span class="st">"present"</span>&gt;    <span class="cm">&lt;!-- 沉浸放映：方向键 / 滑动 / 点击翻页 --&gt;</span> &lt;/<span class="kw">div</span>&gt;
   &lt;<span class="kw">script</span>&gt;
     <span class="kw">const</span> TEMPLATES = [ <span class="cm">/* 场景模板每套 7–10 页：封面·目录·KPI·图表·时间轴·对比·流程·表格 */</span> ];
-    <span class="fn">renderSlide</span>(slide) <span class="cm">// 动效菜单：入场 150–300ms · stagger 70ms · counter-up 800ms · bar-grow 600ms · path-draw 1000ms · 同版式 Morph 式衔接 / 换版式 fade</span>
+    <span class="fn">renderSlide</span>(slide) <span class="cm">// 动效菜单五档：入场 120–500ms · stagger 40–100ms · counter-up 350–1100ms · Morph 300–850ms / fade 180–800ms，婚礼慢、终端快</span>
   &lt;/<span class="kw">script</span>&gt;
 &lt;/<span class="kw">body</span>&gt;
 &lt;/<span class="kw">html</span>&gt;</pre></div>
@@ -1572,7 +1642,7 @@
 
   <footer>
     <span>lifangshi125-create/pptwebtest · GitHub Primer dark · Swiss S01–S22 / Magazine M01–M10</span>
-    <span>动效菜单：入场 150–300ms · stagger 70ms（表格 60ms）· counter-up 800ms · bar-grow 600ms · path-draw 1000ms · 节点 90ms · 同版式 Morph 式衔接 600ms / 换版式 fade 650ms · cubic-bezier(0.22,1,0.36,1) · 每页 ≤3 事件</span>
+    <span>动效菜单五档（soft/type/snap/sweep/std）：入场 120–500ms · stagger 40–100ms · counter-up 350–1100ms · bar-grow 300–800ms · path-draw 400–1400ms · Morph 300–850ms / fade 180–800ms · cubic-bezier(0.22,1,0.36,1) · 每页 ≤3 事件</span>
   </footer>
 </div>
 
@@ -1712,6 +1782,16 @@ var LANG_NAME = {report:"汇报风",defense:"学术风",chalk:"黑板风",termin
 pitch:"路演风",ledger:"账本风",review:"复盘风",training:"培训风",romance:"婚礼风",
 journey:"旅程风",story:"书香风",profile:"简历风",poster:"海报风",year:"年鉴风"};
 var MV_NAME = {soft:"动效 · 柔和慢入", type:"动效 · 终端快闪", snap:"动效 · 利落快进", sweep:"动效 · 横扫入场", std:"动效 · 稳重上浮"};
+/* 五档节奏表（2026-12-21）：页间 fade/Morph、数字 counter-up、折线描绘与 CSS 次级动效同一口径。
+   soft 慢而柔、type 终端快闪（计数阶梯跳）、snap 利落、sweep 横扫、std 稳重原值。 */
+var MV_TIMING = {
+  soft:{fade:800, morph:850, count:1100, line:1400},
+  type:{fade:180, morph:300, count:350, line:400},
+  snap:{fade:320, morph:420, count:550, line:600},
+  sweep:{fade:500, morph:700, count:900, line:850},
+  std:{fade:650, morph:600, count:800, line:1000}
+};
+function mvTiming(mv){ return MV_TIMING[mv] || MV_TIMING.std; }
 function sceneOf(t){
   return (t && SCENE[t.id]) || {lang:"report", cover:"left", mv:"std"};
 }
@@ -1719,11 +1799,11 @@ function sceneOf(t){
 function motionFor(t, s){
   var base = RECIPE[s.layout] || RECIPE.bullets;
   var mv = sceneOf(t).mv;
-  if (mv === "soft") return base + " · 柔和淡入 500ms · stagger 100ms · 无上浮";
-  if (mv === "snap") return base + " · 快进 180ms · stagger 50ms · 轻缩放";
-  if (mv === "sweep") return base + " · 扫入 300ms · 封面聚光灯 450ms";
-  if (mv === "type") return base + " · 终端式淡入 120ms · stagger 40ms · 无位移";
-  return base;
+  if (mv === "soft") return base + " · 柔和淡入 500ms · stagger 100ms · 无上浮 · 数字慢数 1100ms";
+  if (mv === "snap") return base + " · 快进 180ms · stagger 50ms · 轻缩放 · 数字快数 550ms";
+  if (mv === "sweep") return base + " · 扫入 300ms · 封面聚光灯 450ms · 数字横扫计数 900ms";
+  if (mv === "type") return base + " · 终端式淡入 120ms · stagger 40ms · 无位移 · 数字阶梯计数 350ms";
+  return base + " · 数字 counter-up 800ms";
 }
 var SWISS_CODE = { cover:"S01", agenda:"S02", bullets:"S03", kpi:"S04", bars:"S05", line:"S06",
   timeline:"S07", compare:"S08", flow:"S09", table:"S10", quote:"S11", closing:"S22" };
@@ -1738,8 +1818,8 @@ var RECIPE = {
   cover:"标题 fade-up 300ms · 副标题并行淡入 · 规则线 wipe 450ms · 背景几何轻微漂移",
   agenda:"目录逐条上浮 stagger 70ms · 左侧指示条 wipe 生长",
   bullets:"要点逐条 fade-up 250ms · stagger 70ms",
-  kpi:"数字 counter-up 800ms · 卡片 zoom 0.96→1 · 说明并行淡入",
-  bars:"柱条 bar-grow 600ms · stagger 70ms · 数值随后 counter-up 800ms",
+  kpi:"数字 counter-up（时长随动效档）· 卡片 zoom 0.96→1 · 说明并行淡入",
+  bars:"柱条 bar-grow（时长随动效档）· 数值随后 counter-up",
   line:"折线 path-draw 1000ms · 节点逐个点亮 90ms / 个",
   timeline:"文字 stagger 70ms · 节点逐个点亮 90ms / 个（轻 pulse 一次）",
   compare:"左右双栏同时淡入 300ms · 结论侧 pulse 强调一次",
@@ -1749,10 +1829,12 @@ var RECIPE = {
   closing:"标题 fade-up 300ms · 内容逐条出现 stagger 70ms · 实景缓慢拉远收尾（与封面推近相对）"
 };
 /* 页间切换配方（菜单）：同版式连翻走 Morph 式衔接，换版式走 fade */
-var TRANSITION = {
-  morph:"同版式连翻 · Morph 式平滑衔接 600ms（标题区不跳、元素位置连续）",
-  fade:"换版式 / 章节切换 · fade 650ms"
-};
+function transitionFor(t, kind){
+  var tm = mvTiming(sceneOf(t).mv);
+  return kind === "morph"
+    ? "同版式连翻 · Morph 式平滑衔接 " + tm.morph + "ms（标题区不跳、元素位置连续）"
+    : "换版式 / 章节切换 · fade " + tm.fade + "ms";
+}
 /* 演讲者模式：每页 purpose / 讲述要点 / 转场 / 计划时长（按页 id 绑定，改序不串） */
 var PURPOSE = {
   cover:"开场：先给结论与范围，让听众知道这场讲什么、讲多久",
@@ -2870,14 +2952,16 @@ function easeMenu(x){
 }
 function animateSlideBits(root){
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var mv = root.getAttribute("data-mv") || "std";
+  var tm = mvTiming(mv);
   /* 柱条生长（bar-grow 600ms）与折线描绘（path-draw 1000ms）都由 CSS 动画完成（见 .bar-fill / .line-path），
      终态分别是行内宽度与 dashoffset 0，不需要 JS 驱动。这里只给折线留一个终态保底：
      万一某个 WebView 把 CSS 动画整体禁掉，1.3s 后直接把 dashoffset 落到 0，保证折线不会停在隐藏态。 */
   root.querySelectorAll(".line-path").forEach(function(el){
     if (state.lowpower || reduce){ el.style.strokeDashoffset = "0"; return; }
-    setTimeout(function(){ el.style.strokeDashoffset = "0"; }, 1300);
+    setTimeout(function(){ el.style.strokeDashoffset = "0"; }, tm.line + 400);
   });
-  /* 数字递增（counter-up 800ms，缓动 cubic-bezier(0.22,1,0.36,1)；KPI 与柱条数值共用） */
+  /* 数字递增（counter-up 时长随动效档 350–1100ms，type 档阶梯跳字；KPI 与柱条数值共用） */
   root.querySelectorAll(".count").forEach(function(el){
     var raw = el.getAttribute("data-to");
     if (/[^0-9.\-]/.test(raw)){ el.textContent = raw; return; }
@@ -2886,10 +2970,11 @@ function animateSlideBits(root){
     var dec = (String(raw).split(".")[1]||"").length;
     var pre = el.getAttribute("data-pre") || "", suf = el.getAttribute("data-suf") || "";
     if (reduce || state.lowpower){ el.textContent = pre + to.toFixed(dec) + suf; return; }
-    var t0 = null, dur = 800;
+    var t0 = null, dur = tm.count;
     function tick(ts){
       if (!t0) t0 = ts;
       var p = Math.min(1, (ts - t0)/dur);
+      if (mv === "type" && p < 1) p = Math.ceil(p * 12) / 12;
       el.textContent = pre + (to * easeMenu(p)).toFixed(dec) + suf;
       if (p < 1) requestAnimationFrame(tick);
     }
@@ -3111,10 +3196,11 @@ function morphSwap(el, html){
       flips.push(pr.o);
     }
   });
+  var morphMs = mvTiming(el.getAttribute("data-mv")).morph;
   if (flips.length){
     void el.offsetWidth;
     flips.forEach(function(o){
-      o.style.transition = "transform .6s cubic-bezier(0.22,1,0.36,1)";
+      o.style.transition = "transform " + (morphMs / 1000) + "s cubic-bezier(0.22,1,0.36,1)";
       o.style.transform = "";
     });
   }
@@ -3123,7 +3209,7 @@ function morphSwap(el, html){
     pairs.forEach(function(pr){
       pr.o.style.transition = ""; pr.o.style.transform = ""; pr.o.style.transformOrigin = "";
     });
-  }, 700);
+  }, morphMs + 100);
 }
 function swapSlide(el, html){
   var cur = curSlide();
@@ -3185,7 +3271,7 @@ function renderEditor(forceAnim){
   animateSlideBits(el);
   $("stagePos").textContent = (state.cur+1) + " / " + state.slides.length;
   $("stageProg").style.width = ((state.cur+1)/state.slides.length*100) + "%";
-  $("stageLayoutName").textContent = layoutCode(t, curSlide()) + " " + LAYOUTS[curSlide().layout] + " · " + motionFor(t, curSlide()) + " · 切换 " + (state._trans === "morph" ? "Morph 式衔接 600ms" : "fade 650ms");
+  $("stageLayoutName").textContent = layoutCode(t, curSlide()) + " " + LAYOUTS[curSlide().layout] + " · " + motionFor(t, curSlide()) + " · 切换 " + transitionFor(t, state._trans);
   $("btnPrev").disabled = state.cur === 0;
   $("btnNext").disabled = state.cur === state.slides.length - 1;
   $("btnDel").disabled = state.slides.length <= 1;
@@ -3425,7 +3511,7 @@ function renderPresenter(){
   $("prPoints").innerHTML = note.points.map(function(p){ return "<li>" + esc(p) + "</li>"; }).join("");
   $("prTrans").textContent = note.trans;
   $("prPlan").textContent = note.plan + "（全场约 " + deckMinutes(t) + " 分钟）";
-  $("prMotion").textContent = note.motion + " ｜ 切换：" + (TRANSITION[state._trans || "fade"] || "");
+  $("prMotion").textContent = note.motion + " ｜ 切换：" + transitionFor(t, state._trans || "fade");
   if (next){
     $("prNext").innerHTML = '<span class="pr-next-tag">' + esc(LAYOUT_LABEL[next.layout] || next.layout || "") +
       "</span>" + esc(note.nextTitle);
