@@ -1152,6 +1152,23 @@
   .deck-stats{font-family:var(--mono); font-size:11px; color:var(--muted); margin:0 0 12px; font-variant-numeric:tabular-nums}
   .card[data-persona] .deck-stats{color:var(--p-muted)}
   body.lowpower .deck-map i{transition:none}
+  /* full-text search hits: real slide text, click jumps to that exact page */
+  .hit-strip{display:flex; align-items:baseline; gap:7px; width:100%; text-align:left; cursor:pointer;
+    margin:0 0 12px; padding:8px 10px; border:1px solid color-mix(in srgb, var(--ac,#58a6ff) 45%, transparent);
+    border-left:3px solid var(--ac,#58a6ff); border-radius:6px; background:color-mix(in srgb, var(--ac,#58a6ff) 9%, transparent);
+    color:var(--muted); font-size:12px; line-height:1.5; font-family:inherit;
+    transition:transform .22s cubic-bezier(0.22,1,0.36,1), background .22s}
+  .hit-strip:hover{transform:translateX(3px); background:color-mix(in srgb, var(--ac,#58a6ff) 16%, transparent)}
+  .hit-strip .hit-n{flex:0 0 auto; font-family:var(--mono); font-size:11px; color:var(--ac,#58a6ff); font-variant-numeric:tabular-nums}
+  .hit-strip .hit-snip{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .hit-strip .hit-go{flex:0 0 auto; font-family:var(--mono); font-size:11px; color:var(--ac,#58a6ff)}
+  .hit-strip mark{background:color-mix(in srgb, var(--ac,#58a6ff) 38%, transparent); color:var(--text); border-radius:2px; padding:0 1px}
+  .card.mv-soft .hit-strip{border-radius:99px; transition-duration:.34s}
+  .card.mv-type .hit-strip{border-radius:0; transition-duration:.14s}
+  .card.mv-type .hit-strip:hover{transform:none}
+  .card.mv-snap .hit-strip{border-radius:4px; transition-duration:.18s}
+  .card.mv-sweep .hit-strip{border-radius:2px; transition-duration:.28s}
+  body.lowpower .hit-strip{transition:none}
   body.lowpower .card{animation:none !important}
 
   /* 10) 实景氛围性格：五档不只入场不同，封面照片的推近方式 / 雾 / 光也各走各的
@@ -1503,7 +1520,7 @@
     <div class="searchbar">
       <div class="searchbox">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10.68 11.74a6 6 0 1 1 1.06-1.06l3.3 3.3a.75.75 0 1 1-1.06 1.06l-3.3-3.3ZM11 7a4.5 4.5 0 1 0-9 0 4.5 4.5 0 0 0 9 0Z"/></svg>
-        <input id="searchInput" type="search" placeholder="搜索场景，例如：答辩、汇报、授课、提案…" aria-label="搜索模板" />
+        <input id="searchInput" type="search" placeholder="搜索 411 页全文，例如：对账、消融、答辩、婚礼…" aria-label="搜索模板全文" />
         <kbd class="search-kbd" aria-hidden="true">/</kbd>
       </div>
       <div class="chips" id="sceneChips" role="group" aria-label="场景筛选"></div>
@@ -1516,7 +1533,7 @@
       <h2>模板库</h2><span class="count" id="galleryCount"></span><span class="count">15 种场景设计语言 · 每套按场景单独设计（版式 / 字体 / 动效各不相同）</span><div class="line"></div>
     </div>
     <div class="grid" id="galleryGrid"></div>
-    <div class="empty-note" id="galleryEmpty" hidden>没有匹配的模板，换个关键词试试。</div>
+    <div class="empty-note" id="galleryEmpty" hidden>411 页全文都没有匹配，换个关键词试试（可搜标题、要点、数字）。</div>
   </section>
 
   <!-- EDITOR -->
@@ -3038,16 +3055,40 @@ function renderChips(){
   });
   syncHeroCats();
 }
+/* 全文搜索：411 页标题/副标题/要点/引文都可搜；命中片段取真实原文并高亮，点击直达该页 */
+function slideFields(sl){
+  return [sl.title||"", sl.sub||"", sl.kicker||"", sl.quote||"", sl.from||""]
+    .concat(sl.items||[])
+    .concat(sl.left ? [sl.left.h||""].concat(sl.left.list||[]) : [])
+    .concat(sl.right ? [sl.right.h||""].concat(sl.right.list||[]) : []);
+}
+function hitSnippet(field, q){
+  var at = field.indexOf(q), from = Math.max(0, at-12), to = Math.min(field.length, at+q.length+16);
+  return (from>0?"…":"") + esc(field.slice(from, at)) + "<mark>" + esc(q) + "</mark>"
+    + esc(field.slice(at+q.length, to)) + (to<field.length?"…":"");
+}
+function templateHits(t, q){
+  var hits = [];
+  t.slides.forEach(function(sl, n){
+    var fields = slideFields(sl), found = null;
+    for (var k=0;k<fields.length;k++){ if (String(fields[k]).indexOf(q) > -1){ found = String(fields[k]); break; } }
+    if (found !== null) hits.push({page:n, snip:hitSnippet(found.replace(/\|/g," · "), q)});
+  });
+  return hits;
+}
 function renderGallery(){
   var q = state.query.trim();
-  var list = TEMPLATES.map(function(t, i){ return {t:t, i:i}; }).filter(function(x){
+  var hitPages = 0;
+  var list = TEMPLATES.map(function(t, i){ return {t:t, i:i, hits: q ? templateHits(t, q) : []}; }).filter(function(x){
     var okScene = state.filter==="全部" || x.t.scene===state.filter;
     var hay = x.t.name+x.t.scene+x.t.desc+(personaOf(x.t)?personaOf(x.t).name:"")
       + x.t.slides.map(function(sl){ return LAYOUTS[sl.layout]||""; }).join("");
-    var okQ = !q || hay.indexOf(q) > -1;
+    var okQ = !q || hay.indexOf(q) > -1 || x.hits.length > 0;
+    if (okScene && okQ) hitPages += x.hits.length;
     return okScene && okQ;
   });
-  $("galleryCount").textContent = list.length + " / " + TEMPLATES.length + " 套";
+  $("galleryCount").textContent = list.length + " / " + TEMPLATES.length + " 套"
+    + (q && hitPages ? " · 全文命中 " + hitPages + " 页" : "");
   $("galleryEmpty").hidden = list.length > 0;
   $("galleryGrid").innerHTML = list.map(function(x, j){
     var t = x.t, cover = t.slides[0];
@@ -3080,7 +3121,13 @@ function renderGallery(){
       + '<div class="preview pv-'+deckStyle(t)+' pv-pat-'+(x.i%6)+' pv-cover-'+sc.cover+(pvUrl?' has-photo':'')+'"><span class="pv-bg" aria-hidden="true">'+pvPhoto+'<span class="pv-geo"></span><span class="pv-wm">'+esc(pvWm)+'</span></span>'+personaMark(t)+'<div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
       + '<div class="pv-title">'+esc(cover.title)+'</div>'
       + '<div class="pv-sub">'+esc(cover.sub||"")+'</div>' + barHTML + '</div>'
-      + '<div class="card-body"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p>' + mapHTML
+      + '<div class="card-body"><h3>'+esc(t.name)+'</h3><p>'+esc(t.desc)+'</p>'
+      + (x.hits.length ? '<button type="button" class="hit-strip" data-hit="'+x.i+':'+x.hits[0].page+'"'
+          + ' title="命中页：'+x.hits.map(function(h){ return "第 "+(h.page+1)+" 页"; }).join("、")+'，点击直达第一处"'
+          + ' aria-label="全文命中 '+x.hits.length+' 页，点击直达第 '+(x.hits[0].page+1)+' 页">'
+          + '<span class="hit-n">命中 '+x.hits.length+'/'+t.slides.length+' 页 · 第 '+(x.hits[0].page+1)+' 页</span>'
+          + '<span class="hit-snip">'+x.hits[0].snip+'</span><span class="hit-go">直达 →</span></button>' : '')
+      + mapHTML
       + '<div class="meta-row"><span>'+esc(t.scene)+'</span><span>'+t.slides.length+' 页</span>'
       + (personaOf(t) ? '<span class="persona-tag">'+esc(personaOf(t).name)+'</span>' : '')
       + (t.id==="blank" ? '<span class="style-tag mag">空白 · 自由创作</span>'
@@ -3115,6 +3162,13 @@ function renderGallery(){
   $("galleryGrid").querySelectorAll("[data-dl]").forEach(function(a){
     a.addEventListener("click", function(e){ e.stopPropagation(); });
   });
+  $("galleryGrid").querySelectorAll("[data-hit]").forEach(function(b){
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      var parts = b.getAttribute("data-hit").split(":");
+      openTemplate(parseInt(parts[0],10), false, parseInt(parts[1],10));
+    });
+  });
   $("galleryGrid").querySelectorAll("[data-use]").forEach(function(b){
     b.addEventListener("click", function(e){ e.stopPropagation(); openTemplate(parseInt(b.getAttribute("data-use"),10), false); });
   });
@@ -3141,12 +3195,12 @@ function syncPptxLinks(){
     else { a.removeAttribute("href"); a.removeAttribute("download"); }
   });
 }
-function openTemplate(i, presentNow){
+function openTemplate(i, presentNow, startSlide){
   state.tplIndex = i;
   pristine = deepCopy(TEMPLATES[i].slides);
   state.slides = deepCopy(TEMPLATES[i].slides);
   state.deckName = TEMPLATES[i].name;
-  state.cur = 0; state.dir = 1;
+  state.cur = Math.max(0, Math.min(state.slides.length-1, startSlide||0)); state.dir = 1;
   state._lastLayout = null; state._lastIdx = -1; state._trans = "fade"; /* 换模板后首帧必走 fade，不跨套 Morph */
   $("deckName").value = state.deckName;
   $("editorSec").classList.add("open");
