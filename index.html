@@ -106,6 +106,29 @@
   }
   .chip:hover{color:var(--text); border-color:var(--faint)}
   .chip.on{background:var(--blue-deep); border-color:var(--blue-deep); color:#fff}
+  /* 图库排序（2026-12-23）：卡片上已有数据页/待填/时长三组数，此前只能逐张比。
+     五个排序各有自己的色点与按压速度（数据利落、待填从容、时长快、页数稳），
+     只动 transform/opacity，低功耗停过渡；前三名卡片描边走各套自己的强调色。 */
+  .sortbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:-4px 0 16px}
+  .sort-label{font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--faint)}
+  .sort-btn{display:inline-flex; align-items:center; gap:7px; background:var(--panel);
+    border:1px solid var(--border); color:var(--muted); border-radius:999px;
+    padding:7px 14px; font-size:13px; cursor:pointer; min-height:38px;
+    transition:transform var(--sd,.22s) var(--ease), border-color .18s, color .18s, background .18s}
+  .sort-btn i{width:7px; height:7px; border-radius:2px; background:var(--sc,var(--faint)); flex:none}
+  .sort-btn:hover{color:var(--text); border-color:var(--faint); transform:translateY(-1px)}
+  .sort-btn:active{transform:scale(.97)}
+  .sort-btn.on{background:var(--blue-deep); border-color:var(--blue-deep); color:#fff}
+  .sort-btn.on i{background:#fff}
+  .sort-note{font-family:var(--mono); font-size:11.5px; color:var(--faint); font-variant-numeric:tabular-nums}
+  .card.rank-top{border-color:color-mix(in srgb, var(--ac,#58a6ff) 58%, transparent)}
+  .meta-row span.rank-tag{color:var(--ac,#58a6ff); font-weight:600;
+    border-color:color-mix(in srgb, var(--ac,#58a6ff) 55%, transparent);
+    background:color-mix(in srgb, var(--ac,#58a6ff) 10%, transparent)}
+  .card[data-persona] .meta-row span.rank-tag{color:var(--ac,#58a6ff);
+    border-color:color-mix(in srgb, var(--ac,#58a6ff) 55%, transparent);
+    background:color-mix(in srgb, var(--ac,#58a6ff) 10%, transparent)}
+  body.lowpower .sort-btn{transition:none}
 
   /* ---------- template gallery ---------- */
   .sec-head{display:flex; align-items:baseline; gap:12px; margin:34px 0 16px}
@@ -1532,6 +1555,15 @@
     <div class="sec-head">
       <h2>模板库</h2><span class="count" id="galleryCount"></span><span class="count">15 种场景设计语言 · 每套按场景单独设计（版式 / 字体 / 动效各不相同）</span><div class="line"></div>
     </div>
+    <div class="sortbar" role="group" aria-label="模板排序">
+      <span class="sort-label">排序</span>
+      <button type="button" class="sort-btn on" data-sort="default" style="--sc:var(--faint);--sd:.22s" aria-pressed="true"><i></i>默认顺序</button>
+      <button type="button" class="sort-btn" data-sort="data" style="--sc:var(--blue);--sd:.18s" aria-pressed="false"><i></i>数据页最多</button>
+      <button type="button" class="sort-btn" data-sort="fill" style="--sc:var(--green);--sd:.34s" aria-pressed="false"><i></i>待填最少</button>
+      <button type="button" class="sort-btn" data-sort="time" style="--sc:var(--amber);--sd:.2s" aria-pressed="false"><i></i>时长最短</button>
+      <button type="button" class="sort-btn" data-sort="pages" style="--sc:var(--pink);--sd:.28s" aria-pressed="false"><i></i>页数最少</button>
+      <span class="sort-note" id="sortNote"></span>
+    </div>
     <div class="grid" id="galleryGrid"></div>
     <div class="empty-note" id="galleryEmpty" hidden>411 页全文都没有匹配，换个关键词试试（可搜标题、要点、数字）。</div>
   </section>
@@ -2614,7 +2646,7 @@ var TEMPLATES = [
 ];
 
 /* ================= 状态（仅本次打开期间有效） ================= */
-var state = { tplIndex:-1, deckName:"", slides:[], cur:0, dir:1, filter:"全部", query:"",
+var state = { tplIndex:-1, deckName:"", slides:[], cur:0, dir:1, filter:"全部", query:"", sort:"default",
   presenter:false, lowpower:false, photoMotion:true, prStart:0, prTimer:null };
 var pristine = null; // 当前模板的原始副本，用于恢复
 
@@ -3076,6 +3108,43 @@ function templateHits(t, q){
   });
   return hits;
 }
+/* 图库排序：三组数与卡片内容地图/编辑器内容体检同口径，现算不写死。
+   空白不是模板（待填 0、时长最短会假赢），非默认排序时始终置底且不占名次；
+   并列时用次级指标分开（数据页并列看占比、待填并列看数据页），最后回落原序。 */
+var SORT_LABEL = {default:"默认顺序", data:"数据页最多", fill:"待填最少", time:"时长最短", pages:"页数最少"};
+var _statsCache = {};
+function templateStats(t){
+  if (_statsCache[t.id]) return _statsCache[t.id];
+  var dataPages = 0, phAll = 0;
+  t.slides.forEach(function(sl){
+    if (sl.layout==="kpi" || sl.layout==="bars" || sl.layout==="line" || sl.layout==="table") dataPages++;
+    phAll += (slideText(sl).match(/\[/g) || []).length;
+  });
+  var st = {dataPages:dataPages, phAll:phAll, minutes:deckMinutes(t), pages:t.slides.length};
+  _statsCache[t.id] = st;
+  return st;
+}
+function sortMetricText(t, sort){
+  var st = templateStats(t);
+  if (sort==="data") return "数据页 " + st.dataPages + "/" + st.pages;
+  if (sort==="fill") return "待填 " + st.phAll + " 处";
+  if (sort==="time") return "约 " + st.minutes + " 分钟";
+  if (sort==="pages") return st.pages + " 页";
+  return "";
+}
+function sortGalleryList(list){
+  if (state.sort==="default") return list;
+  return list.slice().sort(function(a, b){
+    var ab = a.t.id==="blank", bb = b.t.id==="blank";
+    if (ab !== bb) return ab ? 1 : -1;
+    var sa = templateStats(a.t), sb = templateStats(b.t), d = 0;
+    if (state.sort==="data") d = (sb.dataPages-sa.dataPages) || (sb.dataPages/sb.pages - sa.dataPages/sa.pages) || (sa.phAll-sb.phAll);
+    else if (state.sort==="fill") d = (sa.phAll-sb.phAll) || (sb.dataPages-sa.dataPages) || (sa.minutes-sb.minutes);
+    else if (state.sort==="time") d = (sa.minutes-sb.minutes) || (sa.pages-sb.pages) || (sa.phAll-sb.phAll);
+    else if (state.sort==="pages") d = (sa.pages-sb.pages) || (sa.minutes-sb.minutes) || (sa.phAll-sb.phAll);
+    return d || (a.i-b.i);
+  });
+}
 function renderGallery(){
   var q = state.query.trim();
   var hitPages = 0;
@@ -3087,8 +3156,14 @@ function renderGallery(){
     if (okScene && okQ) hitPages += x.hits.length;
     return okScene && okQ;
   });
+  list = sortGalleryList(list);
   $("galleryCount").textContent = list.length + " / " + TEMPLATES.length + " 套"
-    + (q && hitPages ? " · 全文命中 " + hitPages + " 页" : "");
+    + (q && hitPages ? " · 全文命中 " + hitPages + " 页" : "")
+    + (state.sort!=="default" ? " · 按" + SORT_LABEL[state.sort] : "");
+  var topReal = list.filter(function(x){ return x.t.id!=="blank"; })[0];
+  $("sortNote").textContent = state.sort==="default"
+    ? "按五大类原序 · 点右侧按数据页 / 待填 / 时长 / 页数排"
+    : (topReal ? "第一名 " + topReal.t.name + "（" + sortMetricText(topReal.t, state.sort) + "）· 空白置底" : "");
   $("galleryEmpty").hidden = list.length > 0;
   $("galleryGrid").innerHTML = list.map(function(x, j){
     var t = x.t, cover = t.slides[0];
@@ -3106,18 +3181,16 @@ function renderGallery(){
     var dmCat = {cover:"frame", closing:"frame", agenda:"agenda", kpi:"data", bars:"data",
       line:"data", table:"data", timeline:"story", flow:"story", compare:"story",
       bullets:"text", quote:"text"};
-    var dataPages = 0, phAll = 0;
-    t.slides.forEach(function(sl){
-      if (dmCat[sl.layout]==="data") dataPages++;
-      phAll += (slideText(sl).match(/\[/g) || []).length;
-    });
+    var st = templateStats(t), dataPages = st.dataPages, phAll = st.phAll;
+    var rank = (state.sort!=="default" && t.id!=="blank")
+      ? list.filter(function(y){ return y.t.id!=="blank"; }).indexOf(x) + 1 : 0;
     var seq = t.slides.map(function(sl){ return LAYOUTS[sl.layout]||sl.layout; }).join(" → ");
     var mapHTML = '<div class="deck-map" aria-hidden="true" title="页序：'+esc(seq)+'">'
       + t.slides.map(function(sl,k){
           return '<i class="dm-'+(dmCat[sl.layout]||"text")+'" style="--k:'+k+'"></i>';
         }).join("") + '</div>'
       + '<div class="deck-stats">数据页 '+dataPages+'/'+t.slides.length+' · 待填 '+phAll+' 处 · 约 '+deckMinutes(t)+' 分钟</div>';
-    return '<article class="card sc-'+sc.lang+' mv-'+sc.mv+'"'+pAttr+' style="--i:'+j+';--ac:'+accentOf(t)+'" data-open="'+x.i+'" tabindex="0" role="button" aria-label="使用模板：'+esc(t.name)+'">'
+    return '<article class="card sc-'+sc.lang+' mv-'+sc.mv+(rank>=1 && rank<=3 ? ' rank-top' : '')+'"'+pAttr+' style="--i:'+j+';--ac:'+accentOf(t)+'" data-open="'+x.i+'" tabindex="0" role="button" aria-label="使用模板：'+esc(t.name)+'">'
       + '<div class="preview pv-'+deckStyle(t)+' pv-pat-'+(x.i%6)+' pv-cover-'+sc.cover+(pvUrl?' has-photo':'')+'"><span class="pv-bg" aria-hidden="true">'+pvPhoto+'<span class="pv-geo"></span><span class="pv-wm">'+esc(pvWm)+'</span></span>'+personaMark(t)+'<div class="pv-kicker">'+esc(cover.kicker||t.scene)+'</div>'
       + '<div class="pv-title">'+esc(cover.title)+'</div>'
       + '<div class="pv-sub">'+esc(cover.sub||"")+'</div>' + barHTML + '</div>'
@@ -3128,7 +3201,9 @@ function renderGallery(){
           + '<span class="hit-n">命中 '+x.hits.length+'/'+t.slides.length+' 页 · 第 '+(x.hits[0].page+1)+' 页</span>'
           + '<span class="hit-snip">'+x.hits[0].snip+'</span><span class="hit-go">直达 →</span></button>' : '')
       + mapHTML
-      + '<div class="meta-row"><span>'+esc(t.scene)+'</span><span>'+t.slides.length+' 页</span>'
+      + '<div class="meta-row">'
+      + (rank>=1 && rank<=3 ? '<span class="rank-tag">#' + rank + ' · ' + sortMetricText(t, state.sort) + '</span>' : '')
+      + '<span>'+esc(t.scene)+'</span><span>'+t.slides.length+' 页</span>'
       + (personaOf(t) ? '<span class="persona-tag">'+esc(personaOf(t).name)+'</span>' : '')
       + (t.id==="blank" ? '<span class="style-tag mag">空白 · 自由创作</span>'
         : '<span class="style-tag '+deckStyle(t)+'">'+(deckStyle(t)==="swiss" ? "瑞士风 · S01–S22" : "电子杂志风 · M01–M10")+'</span>')
@@ -3689,6 +3764,15 @@ $("present").addEventListener("touchend", function(e){
 }, {passive:true});
 
 /* ================= 搜索与导航 ================= */
+document.querySelectorAll(".sort-btn").forEach(function(b){
+  b.addEventListener("click", function(){
+    state.sort = b.getAttribute("data-sort");
+    document.querySelectorAll(".sort-btn").forEach(function(o){
+      var on = o===b; o.classList.toggle("on", on); o.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    renderGallery();
+  });
+});
 $("searchInput").addEventListener("input", function(){ state.query = this.value; renderGallery(); });
 $("searchInput").addEventListener("keydown", function(e){
   if (e.key === "Escape" && this.value){ this.value = ""; state.query = ""; renderGallery(); }
