@@ -3162,7 +3162,7 @@ function renderGallery(){
     + (state.sort!=="default" ? " · 按" + SORT_LABEL[state.sort] : "");
   var topReal = list.filter(function(x){ return x.t.id!=="blank"; })[0];
   $("sortNote").textContent = state.sort==="default"
-    ? "按五大类原序 · 点右侧按数据页 / 待填 / 时长 / 页数排"
+    ? "按五大类原序 · 可按数据页 / 待填 / 时长 / 页数重排"
     : (topReal ? "第一名 " + topReal.t.name + "（" + sortMetricText(topReal.t, state.sort) + "）· 空白置底" : "");
   $("galleryEmpty").hidden = list.length > 0;
   $("galleryGrid").innerHTML = list.map(function(x, j){
