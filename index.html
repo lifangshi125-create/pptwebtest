@@ -1528,7 +1528,7 @@
         <p class="hero-lead">50 套成套模板、411 页，覆盖工作、学术、教学、商业、生活五大类。每套从封面、目录到结论页齐全，标题直接写结论——选一套改字、增删页，就能全屏放映，也能下载 .pptx——411 页逐页带演讲备注（目的 / 要点 / 转场 / 加权计划时长与应到时刻），演讲者视图打开就能照着讲。</p>
         <ul class="hero-specs" aria-label="设计规格">
           <li style="--i:0"><span><b>15</b> 种场景语言 · <b>50</b> 个人设，各穿各的</span></li>
-          <li style="--i:1"><span>实景封面 · 雾漂移 / 光晕 / Ken Burns</span></li>
+          <li style="--i:1"><span>实景封面 · 雾漂移 / 光晕 / Ken Burns · 图库小图 50 张共 <b>0.8MB</b></span></li>
           <li style="--i:2"><span>Morph 衔接 <b>300–850ms</b> 按动效档 · 入场 <b>120–500ms</b></span></li>
           <li style="--i:3"><span><b>P</b> 演讲者模式 · <b>B</b> 低功耗 · <b>/</b> 搜索</span></li>
         </ul>
@@ -2720,14 +2720,22 @@ var REAL_BG = {
 function realBgURL(t){
   return (t && REAL_BG[t.id]) ? "assets/images/bg-" + t.id + ".webp" : "";
 }
+/* 图库卡片小图（2026-12-24）：卡片宽约 272-400px，此前却加载 1920px 原图，
+   50 张共 13.9MB，手机解码位图占用大。现卡片用 720px 缩略图（50 张共 0.81MB，
+   为原图 5.8%，2 倍屏仍清晰），封面/收尾页放映仍用原图；小图加载失败自动回退原图。 */
+function realBgThumbURL(t){
+  return (t && REAL_BG[t.id]) ? "assets/images/thumbs/bg-" + t.id + ".webp" : "";
+}
 /* 实景层：照片（缓慢推近）+ 光晕呼吸 + 雾流动 + quiet zone 暗角，标题区留低细节暗区保可读 */
-function photoHTML(url, cls, lazy){
+function photoHTML(url, cls, lazy, fallback){
   return '<span class="' + cls + '" aria-hidden="true"><img src="' + url + '" alt=""'
+    + (fallback ? ' data-fallback="' + fallback + '"' : '')
     + (lazy ? ' loading="lazy"' : '') + ' decoding="async" onerror="photoErr(this)" />'
     + '<span class="photo-glow"></span><span class="photo-fog"></span><span class="photo-shade"></span><span class="photo-tint"></span></span>';
 }
 /* 图加载失败时撤掉实景层，回到原分层背景，不留破图 */
 function photoErr(img){
+  if (img.dataset.fallback){ var fb = img.dataset.fallback; delete img.dataset.fallback; img.src = fb; return; }
   var host = img.closest(".slide-bg, .preview");
   if (host) host.classList.remove("has-photo");
   if (img.parentNode) img.parentNode.remove();
@@ -3174,8 +3182,8 @@ function renderGallery(){
     }).join("") + '</div>' : "";
     var pvWm = deckStyle(t)==="swiss" ? String(x.i+1).padStart(2,"0")
       : (cover.title||t.name).replace(/[\[\]【】「」《》]/g,"").trim().slice(0,2);
-    var pvUrl = realBgURL(t);
-    var pvPhoto = pvUrl ? photoHTML(pvUrl, "pv-photo", true) : "";
+    var pvUrl = realBgThumbURL(t);
+    var pvPhoto = pvUrl ? photoHTML(pvUrl, "pv-photo", true, realBgURL(t)) : "";
     var sc = sceneOf(t);
     var pAttr = personaOf(t) ? ' data-persona="'+t.id+'"' : '';
     var dmCat = {cover:"frame", closing:"frame", agenda:"agenda", kpi:"data", bars:"data",
