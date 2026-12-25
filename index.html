@@ -535,6 +535,20 @@
   .pr-timecap{font-family:var(--mono); font-size:10.5px; line-height:1.6; color:var(--faint); margin:0 0 12px}
   .pr-timecap b{color:var(--muted); font-weight:600}
   .lowpower .pr-timemap i{transition:none}
+  /* 已讲复盘（2026-12-25）：配速此前只说落后多少，不说时间被哪页吃掉、后面怎么追。
+     现逐页记实际停留（回翻累计），超时页在时间地图上压一条红底边，复盘框点名最超时页；
+     追回行随计时实时算：每页少讲几秒、或压最重的一页、或该跳哪页。形状随五档动效。 */
+  .pr-timemap i.over{box-shadow:inset 0 -3px 0 #f85149}
+  .pr-review{border-left:3px solid var(--ac,#58a6ff); border-radius:2px 8px 8px 2px;
+    background:color-mix(in srgb, var(--ac,#58a6ff) 9%, transparent); padding:9px 11px 8px}
+  .presenter[data-mv="soft"] .pr-review{border-radius:2px 14px 14px 2px}
+  .presenter[data-mv="type"] .pr-review{border-radius:0}
+  .presenter[data-mv="snap"] .pr-review{border-radius:2px 4px 4px 2px}
+  .presenter[data-mv="sweep"] .pr-review{border-radius:2px 10px 2px 10px}
+  .pr-review p{font-family:var(--mono); font-size:11.5px; line-height:1.65; color:var(--muted)}
+  .pr-review p b{color:var(--text); font-weight:600}
+  .pr-review .rv-over{color:#f85149} .pr-review .rv-good{color:#3fb950} .pr-review .rv-warn{color:#d29922}
+  .pr-catch{margin-top:5px !important; color:var(--text) !important}
   .pr-sec{margin-bottom:12px}
   .pr-sec h5{margin:0 0 5px; font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint)}
   .pr-sec p{margin:0; font-size:13.5px; line-height:1.6; color:var(--text)}
@@ -1709,8 +1723,9 @@
     <div class="pr-head"><b>演讲者模式</b><span class="pr-clock" id="prClock">00:00</span></div>
     <div class="pr-pacebar" aria-hidden="true"><div class="pr-pacefill" id="prPaceFill"></div><div class="pr-pacetick" id="prPaceTick"></div></div>
     <p class="pr-pace" id="prPace"></p>
-    <div class="pr-timemap" id="prTimeMap" role="img" aria-label="全场时间地图：每段宽度是该页的计划讲述时长"></div>
+    <div class="pr-timemap" id="prTimeMap" role="img" aria-label="全场时间地图：每段宽度是该页的计划讲述时长，超时页带红底边"></div>
     <p class="pr-timecap" id="prTimeCap"></p>
+    <div class="pr-sec pr-review"><h5>已讲复盘 · 实际 vs 计划</h5><p id="prReview"></p><p class="pr-catch" id="prCatch"></p></div>
     <div class="pr-sec"><h5>本页目的 · Purpose</h5><p id="prPurpose"></p></div>
     <div class="pr-sec"><h5>讲述要点</h5><ul id="prPoints"></ul></div>
     <div class="pr-sec"><h5>转场</h5><p id="prTrans"></p></div>
@@ -2647,7 +2662,7 @@ var TEMPLATES = [
 
 /* ================= 状态（仅本次打开期间有效） ================= */
 var state = { tplIndex:-1, deckName:"", slides:[], cur:0, dir:1, filter:"全部", query:"", sort:"default",
-  presenter:false, lowpower:false, photoMotion:true, prStart:0, prTimer:null };
+  presenter:false, lowpower:false, photoMotion:true, prStart:0, prTimer:null, prActual:{} };
 var pristine = null; // 当前模板的原始副本，用于恢复
 
 function $(id){ return document.getElementById(id); }
@@ -3589,7 +3604,12 @@ function renderPresent(){
   animateSlideBits(el);
   $("pPos").innerHTML = (state.cur+1) + " / " + state.slides.length + '<span class="p-deck"> · ' + esc(state.deckName) + '</span>';
   $("pProg").style.width = ((state.cur+1)/state.slides.length*100) + "%";
-  if (state._dwellCur !== state.cur){ state._dwellCur = state.cur; state.prSlideStart = Date.now(); }
+  if (state._dwellCur !== state.cur){
+    /* 离开一页就把这页的实际停留记进复盘账（回翻重讲累计，不清零） */
+    if (state._dwellCur != null && state.prSlideStart)
+      state.prActual[state._dwellCur] = (state.prActual[state._dwellCur] || 0) + (Date.now() - state.prSlideStart) / 1000;
+    state._dwellCur = state.cur; state.prSlideStart = Date.now();
+  }
   syncPptxLinks();
   renderPresenter();
 }
@@ -3605,6 +3625,82 @@ function fmtDur(sec){
   if (sec < 60) return sec + " 秒";
   var m = Math.floor(sec / 60), r = sec % 60;
   return r ? (m + " 分 " + r + " 秒") : (m + " 分钟");
+}
+/* 已讲复盘（2026-12-25）：逐页实际停留 vs 加权计划。只统计停留过的页（当前页不算，
+   它的停留还在走）；回翻重讲的时间累计进同一页。纯函数，方便桩测。 */
+function reviewStats(actual, slides, cur, pw, planSec){
+  var rows = [], totA = 0, totP = 0;
+  slides.forEach(function(sl, k){
+    var a = actual[k] || 0;
+    if (k === cur || a <= 0) return;
+    var p = planSec * pw.w[k] / pw.total;
+    rows.push({k:k, actual:a, plan:p, diff:a - p});
+    totA += a; totP += p;
+  });
+  var worst = null, best = null;
+  rows.forEach(function(r){
+    if (!worst || r.diff > worst.diff) worst = r;
+    if (!best || r.diff < best.diff) best = r;
+  });
+  return {rows:rows, totA:totA, totP:totP, diff:totA - totP, worst:worst, best:best};
+}
+/* 追回方案：把配速偏差翻译成后面每一页的具体动作，而不是只报一个落后数字。
+   diff = 已用 - 应到（正为落后）。落后 ≤60 秒一句带过；再多就给每页少讲秒数，
+   每页要砍 >45 秒说明匀砍不够，点名可跳的要点/叙事页；超前则把时间留给最重的未讲页。 */
+function catchUpText(diff, slides, cur, pw, planSec){
+  var remain = slides.length - cur;
+  var heavy = -1, skip = -1;
+  for (var k = cur + 1; k < slides.length; k++){
+    if (heavy < 0 || pw.w[k] > pw.w[heavy]) heavy = k;
+    var lay = slides[k].layout;
+    if ((lay === "bullets" || lay === "compare" || lay === "quote") &&
+        (skip < 0 || pw.w[k] < pw.w[skip])) skip = k;
+  }
+  var heavyTxt = heavy >= 0
+    ? "第 " + (heavy + 1) + " 页「" + (LAYOUT_LABEL[slides[heavy].layout] || "") + "」（计划 " +
+      fmtClock(planSec * pw.w[heavy] / pw.total) + "）"
+    : "";
+  if (diff > 0 && cur >= slides.length - 1)
+    return "已在最后一页且落后 " + fmtDur(diff) + "：直接收尾致谢，把时间让给答疑，别再展开新内容";
+  if (diff > 60){
+    var per = Math.ceil(diff / remain);
+    if (per > 45 && skip >= 0)
+      return "追回：后面 " + remain + " 页每页要少讲约 " + per + " 秒，匀砍不够——" +
+        "考虑跳过第 " + (skip + 1) + " 页「" + (LAYOUT_LABEL[slides[skip].layout] || "") +
+        "」（计划 " + fmtClock(planSec * pw.w[skip] / pw.total) + "），或把" + heavyTxt + "压到一半";
+    return "追回：后面 " + remain + " 页每页少讲约 " + per + " 秒" +
+      (heavyTxt ? "，或主要压" + heavyTxt : "") + "，就能回到计划";
+  }
+  if (diff > 0)
+    return "追回：只落后 " + fmtDur(diff) + "，下一页收住一句就能追回，不用跳页";
+  if (diff < -30 && heavyTxt)
+    return "超前 " + fmtDur(diff) + "：把时间留给最重的未讲页" + heavyTxt + "，或留给答疑";
+  return "节奏正好：按时间地图的段宽往下讲即可";
+}
+function renderReview(t, pw, planSec){
+  var st = reviewStats(state.prActual, state.slides, state.cur, pw, planSec);
+  var el = $("prReview");
+  if (!st.rows.length){
+    el.textContent = "还没讲完第一页：翻页后这里逐页记实际停留，超时页会被点名，时间地图上压红底边。";
+    return;
+  }
+  var head = "已停留 <b>" + st.rows.length + "</b> 页 · 实际 <b>" + fmtClock(st.totA) +
+    "</b> / 计划 <b>" + fmtClock(st.totP) + "</b> · 累计 " +
+    (st.diff > 5 ? '<span class="rv-over">超 ' + fmtDur(st.diff) + "</span>"
+      : st.diff < -5 ? '<span class="rv-good">省 ' + fmtDur(st.diff) + "</span>"
+      : '<span class="rv-good">基本对齐</span>');
+  var w = st.worst, line;
+  if (w && w.diff > 10)
+    line = "最超时：第 " + (w.k + 1) + " 页「" + esc(LAYOUT_LABEL[state.slides[w.k].layout] || "") +
+      "」实际 " + fmtClock(w.actual) + " / 计划 " + fmtClock(w.plan) +
+      '（<span class="rv-over">+' + fmtDur(w.diff) + "</span>）";
+  else if (st.best && st.best.diff < -10)
+    line = "没有一页明显超时；最省：第 " + (st.best.k + 1) + " 页「" +
+      esc(LAYOUT_LABEL[state.slides[st.best.k].layout] || "") + "」实际 " + fmtClock(st.best.actual) +
+      " / 计划 " + fmtClock(st.best.plan) + '（<span class="rv-good">-' + fmtDur(st.best.diff) + "</span>）";
+  else
+    line = "每一页都在计划 ±10 秒内，节奏稳。";
+  el.innerHTML = head + "<br>" + line;
 }
 /* 配速：计划讲述时长 = 全场分钟数 × 90%（留 10% 缓冲）；应到位置按版式权重累计
    （见 LAYOUT_WEIGHT），落后 ≤60 秒算跟得上（黄），>60 秒红色提醒压缩后面。
@@ -3631,6 +3727,8 @@ function updatePresenterClock(){
   $("prPace").innerHTML = "已用 <b>" + fmtClock(elapsed) + "</b> / 计划讲述 <b>" + fmtClock(planSec) +
     "</b>（全场 " + deckMinutes(t) + " 分钟，留 10% 缓冲）<br>第 " + (state.cur + 1) + "/" + total +
     " 页应到 <b>" + fmtClock(expect) + "</b> · " + paceTxt + " · 剩余计划 " + fmtClock(planSec - elapsed);
+  var catchTxt = catchUpText(diff, state.slides, state.cur, pw, planSec);
+  if (catchTxt !== state._catchTxt){ state._catchTxt = catchTxt; $("prCatch").textContent = catchTxt; }
   var dwell = state.prSlideStart ? (Date.now() - state.prSlideStart) / 1000 : 0;
   var perSec = planSec * pw.w[state.cur] / pw.total;
   var dw = $("prDwell");
@@ -3671,10 +3769,16 @@ function renderPresenter(){
   var heavy = 0;
   $("prTimeMap").innerHTML = state.slides.map(function(sl, k){
     if (pw.w[k] > pw.w[heavy]) heavy = k;
-    var cls = "tm-" + (tmCat[sl.layout] || "text") + (k < state.cur ? " done" : (k === state.cur ? " now" : ""));
+    var planK = planSec * pw.w[k] / pw.total;
+    var actK = state.prActual[k] || 0;
+    var over = k !== state.cur && actK - planK > 10;
+    var cls = "tm-" + (tmCat[sl.layout] || "text") + (k < state.cur ? " done" : (k === state.cur ? " now" : "")) +
+      (over ? " over" : "");
     return '<i class="' + cls + '" style="flex:' + pw.w[k].toFixed(3) + ' 1 0" title="第 ' + (k + 1) + " 页 · " +
-      esc(LAYOUT_LABEL[sl.layout] || sl.layout) + " · 计划 " + fmtClock(planSec * pw.w[k] / pw.total) + '"><b></b></i>';
+      esc(LAYOUT_LABEL[sl.layout] || sl.layout) + " · 计划 " + fmtClock(planK) +
+      (actK > 0 && k !== state.cur ? " · 实际 " + fmtClock(actK) + (over ? "（超时）" : "") : "") + '"><b></b></i>';
   }).join("");
+  renderReview(t, pw, planSec);
   $("prTimeCap").innerHTML = "时间地图 · 段宽 = 计划时长（数据页加权、封面/目录收窄）<br>最重 <b>第 " +
     (heavy + 1) + " 页「" + esc(LAYOUT_LABEL[state.slides[heavy].layout] || "") + "」约 " +
     fmtClock(planSec * pw.w[heavy] / pw.total) + "</b>，把时间留给它";
@@ -3689,7 +3793,7 @@ function setPresenter(on){
     if (!state.prSlideStart) state.prSlideStart = Date.now();
     if (!state.prTimer) state.prTimer = setInterval(updatePresenterClock, 500);
     renderPresenter();
-    toast("演讲者模式已开：右侧是加权配速、时间地图、本页目的、要点与转场");
+    toast("演讲者模式已开：右侧是加权配速、时间地图、已讲复盘与追回方案");
   }
 }
 /* 实景动效一键开关：关掉后雾流动 / 光晕呼吸 / 缓慢推近全部冻结，实景图保留为静态背景 */
@@ -3721,6 +3825,7 @@ function openPresent(){
   $("present").classList.add("open");
   document.body.style.overflow = "hidden";
   state.prStart = Date.now(); state.prSlideStart = Date.now(); state._dwellCur = state.cur;
+  state.prActual = {}; state._catchTxt = "";
   renderPresent();
 }
 function closePresent(){
@@ -3749,7 +3854,7 @@ document.addEventListener("keydown", function(e){
     else if (e.key === "Home"){ state.dir=-1; state.cur=0; renderPresent(); }
     else if (e.key === "End"){ state.dir=1; state.cur=state.slides.length-1; renderPresent(); }
     else if (e.key === "p" || e.key === "P"){ setPresenter(!state.presenter); }
-    else if (e.key === "r" || e.key === "R"){ state.prStart = Date.now(); state.prSlideStart = Date.now(); updatePresenterClock(); toast("演讲计时已归零"); }
+    else if (e.key === "r" || e.key === "R"){ state.prStart = Date.now(); state.prSlideStart = Date.now(); state.prActual = {}; state._catchTxt = ""; renderPresenter(); toast("演讲计时与已讲复盘已归零"); }
     else if (e.key === "b" || e.key === "B"){ setLowpower(!state.lowpower); }
   } else if (!typing){
     if (e.key === "/"){ e.preventDefault(); var si = $("searchInput"); si.scrollIntoView({behavior:"smooth", block:"center"}); si.focus(); si.select(); }
