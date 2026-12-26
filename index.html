@@ -416,6 +416,39 @@
   .audit-row.bad .audit-dot{color:var(--red); border-color:rgba(248,81,73,.55); background:rgba(248,81,73,.12)}
   .audit-row .al{flex:0 0 64px; color:var(--text); font-weight:600}
   .audit-row .an{color:var(--muted)}
+  /* 全套待填地图（2026-12-26）：体检此前只看本页，369/411 页带 [ ] 待填、
+     全套 2063 处，找下一处要逐页翻。现逐页一段：绿=体检全过、强调色=待填清零
+     但还有提醒、黄=待填 1–2 处、红=待填 ≥3 处，点段直达该页；形状与速度随
+     五档动效（soft 全圆慢、type 直角快闪、snap 微圆、sweep 斜切），只动
+     transform/opacity，低功耗停过渡。 */
+  .audit-map{margin-top:9px; padding-top:9px; border-top:1px solid var(--border-soft)}
+  .audit-map-head{display:flex; align-items:baseline; gap:8px; margin-bottom:6px}
+  .audit-map-head b{font-size:12px; font-weight:600}
+  .audit-map-head span{font-family:var(--mono); font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums}
+  .am-segs{display:flex; gap:2px; padding-top:3px}
+  .am-seg{flex:1 1 0; min-width:0; min-height:22px; height:22px; padding:0; cursor:pointer;
+    border:1px solid var(--border-soft); border-radius:3px; background:var(--panel-3);
+    color:var(--muted); font-family:var(--mono); font-size:9.5px; line-height:1;
+    font-variant-numeric:tabular-nums;
+    transition:transform .22s var(--ease), opacity .22s var(--ease)}
+  .am-seg:hover{transform:translateY(-2px)}
+  .am-seg.done{background:rgba(63,185,80,.28); border-color:rgba(63,185,80,.55); color:#7ee787}
+  .am-seg.ph0{background:color-mix(in srgb, var(--ac,#58a6ff) 26%, transparent);
+    border-color:color-mix(in srgb, var(--ac,#58a6ff) 55%, transparent); color:var(--text)}
+  .am-seg.ph1{background:rgba(210,153,34,.24); border-color:rgba(210,153,34,.55); color:#e3b341}
+  .am-seg.ph2{background:rgba(248,81,73,.24); border-color:rgba(248,81,73,.55); color:#ffa198}
+  .am-seg.now{outline:2px solid var(--text); outline-offset:1px; transform:translateY(-2px); color:var(--text); font-weight:700}
+  .audit[data-mv="soft"] .am-seg{border-radius:99px; transition-duration:.34s}
+  .audit[data-mv="type"] .am-seg{border-radius:0; transition-duration:.14s}
+  .audit[data-mv="type"] .am-seg:hover{transform:none}
+  .audit[data-mv="snap"] .am-seg{border-radius:2px; transition-duration:.18s}
+  .audit[data-mv="sweep"] .am-seg{border-radius:1px; transform:skewX(-12deg); transition-duration:.28s}
+  .audit[data-mv="sweep"] .am-seg:hover{transform:skewX(-12deg) translateY(-2px)}
+  .audit[data-mv="sweep"] .am-seg.now{transform:skewX(-12deg) translateY(-2px)}
+  body.lowpower .am-seg{transition:none}
+  .audit-map-cap{margin:7px 0 0; font-size:12px; line-height:1.55; color:var(--muted)}
+  .audit-map-cap b{color:var(--text); font-weight:600}
+  .audit-map-act{margin-top:8px; display:flex; gap:8px; flex-wrap:wrap}
 
   /* ---------- present mode ---------- */
   .present{position:fixed; inset:0; z-index:100; background:#000; display:none}
@@ -1626,6 +1659,12 @@
           <div class="audit-head"><b>内容体检</b><span class="audit-score" id="auditScore"></span><span class="audit-deck" id="auditDeck"></span></div>
           <div class="audit-bar" aria-hidden="true"><i id="auditBar"></i></div>
           <div id="auditRows"></div>
+          <div class="audit-map">
+            <div class="audit-map-head"><b>全套待填地图</b><span id="auditMapStat"></span></div>
+            <div class="am-segs" id="auditMapSegs" role="group" aria-label="全套逐页待填地图：绿为体检全过，黄为待填 1 到 2 处，红为待填 3 处以上，点段直达该页"></div>
+            <p class="audit-map-cap" id="auditMapCap"></p>
+            <div class="audit-map-act"><button class="btn sm" id="btnNextTodo" type="button">下一处待填 →</button></div>
+          </div>
         </div>
         <div class="field">
           <label for="fLayout">版式</label>
@@ -3471,10 +3510,30 @@ function slideAudit(s){
   }
   return rows;
 }
+/* 全套待填地图（2026-12-26）：逐页体检与待填数现算，与本页体检同一口径；
+   纯函数便于桩测，渲染在 renderAudit 里随改字即时更新。 */
+function deckAuditStats(slides){
+  return slides.map(function(s){
+    var rows = slideAudit(s);
+    return { ok: rows.filter(function(r){ return r.st === "ok"; }).length,
+      total: rows.length,
+      ph: (slideText(s).match(/\[/g) || []).length,
+      fails: rows.filter(function(r){ return r.st !== "ok"; })
+        .map(function(r){ return r.label; }) };
+  });
+}
+function nextTodoPage(stats, cur){
+  for (var k = 1; k < stats.length; k++){
+    var n = (cur + k) % stats.length;
+    if (stats[n].ph > 0) return n;
+  }
+  return -1;
+}
 function renderAudit(){
   var box = $("audit"); if (!box || state.tplIndex < 0 || !curSlide()) return;
   var t = TEMPLATES[state.tplIndex];
   box.style.setProperty("--ac", accentOf(t));
+  box.setAttribute("data-mv", sceneOf(t).mv);
   var rows = slideAudit(curSlide());
   var ok = rows.filter(function(r){ return r.st==="ok"; }).length;
   $("auditScore").textContent = "本页 " + ok + "/" + rows.length;
@@ -3491,6 +3550,53 @@ function renderAudit(){
   });
   $("auditDeck").textContent = "全套 " + state.slides.length + " 页 · 数据页 " + dataPages
     + " · 待填 " + phAll + " 处 · 约 " + deckMinutes(t) + " 分钟";
+  /* 全套待填地图：逐页一段点直达 + 先补哪页 + 下一处待填 */
+  var stats = deckAuditStats(state.slides);
+  var filled = stats.filter(function(x){ return x.ph === 0; }).length;
+  $("auditMapStat").textContent = "已清零 " + filled + "/" + stats.length + " 页 · 还剩 " + phAll + " 处";
+  $("auditMapSegs").innerHTML = stats.map(function(x, n){
+    var cls = x.ph >= 3 ? "ph2" : (x.ph > 0 ? "ph1" : (x.ok === x.total ? "done" : "ph0"));
+    var ttl = state.slides[n].title || state.slides[n].quote || "（无标题）";
+    var tip = "第 " + (n+1) + " 页「" + ttl + "」· 体检 " + x.ok + "/" + x.total
+      + " · 待填 " + x.ph + " 处" + (x.fails.length ? " · 未过：" + x.fails.join("、") : " · 全过");
+    return '<button type="button" class="am-seg ' + cls + (n === state.cur ? " now" : "")
+      + '" data-am="' + n + '" title="' + esc(tip) + '" aria-label="' + esc(tip)
+      + (n === state.cur ? "（当前页）" : "") + '">' + (n+1) + '</button>';
+  }).join("");
+  $("auditMapSegs").querySelectorAll("[data-am]").forEach(function(b){
+    b.addEventListener("click", function(){
+      go(parseInt(b.getAttribute("data-am"), 10));
+    });
+  });
+  var worst = -1;
+  stats.forEach(function(x, n){ if (x.ph > 0 && (worst < 0 || x.ph > stats[worst].ph)) worst = n; });
+  if (worst >= 0){
+    var wt = state.slides[worst].title || state.slides[worst].quote || "（无标题）";
+    if (wt.length > 18) wt = wt.slice(0, 18) + "…";
+    $("auditMapCap").innerHTML = "先补<b>第 " + (worst+1) + " 页「" + esc(wt) + "」</b>：待填 "
+      + stats[worst].ph + " 处，全套最多 · 体检 " + stats[worst].ok + "/" + stats[worst].total
+      + (stats[worst].fails.length ? "，未过 " + esc(stats[worst].fails.join("、")) : "") + "。";
+  } else {
+    var weak = stats.filter(function(x){ return x.ok < x.total; }).length;
+    $("auditMapCap").innerHTML = weak
+      ? "待填已全部清零；还有 <b>" + weak + " 页</b>体检未全过，点段看未过项。"
+      : "待填清零，<b>全套体检全过</b>，可以直接放映。";
+  }
+  var nx = nextTodoPage(stats, state.cur);
+  var btn = $("btnNextTodo");
+  if (nx >= 0){
+    btn.disabled = false;
+    btn.textContent = "下一处待填：第 " + (nx+1) + " 页（" + stats[nx].ph + " 处）→";
+    btn.onclick = function(){ go(nx); };
+  } else if (stats[state.cur] && stats[state.cur].ph > 0){
+    btn.disabled = true;
+    btn.textContent = "只剩本页 " + stats[state.cur].ph + " 处待填";
+    btn.onclick = null;
+  } else {
+    btn.disabled = true;
+    btn.textContent = "待填已全部清零";
+    btn.onclick = null;
+  }
 }
 function syncInspector(){
   var s = curSlide(); if (!s) return;
