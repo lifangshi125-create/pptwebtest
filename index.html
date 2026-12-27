@@ -291,7 +291,7 @@
   .thumb.mv-soft .mw-step{border-radius:8px}
   .thumb.mv-type .mw-step{border-radius:0}
   .mw-step span{font-family:var(--mono); font-size:8px; line-height:1; color:var(--ac,#58a6ff)}
-  .mw-arrow{align-self:center; flex:none; font-size:8px; color:var(--faint)}
+  .mw-arrow{align-self:center; flex:none; font-size:10px; line-height:1; color:var(--ac,#58a6ff)}
   .mw-tbl{display:grid; gap:2px}
   .mw-trow{display:grid; gap:2px}
   .mw-cell{display:block; height:5px; border-radius:2px; background:var(--panel-3)}
@@ -312,8 +312,8 @@
   .thumb.mv-type .mw-cover s{border-radius:0}
   .thumb .mini.has-photo{color:#f0f6fc}
   .thumb .mini.has-photo i{color:#c9d6e4}
-  .mini-photo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0}
-  .mini-shade{position:absolute; inset:0; z-index:0;
+  .thumb .mini > .mini-photo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0}
+  .thumb .mini > .mini-shade{position:absolute; inset:0; z-index:0;
     background:linear-gradient(90deg, rgba(7,9,13,.82) 0%, rgba(7,9,13,.55) 55%, rgba(7,9,13,.18) 100%)}
   .thumb .mini.is-closing .mini-photo{filter:saturate(.65) brightness(.78)}
   .thumb .mini.has-photo .mw-line{background:rgba(230,237,243,.55)}
