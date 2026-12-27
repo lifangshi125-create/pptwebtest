@@ -217,7 +217,106 @@
   .thumb .mini i{font-style:normal; font-size:8.5px; color:var(--faint); font-family:var(--mono); letter-spacing:.08em; text-transform:uppercase}
   .thumb .mini .mbars{display:flex; gap:3px; align-items:flex-end; height:14px}
   .thumb .mini .mbars s{display:block; width:8px; text-decoration:none; border-radius:2px 2px 0 0; background:var(--ac,#58a6ff); opacity:.8}
-  .thumb .tmeta{display:flex; justify-content:space-between; align-items:center; margin-top:7px; font-family:var(--mono); font-size:11px; color:var(--faint)}
+  .thumb .tmeta{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:7px; font-family:var(--mono); font-size:11px; color:var(--faint)}
+  .thumb .tmeta span:last-child{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  /* 版式线框缩略图（2026-12-27）：此前 415 页里只有 24 页柱状有图形，其余版式
+     缩略图全是同一块文字，扫一眼分不清哪页是数据、哪页是流程。现每页按真实
+     条目画自己的线框（KPI 真数值、折线真走势、表格真行列、封面/收尾实景小图），
+     待填数上徽标；形状与悬停速度随五档动效，只动 transform/opacity。 */
+  .thumb{transition:transform .22s var(--ease), opacity .22s var(--ease)}
+  .thumb:hover{transform:translateY(-2px)}
+  .thumb.on{border-color:var(--ac,#58a6ff); box-shadow:0 0 0 1px var(--ac,#58a6ff),
+    0 6px 18px color-mix(in srgb, var(--ac,#58a6ff) 22%, transparent)}
+  .thumb.mv-soft{transition-duration:.34s}
+  .thumb.mv-soft:hover{transform:translateY(-1px)}
+  .thumb.mv-soft .mini{border-radius:10px}
+  .thumb.mv-type{transition-duration:.14s}
+  .thumb.mv-type:hover{transform:none}
+  .thumb.mv-type .mini{border-radius:0}
+  .thumb.mv-snap{transition-duration:.18s}
+  .thumb.mv-snap:hover{transform:translateY(-3px)}
+  .thumb.mv-sweep{transition-duration:.28s}
+  .thumb.mv-sweep:hover{transform:translateX(2px)}
+  body.lowpower .thumb{transition:none}
+  .thumb .mini{position:relative; justify-content:flex-start}
+  .thumb .mini > *{position:relative; z-index:1}
+  .mini-top{display:flex; align-items:center; justify-content:space-between; gap:6px}
+  .mini-ph{flex:none; font-family:var(--mono); font-size:8.5px; line-height:1; padding:2.5px 5px;
+    border-radius:99px; color:#e3b341; border:1px solid rgba(210,153,34,.55);
+    background:rgba(210,153,34,.14); font-variant-numeric:tabular-nums}
+  .mini-ph.done{color:#7ee787; border-color:rgba(63,185,80,.5); background:rgba(63,185,80,.12)}
+  .thumb.mv-type .mini-ph{border-radius:0}
+  .mini-wire{margin-top:auto; height:38px; display:flex; flex-direction:column;
+    justify-content:flex-end; gap:3px; opacity:.85}
+  .thumb:hover .mini-wire, .thumb.on .mini-wire{opacity:1}
+  .mw-row{display:flex; align-items:center; gap:5px; height:5px}
+  .mw-compact{gap:2px}
+  .mw-compact .mw-row{height:4px}
+  .mw-dot{flex:none; width:4px; height:4px; border-radius:50%; background:var(--ac,#58a6ff)}
+  .thumb.mv-type .mw-dot{border-radius:0}
+  .mw-line{display:block; height:4px; border-radius:99px;
+    background:color-mix(in srgb, var(--ac,#58a6ff) 48%, var(--panel-3))}
+  .thumb.mv-type .mw-line{border-radius:0}
+  .thumb.mv-sweep .mw-line{transform:skewX(-14deg)}
+  .mw-no{flex:none; width:15px; font-family:var(--mono); font-size:8px; line-height:1;
+    color:var(--ac,#58a6ff); font-variant-numeric:tabular-nums}
+  .mw-more{font-family:var(--mono); font-size:8px; line-height:1; color:var(--faint)}
+  .mw-kpis{display:grid; gap:4px; height:38px}
+  .mw-kpi{border:1px solid color-mix(in srgb, var(--ac,#58a6ff) 42%, transparent);
+    border-radius:4px; padding:4px 5px; display:flex; flex-direction:column; gap:3px;
+    overflow:hidden; background:color-mix(in srgb, var(--ac,#58a6ff) 8%, transparent)}
+  .thumb.mv-soft .mw-kpi{border-radius:8px}
+  .thumb.mv-type .mw-kpi{border-radius:0}
+  .mw-kv{font-family:var(--mono); font-size:10px; font-weight:700; line-height:1;
+    color:var(--ac,#58a6ff); white-space:nowrap; overflow:hidden; font-variant-numeric:tabular-nums}
+  .mw-bar{display:block; height:5px; border-radius:99px; background:var(--panel-3); overflow:hidden}
+  .mw-compact .mw-bar{height:3.5px}
+  .mw-bar s{display:block; height:100%; text-decoration:none; border-radius:inherit;
+    background:var(--ac,#58a6ff); opacity:.85}
+  .thumb.mv-type .mw-bar{border-radius:0}
+  .thumb.mv-sweep .mw-bar s{transform:skewX(-14deg)}
+  .mw-linechart{width:100%; height:38px; display:block}
+  .mw-tl{position:relative; display:flex; justify-content:space-between; height:38px; padding-top:9px}
+  .mw-tl::before{content:""; position:absolute; left:2px; right:2px; top:11px; height:2px;
+    background:color-mix(in srgb, var(--ac,#58a6ff) 45%, var(--panel-3))}
+  .mw-node{position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:0}
+  .mw-node s{width:6px; height:6px; border-radius:50%; text-decoration:none;
+    background:var(--panel-2); border:2px solid var(--ac,#58a6ff)}
+  .thumb.mv-type .mw-node s{border-radius:0}
+  .mw-node span{font-family:var(--mono); font-size:7.5px; line-height:1; color:var(--faint);
+    white-space:nowrap; max-width:34px; overflow:hidden; text-overflow:ellipsis}
+  .mw-flow{display:flex; align-items:stretch; gap:3px; height:38px}
+  .mw-step{flex:1 1 0; min-width:0; border:1px solid color-mix(in srgb, var(--ac,#58a6ff) 42%, transparent);
+    border-radius:4px; padding:4px; display:flex; flex-direction:column; gap:3px; overflow:hidden}
+  .thumb.mv-soft .mw-step{border-radius:8px}
+  .thumb.mv-type .mw-step{border-radius:0}
+  .mw-step span{font-family:var(--mono); font-size:8px; line-height:1; color:var(--ac,#58a6ff)}
+  .mw-arrow{align-self:center; flex:none; font-size:8px; color:var(--faint)}
+  .mw-tbl{display:grid; gap:2px}
+  .mw-trow{display:grid; gap:2px}
+  .mw-cell{display:block; height:5px; border-radius:2px; background:var(--panel-3)}
+  .mw-trow.head .mw-cell{background:color-mix(in srgb, var(--ac,#58a6ff) 62%, transparent)}
+  .thumb.mv-type .mw-cell{border-radius:0}
+  .mw-cmp{display:grid; grid-template-columns:1fr 1fr; gap:4px; height:38px}
+  .mw-panel{border:1px solid var(--border); border-radius:4px; padding:5px;
+    display:flex; flex-direction:column; gap:3px; overflow:hidden}
+  .mw-panel.good{border-color:color-mix(in srgb, var(--ac,#58a6ff) 55%, transparent)}
+  .thumb.mv-soft .mw-panel{border-radius:8px}
+  .thumb.mv-type .mw-panel{border-radius:0}
+  .mw-quote{display:flex; align-items:flex-start; gap:6px}
+  .mw-qmark{font-family:Georgia,serif; font-size:26px; line-height:.8; color:var(--ac,#58a6ff)}
+  .mw-qlines{flex:1; display:flex; flex-direction:column; gap:4px; padding-top:3px}
+  .mw-cover{display:flex; flex-direction:column; gap:4px}
+  .mw-cover s{display:block; width:34px; height:3px; text-decoration:none;
+    background:var(--ac,#58a6ff); border-radius:99px}
+  .thumb.mv-type .mw-cover s{border-radius:0}
+  .thumb .mini.has-photo{color:#f0f6fc}
+  .thumb .mini.has-photo i{color:#c9d6e4}
+  .mini-photo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0}
+  .mini-shade{position:absolute; inset:0; z-index:0;
+    background:linear-gradient(90deg, rgba(7,9,13,.82) 0%, rgba(7,9,13,.55) 55%, rgba(7,9,13,.18) 100%)}
+  .thumb .mini.is-closing .mini-photo{filter:saturate(.65) brightness(.78)}
+  .thumb .mini.has-photo .mw-line{background:rgba(230,237,243,.55)}
 
   /* stage */
   .stage-shell{position:relative}
@@ -3424,6 +3523,122 @@ function swapSlide(el, html){
   }
   state._lastLayout = cur.layout; state._lastIdx = state.cur;
 }
+/* 版式线框缩略图（2026-12-27）：按本页真实条目画线框，改字随 renderThumbsOnly 重画；
+   封面/收尾用 720px 实景小图（与图库卡片同源），收尾压暗去饱和与封面书挡对应。 */
+function mwPct(w, lo, hi){ return Math.max(lo, Math.min(hi, w)).toFixed(0); }
+function thumbWire(s){
+  var items = s.items || [], n = items.length, i, rows = "";
+  if (s.layout === "cover" || s.layout === "closing"){
+    return '<span class="mini-wire" aria-hidden="true"><span class="mw-cover"><s></s>'
+      + '<span class="mw-line" style="width:' + mwPct(30 + visW(s.sub) * 1.6, 30, 82) + '%"></span>'
+      + '</span></span>';
+  }
+  if (s.layout === "agenda"){
+    for (i = 0; i < Math.min(n, 6); i++){
+      rows += '<span class="mw-row"><span class="mw-no">' + String(i + 1).padStart(2, "0") + '</span>'
+        + '<span class="mw-line" style="width:' + mwPct(34 + visW(splitKV(items[i])[0]) * 2.4, 34, 86) + '%"></span></span>';
+    }
+    return '<span class="mini-wire' + (n > 5 ? ' mw-compact' : '') + '" aria-hidden="true">' + rows + '</span>';
+  }
+  if (s.layout === "kpi"){
+    var cells = items.slice(0, 4).map(function(it){
+      var p = splitKV(it);
+      return '<span class="mw-kpi"><span class="mw-kv">' + esc((p[0] || "") + (p[1] || "")) + '</span>'
+        + '<span class="mw-line" style="width:' + mwPct(36 + visW(p[2]) * 3, 36, 92) + '%"></span></span>';
+    }).join("");
+    return '<span class="mini-wire" aria-hidden="true"><span class="mw-kpis" style="grid-template-columns:repeat('
+      + Math.max(1, Math.min(n, 4)) + ',1fr)">' + cells + '</span></span>';
+  }
+  if (s.layout === "bars" || s.layout === "line"){
+    var d = chartData(items);
+    if (s.layout === "line" && d.length >= 2){
+      var vals = d.map(function(x){ return x.value; });
+      var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), span = (mx - mn) || 1;
+      var pts = d.map(function(x, k){
+        return (4 + k * 92 / (d.length - 1)).toFixed(1) + "," + (32 - (x.value - mn) / span * 26).toFixed(1);
+      });
+      var dots = pts.map(function(pt){
+        var xy = pt.split(",");
+        return '<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="2.2" fill="var(--ac,#58a6ff)"/>';
+      }).join("");
+      return '<span class="mini-wire" aria-hidden="true"><svg class="mw-linechart" viewBox="0 0 100 38"'
+        + ' preserveAspectRatio="none"><polyline points="' + pts.join(" ") + '" fill="none"'
+        + ' stroke="var(--ac,#58a6ff)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
+        + dots + '</svg></span>';
+    }
+    var bmax = Math.max.apply(null, d.map(function(x){ return Math.abs(x.value); }).concat([1]));
+    rows = d.slice(0, 9).map(function(x){
+      return '<span class="mw-bar"><s style="width:' + mwPct(Math.abs(x.value) / bmax * 100, 4, 100) + '%"></s></span>';
+    }).join("");
+    return '<span class="mini-wire' + (d.length > 5 ? ' mw-compact' : '') + '" aria-hidden="true">' + rows + '</span>';
+  }
+  if (s.layout === "timeline"){
+    rows = items.slice(0, 6).map(function(it){
+      return '<span class="mw-node"><s></s><span>' + esc(splitKV(it)[0] || "") + '</span></span>';
+    }).join("");
+    return '<span class="mini-wire" aria-hidden="true"><span class="mw-tl">' + rows + '</span></span>';
+  }
+  if (s.layout === "flow"){
+    rows = items.slice(0, 5).map(function(it, k){
+      return (k > 0 ? '<span class="mw-arrow">\u2192</span>' : '')
+        + '<span class="mw-step"><span>' + String(k + 1).padStart(2, "0") + '</span>'
+        + '<span class="mw-line" style="width:' + mwPct(40 + visW(splitKV(it)[0]) * 4, 40, 92) + '%"></span></span>';
+    }).join("");
+    return '<span class="mini-wire" aria-hidden="true"><span class="mw-flow">' + rows + '</span></span>';
+  }
+  if (s.layout === "table"){
+    var trs = items.slice(0, 6).map(function(it, ri){
+      var cols = String(it).split(",");
+      return '<span class="mw-trow' + (ri === 0 ? ' head' : '') + '" style="grid-template-columns:repeat('
+        + Math.max(1, cols.length) + ',1fr)">'
+        + cols.map(function(){ return '<span class="mw-cell"></span>'; }).join("") + '</span>';
+    }).join("");
+    return '<span class="mini-wire" aria-hidden="true"><span class="mw-tbl">' + trs + '</span></span>';
+  }
+  if (s.layout === "compare"){
+    function panel(c, cls){
+      var list = c ? (c.list || c.items || []) : [];
+      var ls = list.slice(0, 4).map(function(li){
+        return '<span class="mw-line" style="width:' + mwPct(36 + visW(li) * 2.6, 36, 92) + '%"></span>';
+      }).join("");
+      return '<span class="mw-panel ' + cls + '">' + ls + '</span>';
+    }
+    return '<span class="mini-wire" aria-hidden="true"><span class="mw-cmp">'
+      + panel(s.left, "bad") + panel(s.right, "good") + '</span></span>';
+  }
+  if (s.layout === "quote"){
+    var qw = visW(s.quote);
+    rows = [0.92, 0.78, 0.55].map(function(f){
+      return '<span class="mw-line" style="width:' + mwPct(qw * 2.2 * f, 26, 94) + '%"></span>';
+    }).join("");
+    return '<span class="mini-wire" aria-hidden="true"><span class="mw-quote">'
+      + '<span class="mw-qmark">\u201c</span><span class="mw-qlines">' + rows + '</span></span></span>';
+  }
+  /* bullets 默认 */
+  for (i = 0; i < Math.min(n, 5); i++){
+    rows += '<span class="mw-row"><span class="mw-dot"></span>'
+      + '<span class="mw-line" style="width:' + mwPct(30 + visW(items[i]) * 1.5, 30, 90) + '%"></span></span>';
+  }
+  if (n > 5) rows += '<span class="mw-more">+ ' + (n - 5) + ' \u6761</span>';
+  if (!rows) rows = '<span class="mw-row"><span class="mw-dot"></span><span class="mw-line" style="width:46%"></span></span>';
+  return '<span class="mini-wire" aria-hidden="true">' + rows + '</span>';
+}
+function thumbBadge(s){
+  var ph = (slideText(s).match(/\[/g) || []).length;
+  return ph > 0 ? '<span class="mini-ph">\u5f85\u586b ' + ph + '</span>'
+                : '<span class="mini-ph done">\u2713 \u5df2\u586b\u5b8c</span>';
+}
+function thumbMiniHTML(s, t){
+  var photo = (s.layout === "cover" || s.layout === "closing") ? realBgThumbURL(t) : "";
+  var cls = "mini" + (photo ? " has-photo" : "") + (s.layout === "closing" ? " is-closing" : "");
+  return '<span class="' + cls + '">'
+    + (photo ? '<img class="mini-photo" src="' + photo + '" alt="" loading="lazy" decoding="async"'
+        + ' onerror="this.remove()" /><span class="mini-shade"></span>' : '')
+    + '<span class="mini-top"><i>' + esc(layoutCode(t, s)) + ' \u00b7 ' + esc(LAYOUTS[s.layout] || s.layout) + '</i>'
+    + thumbBadge(s) + '</span>'
+    + '<b>' + esc(s.title || s.quote || "\uff08\u65e0\u6807\u9898\uff09") + '</b>'
+    + thumbWire(s) + '</span>';
+}
 function renderEditor(forceAnim){
   if (state.tplIndex < 0) return;
   var t = TEMPLATES[state.tplIndex];
@@ -3435,11 +3650,13 @@ function renderEditor(forceAnim){
   syncPptxLinks();
   /* 缩略图 */
   $("thumbs").innerHTML = state.slides.map(function(s, n){
-    var bars = s.layout==="bars" ? '<span class="mbars">' + (s.items||[]).slice(0,4).map(function(it){
-      var v = parseFloat(splitKV(it)[1])||40; return '<s style="height:'+Math.max(3, v*0.14)+'px"></s>';
-    }).join("") + '</span>' : "";
-    return '<button type="button" class="thumb'+(n===state.cur?" on":"")+'" data-th="'+n+'" style="--ac:'+accentOf(t)+'">'
-      + '<span class="mini"><i>'+esc(layoutCode(t, s))+' · '+esc(LAYOUTS[s.layout])+'</i><b>'+esc(s.title || s.quote || "（无标题）")+'</b>'+bars+'</span>'
+    var ph = (slideText(s).match(/\[/g) || []).length;
+    var tip = "第 " + (n+1) + " 页 · " + (LAYOUTS[s.layout] || s.layout) + "「"
+      + (s.title || s.quote || "（无标题）") + "」· " + (ph > 0 ? "待填 " + ph + " 处" : "已填完");
+    return '<button type="button" class="thumb mv-' + sceneOf(t).mv + (n===state.cur?" on":"") + '" data-th="'+n+'"'
+      + ' style="--ac:'+accentOf(t)+'" title="'+esc(tip)+'" aria-label="'+esc(tip)+'"'
+      + (n===state.cur ? ' aria-current="true"' : '') + '>'
+      + thumbMiniHTML(s, t)
       + '<span class="tmeta"><span>第 '+(n+1)+' 页</span><span>'+esc(s.kicker||"")+'</span></span></button>';
   }).join("");
   $("thumbs").querySelectorAll("[data-th]").forEach(function(b){
@@ -3645,6 +3862,12 @@ function renderThumbsOnly(){
     var s = state.slides[n]; if (!s) return;
     var b = th.querySelector(".mini b"); if (b) b.textContent = s.title || s.quote || "（无标题）";
     var k = th.querySelector(".tmeta span:last-child"); if (k) k.textContent = s.kicker || "";
+    if (n === state.cur){
+      var wire = th.querySelector(".mini-wire");
+      if (wire) wire.outerHTML = thumbWire(s);
+      var badge = th.querySelector(".mini-ph");
+      if (badge) badge.outerHTML = thumbBadge(s);
+    }
   });
   void t;
 }
