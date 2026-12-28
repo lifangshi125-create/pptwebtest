@@ -1265,6 +1265,33 @@
   .slide[data-mv="type"] .cmp.good{animation:none}
   .slide[data-mv="snap"] .cmp.good{animation-duration:.45s; animation-delay:.35s}
   .slide[data-mv="sweep"] .cmp.good{animation-duration:.6s; animation-delay:.65s}
+  /* 7c) 方向感知翻页（2026-12-28）：此前 state.dir 在每条翻页路径都被赋值却从没被消费，
+     往回翻和往前翻长得一模一样，讲者回翻找页时没有方向感。现向前翻内容自右入、向回翻自左入，
+     位移幅度随五档走（soft 小幅慢漂 1.4cqw/800ms、type 终端零位移只闪现、snap 2cqw 利落带微缩放、
+     sweep 3.4cqw 大横扫、std 1.8cqw 稳重），时长与 MV_TIMING 的 fade 同口径。
+     只动正文层（s-body/封面/引文/页脚），背景实景与标题 stagger 不动、不叠加；只动 transform/opacity。 */
+  @keyframes dirIn{from{opacity:0; transform:translateX(var(--dirx,0)) scale(var(--dirs,1))} to{opacity:1; transform:none}}
+  @keyframes morphSweepPrev{from{transform:translateX(-2.2cqw)} to{transform:none}}
+  .slide{--dirx:1.8cqw; --dirs:1; --dird:.65s}
+  .slide.enter-prev{--dirx:-1.8cqw}
+  .slide[data-mv="soft"]{--dirx:1.4cqw; --dird:.8s}
+  .slide[data-mv="soft"].enter-prev{--dirx:-1.4cqw}
+  .slide[data-mv="type"]{--dirx:0; --dird:.18s}
+  .slide[data-mv="type"].enter-prev{--dirx:0}
+  .slide[data-mv="snap"]{--dirx:2cqw; --dirs:.995; --dird:.32s}
+  .slide[data-mv="snap"].enter-prev{--dirx:-2cqw}
+  .slide[data-mv="sweep"]{--dirx:3.4cqw; --dird:.5s}
+  .slide[data-mv="sweep"].enter-prev{--dirx:-3.4cqw}
+  .slide.enter-next > .s-body, .slide.enter-prev > .s-body,
+  .slide.enter-next > .cover-c, .slide.enter-prev > .cover-c,
+  .slide.enter-next > .quote-c, .slide.enter-prev > .quote-c,
+  .slide.enter-next > .s-foot, .slide.enter-prev > .s-foot{animation:dirIn var(--dird) var(--ease) backwards}
+  /* Morph 横扫档回翻时正文改为自左入（其余档 Morph 正文是纵向位移，方向无关） */
+  .slide[data-mv="sweep"].enter-prev.morph-on > .s-body{animation:morphSweepPrev .7s var(--ease) !important}
+  .lowpower .slide.enter-next > .s-body, .lowpower .slide.enter-prev > .s-body,
+  .lowpower .slide.enter-next > .cover-c, .lowpower .slide.enter-prev > .cover-c,
+  .lowpower .slide.enter-next > .quote-c, .lowpower .slide.enter-prev > .quote-c,
+  .lowpower .slide.enter-next > .s-foot, .lowpower .slide.enter-prev > .s-foot{animation:none !important}
   /* 低功耗：冻结场景新增动画 */
   .lowpower .bg-motif,.lowpower .s-motif{animation:none !important}
   /* 8) 模板卡片：语言标签 + 封面构图 + 标题字体按语言走 */
@@ -2033,9 +2060,11 @@ var RECIPE = {
 /* 页间切换配方（菜单）：同版式连翻走 Morph 式衔接，换版式走 fade */
 function transitionFor(t, kind){
   var tm = mvTiming(sceneOf(t).mv);
+  var back = state.dir < 0;
+  var dirTxt = sceneOf(t).mv === "type" ? "（终端档零位移）" : (back ? "（向回翻 · 内容自左入）" : "（向前翻 · 内容自右入）");
   return kind === "morph"
-    ? "同版式连翻 · Morph 式平滑衔接 " + tm.morph + "ms（标题区不跳、元素位置连续）"
-    : "换版式 / 章节切换 · fade " + tm.fade + "ms";
+    ? "同版式连翻 · Morph 式平滑衔接 " + tm.morph + "ms（标题区不跳、元素位置连续）" + dirTxt
+    : "换版式 / 章节切换 · fade " + tm.fade + "ms" + dirTxt;
 }
 /* 演讲者模式：每页 purpose / 讲述要点 / 转场 / 计划时长（按页 id 绑定，改序不串） */
 var PURPOSE = {
@@ -3508,6 +3537,10 @@ function swapSlide(el, html){
     && state._lastLayout === cur.layout && state._lastIdx !== state.cur
     && !!el.querySelector(".s-title, .quote-text");
   el.classList.remove("enter-next", "enter-prev", "enter-fade");
+  /* 方向感知（2026-12-28）：state.dir 此前只写不读，现落到 enter-next/enter-prev，
+     CSS 按五档给正文层不同幅度的自右/自左入场；编辑改字走 renderStageOnly 会摘掉方向类防重播 */
+  el.classList.add(state.dir < 0 ? "enter-prev" : "enter-next");
+  el.setAttribute("data-dir", state.dir < 0 ? "prev" : "next");
   if (canMorph){
     el.classList.add("enter-morph");
     morphSwap(el, html);
@@ -3852,7 +3885,7 @@ $("deckName").addEventListener("input", function(){ state.deckName = this.value;
 function renderStageOnly(){
   renderAudit();
   var el = $("stageSlide");
-  el.classList.remove("morph-on", "enter-morph");
+  el.classList.remove("morph-on", "enter-morph", "enter-next", "enter-prev");
   el.innerHTML = slideHTML(curSlide(), state.deckName, state.cur, state.slides.length);
   animateSlideBits(el);
 }
