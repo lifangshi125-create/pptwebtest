@@ -859,6 +859,64 @@
   .hc-names{display:block; margin-top:7px; font-size:12px; line-height:1.55; color:var(--muted)}
   @media (max-width:920px){ .hero-cats{grid-template-columns:repeat(3,1fr)} }
   @media (max-width:560px){ .hero-cats{grid-template-columns:repeat(2,1fr)} }
+  /* 2026-12-30 hero 第三轮：五档样张轮播——首屏此前只有文字与静态数字、没有一张真实封面。
+     五种动效性格各抽一套真实封面（720px 小图）轮着展示，停留时长与切换形状都随档走：
+     soft 停 5.2s 慢漂、type 停 2.8s 阶梯闪现、snap 停 3.4s 利落微缩放、sweep 停 4.4s 横扫、
+     std 停 4.0s 稳重上浮；点样张直达整套，点圆点手动切，悬停/聚焦/低功耗/减动效暂停轮播 */
+  .hero-side{display:flex; flex-direction:column; gap:10px; width:min(372px,100%); flex:none}
+  .hero-side .stats{flex-wrap:nowrap}
+  .hero-side .stat{flex:1; min-width:0; padding:10px 12px}
+  .hero-spec{position:relative; z-index:1; border:1px solid var(--border-soft);
+    background:rgba(22,27,34,.88); overflow:hidden;
+    animation:heroIn .3s var(--ease) 260ms backwards}
+  .hero-spec[data-mv="soft"]{border-radius:18px}
+  .hero-spec[data-mv="type"]{border-radius:2px}
+  .hero-spec[data-mv="snap"]{border-radius:8px}
+  .hero-spec[data-mv="sweep"]{border-radius:8px 22px 8px 22px}
+  .hero-spec[data-mv="std"]{border-radius:12px}
+  .spec-main{position:relative; display:block; width:100%; padding:0; border:0; cursor:pointer;
+    background:var(--panel); color:var(--text); text-align:left; aspect-ratio:16/8.6; overflow:hidden}
+  .spec-photo{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block}
+  .spec-shade{position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(1,4,9,.08) 34%, rgba(1,4,9,.82) 100%)}
+  .spec-body{position:absolute; left:0; right:0; bottom:0; padding:12px 14px 11px}
+  .spec-kick{display:block; font-family:var(--mono); font-size:11px; letter-spacing:.04em;
+    color:var(--spec-ac,#58a6ff); font-variant-numeric:tabular-nums}
+  .spec-title{display:block; margin-top:3px; font-size:16.5px; font-weight:700; line-height:1.35;
+    color:#fff; text-wrap:balance}
+  .spec-meta{display:block; margin-top:5px; font-family:var(--mono); font-size:11.5px;
+    color:rgba(230,237,243,.82); font-variant-numeric:tabular-nums}
+  .spec-bar{position:absolute; left:0; right:0; top:0; height:3px; background:rgba(230,237,243,.16); z-index:2}
+  .spec-bar i{display:block; height:100%; background:var(--spec-ac,#58a6ff);
+    transform:scaleX(0); transform-origin:left}
+  .hero-spec.playing .spec-bar i{animation:specBar var(--dwell,4000ms) linear forwards}
+  @keyframes specBar{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+  .hero-spec.paused .spec-bar i{animation-play-state:paused}
+  .spec-in-soft{animation:specSoft .8s var(--ease) backwards}
+  .spec-in-type{animation:specType .18s steps(3) backwards}
+  .spec-in-snap{animation:specSnap .32s var(--ease) backwards}
+  .spec-in-sweep{animation:specSweep .5s var(--ease) backwards}
+  .spec-in-std{animation:specStd .65s var(--ease) backwards}
+  @keyframes specSoft{from{opacity:0; transform:scale(1.015)} to{opacity:1; transform:none}}
+  @keyframes specType{from{opacity:0} to{opacity:1}}
+  @keyframes specSnap{from{opacity:0; transform:translateY(8px) scale(.985)} to{opacity:1; transform:none}}
+  @keyframes specSweep{from{opacity:0; transform:translateX(26px)} to{opacity:1; transform:none}}
+  @keyframes specStd{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
+  .spec-foot{display:flex; align-items:center; gap:10px; padding:8px 12px 9px}
+  .spec-note{font-family:var(--mono); font-size:11px; color:var(--faint);
+    font-variant-numeric:tabular-nums; white-space:nowrap}
+  .spec-dots{display:flex; gap:6px; margin-left:auto}
+  .spec-dot{width:22px; height:22px; padding:0; border:0; background:transparent; cursor:pointer;
+    display:grid; place-items:center}
+  .spec-dot i{display:block; width:7px; height:7px; border-radius:50%;
+    background:var(--border); transition:transform .2s var(--ease), background .2s var(--ease)}
+  .spec-dot[data-mv="type"] i{border-radius:0}
+  .spec-dot[data-mv="soft"] i{width:9px; height:9px}
+  .spec-dot:hover i{transform:scale(1.35)}
+  .spec-dot.on i{background:var(--dot-ac,#58a6ff); transform:scale(1.3)}
+  @media (max-width:920px){ .hero-side{width:100%} .spec-main{aspect-ratio:16/7.2} }
+  body.lowpower .hero-spec, body.lowpower .spec-main{animation:none; transition:none}
+  body.lowpower .hero-spec .spec-bar i{animation:none; transform:scaleX(0)}
   .searchbox input{padding-right:46px}
   .search-kbd{position:absolute; right:10px; top:50%; transform:translateY(-50%);
     font-family:var(--mono); font-size:12px; color:var(--faint); border:1px solid var(--border);
@@ -1706,10 +1764,13 @@
           <li style="--i:3"><span><b>P</b> 演讲者模式 · <b>B</b> 低功耗 · <b>/</b> 搜索</span></li>
         </ul>
       </div>
-      <div class="stats" aria-label="站点统计">
-        <div class="stat"><b id="statTpl">50</b><span>套模板（另含空白）</span></div>
-        <div class="stat"><b id="statSlides">411</b><span>模板页数</span></div>
-        <div class="stat"><b>12</b><span>幻灯片版式</span></div>
+      <div class="hero-side">
+        <div class="stats" aria-label="站点统计">
+          <div class="stat"><b id="statTpl">50</b><span>套模板（另含空白）</span></div>
+          <div class="stat"><b id="statSlides">411</b><span>模板页数</span></div>
+          <div class="stat"><b>12</b><span>幻灯片版式</span></div>
+        </div>
+        <div class="hero-spec" id="heroSpec" aria-label="五档动效样张轮播（点样张打开整套模板）"></div>
       </div>
     </div>
     <div class="hero-cats" id="heroCats" role="group" aria-label="按五大类进入模板库（再点一次恢复全部）"></div>
@@ -3267,6 +3328,109 @@ function renderHeroCats(){
   });
   syncHeroCats();
 }
+/* hero 五档样张轮播（2026-12-30）：五种动效性格各抽一套真实封面，停留时长随档走
+   （soft 5.2s / type 2.8s / snap 3.4s / sweep 4.4s / std 4.0s），切换形状与该档翻页同语言；
+   数字全部现算（fade/Morph/计数取 MV_TIMING，页数取模板本身），点样张直达整套。
+   悬停/聚焦/页面不可见/低功耗/减动效时暂停，不抢注意力也不费电。 */
+var HERO_SPEC = ["wedding", "tech-talk", "startup-roadshow", "travel-plan", "work-report"];
+var SPEC_DWELL = {soft:5200, type:2800, snap:3400, sweep:4400, std:4000};
+var specIdx = 0, specTimer = null, specHover = false;
+var specDeadline = 0, specRemaining = 0;
+function specPaused(){
+  return specHover || document.hidden || state.lowpower
+    || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function specSchedule(fresh){
+  clearTimeout(specTimer);
+  var box = $("heroSpec"); if (!box) return;
+  var mv = box.getAttribute("data-mv") || "std";
+  if (fresh || !specRemaining) specRemaining = SPEC_DWELL[mv] || 4000;
+  var paused = specPaused();
+  box.classList.toggle("paused", paused);
+  box.classList.toggle("playing", !paused);
+  if (paused){
+    /* 暂停时冻结剩余时长，进度条靠 animation-play-state 同步冻结，恢复后两者仍对齐 */
+    specTimer = setTimeout(function(){ specSchedule(false); }, 700);
+    return;
+  }
+  specDeadline = Date.now() + specRemaining;
+  specTimer = setTimeout(function(){
+    specRemaining = 0;
+    renderHeroSpec((specIdx + 1) % HERO_SPEC.length);
+  }, specRemaining);
+}
+function specPauseToggle(on){
+  if (on && specDeadline) specRemaining = Math.max(300, specDeadline - Date.now());
+  specHover = on;
+  specSchedule(false);
+}
+function renderHeroSpec(idx){
+  var box = $("heroSpec"); if (!box) return;
+  specIdx = ((idx % HERO_SPEC.length) + HERO_SPEC.length) % HERO_SPEC.length;
+  var id = HERO_SPEC[specIdx];
+  var ti = -1;
+  TEMPLATES.forEach(function(t, i){ if (t.id === id) ti = i; });
+  if (ti < 0) return;
+  var t = TEMPLATES[ti], sc = sceneOf(t), mv = sc.mv, tm = mvTiming(mv);
+  var p = personaOf(t), cover = t.slides[0] || {};
+  box.setAttribute("data-mv", mv);
+  box.style.setProperty("--spec-ac", accentOf(t));
+  box.style.setProperty("--dwell", (SPEC_DWELL[mv] || 4000) + "ms");
+  box.innerHTML =
+    '<button type="button" class="spec-main spec-in-' + mv + '" data-open="' + ti + '"'
+    + ' aria-label="打开样张模板：' + esc(t.name) + '（' + t.slides.length + ' 页）">'
+    + '<img class="spec-photo" src="' + realBgThumbURL(t) + '" data-fallback="' + realBgURL(t) + '"'
+    + ' alt="" decoding="async" onerror="specPhotoErr(this)" />'
+    + '<span class="spec-shade" aria-hidden="true"></span>'
+    + '<span class="spec-bar" aria-hidden="true"><i></i></span>'
+    + '<span class="spec-body">'
+    + '<span class="spec-kick">样张 ' + (specIdx + 1) + '/' + HERO_SPEC.length + ' · ' + esc(t.scene)
+    + ' · ' + esc(LANG_NAME[sc.lang] || sc.lang) + (p ? ' · 人设「' + esc(p.name) + '」' : '') + '</span>'
+    + '<span class="spec-title">' + esc(cover.title || t.name) + '</span>'
+    + '<span class="spec-meta">' + esc(t.name) + ' · ' + t.slides.length + ' 页 · '
+    + esc(MV_NAME[mv] || mv) + ' · fade ' + tm.fade + 'ms · Morph ' + tm.morph
+    + 'ms · 数字 ' + tm.count + 'ms →</span>'
+    + '</span></button>'
+    + '<div class="spec-foot"><span class="spec-note">五档动效各抽一套 · 点样张看整套</span>'
+    + '<span class="spec-dots" role="group" aria-label="切换样张">'
+    + HERO_SPEC.map(function(sid, i){
+        var st = null;
+        TEMPLATES.forEach(function(x){ if (x.id === sid) st = x; });
+        var smv = st ? sceneOf(st).mv : "std";
+        return '<button type="button" class="spec-dot' + (i === specIdx ? " on" : "")
+          + '" data-spec="' + i + '" data-mv="' + smv + '"'
+          + ' style="--dot-ac:' + (st ? accentOf(st) : "#58a6ff") + '"'
+          + ' aria-label="样张 ' + (i + 1) + '：' + esc(st ? st.name : sid) + '"'
+          + ' aria-pressed="' + (i === specIdx ? "true" : "false") + '"><i></i></button>';
+      }).join("")
+    + '</span></div>';
+  box.querySelector(".spec-main").addEventListener("click", function(){
+    openTemplate(ti, false, 0);
+  });
+  box.querySelectorAll(".spec-dot").forEach(function(d){
+    d.addEventListener("click", function(){
+      renderHeroSpec(parseInt(d.getAttribute("data-spec"), 10) || 0);
+    });
+  });
+  specRemaining = 0;
+  specSchedule(true);
+}
+function specPhotoErr(img){
+  if (img.dataset.fallback){ var fb = img.dataset.fallback; delete img.dataset.fallback; img.src = fb; return; }
+  img.style.display = "none";
+}
+function initHeroSpec(){
+  var box = $("heroSpec"); if (!box) return;
+  box.addEventListener("mouseenter", function(){ specPauseToggle(true); });
+  box.addEventListener("mouseleave", function(){ specPauseToggle(false); });
+  box.addEventListener("focusin", function(){ specPauseToggle(true); });
+  box.addEventListener("focusout", function(){ specPauseToggle(false); });
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden && specDeadline) specRemaining = Math.max(300, specDeadline - Date.now());
+    specSchedule(false);
+  });
+  renderHeroSpec(0);
+}
 function renderChips(){
   var scenes = ["全部"].concat(TEMPLATES.map(function(t){ return t.scene; }).filter(function(v, i, a){ return a.indexOf(v)===i; }));
   $("sceneChips").innerHTML = scenes.map(function(sc){
@@ -4299,6 +4463,7 @@ $("btnDownload2").addEventListener("click", downloadSite);
     requestAnimationFrame(tick);
   });
   renderHeroCats();
+  initHeroSpec();
   renderChips();
   renderGallery();
 })();
