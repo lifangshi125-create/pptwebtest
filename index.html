@@ -548,6 +548,39 @@
   .audit-map-cap{margin:7px 0 0; font-size:12px; line-height:1.55; color:var(--muted)}
   .audit-map-cap b{color:var(--text); font-weight:600}
   .audit-map-act{margin-top:8px; display:flex; gap:8px; flex-wrap:wrap}
+  /* 叙事链（2026-12-31）：体检此前只查单页与待填，查不出整套论证顺序——
+     量过 50 套：94 页证据分 67 组，其中 11 组证据后直接收尾、数字没人解读，
+     4 套零证据页。现逐页标角色（开场/路线/论证/证据/判断/推进/共鸣/收尾）
+     串成链，点名最弱一环；形状与速度随五档动效，只动 transform/opacity。 */
+  .story{margin-top:9px; padding-top:9px; border-top:1px solid var(--border-soft)}
+  .story-head{display:flex; align-items:baseline; gap:8px; margin-bottom:6px}
+  .story-head b{font-size:12px; font-weight:600}
+  .story-head span{font-family:var(--mono); font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums}
+  .story-chain{display:flex; flex-wrap:wrap; align-items:center; gap:3px}
+  .story-chip{display:inline-flex; align-items:center; gap:4px; min-height:22px; padding:2px 7px;
+    cursor:pointer; border:1px solid var(--border-soft); border-radius:3px; background:var(--panel-3);
+    color:var(--muted); font-size:11px; line-height:1.2; font-variant-numeric:tabular-nums;
+    transition:transform .22s var(--ease), opacity .22s var(--ease)}
+  .story-chip i{font-style:normal; font-family:var(--mono); font-size:9.5px; opacity:.75}
+  .story-chip:hover{transform:translateY(-2px)}
+  .story-chip[data-role="证据"]{background:rgba(210,153,34,.20); border-color:rgba(210,153,34,.55); color:#e3b341}
+  .story-chip[data-role="论证"]{background:rgba(88,166,255,.16); border-color:rgba(88,166,255,.5); color:#79c0ff}
+  .story-chip[data-role="判断"]{background:rgba(57,197,207,.16); border-color:rgba(57,197,207,.5); color:#56d4dd}
+  .story-chip[data-role="推进"]{background:rgba(63,185,80,.18); border-color:rgba(63,185,80,.55); color:#7ee787}
+  .story-chip[data-role="共鸣"]{background:rgba(247,120,186,.16); border-color:rgba(247,120,186,.5); color:#f778ba}
+  .story-chip[data-role="开场"],.story-chip[data-role="收尾"]{
+    background:color-mix(in srgb, var(--ac,#58a6ff) 24%, transparent);
+    border-color:color-mix(in srgb, var(--ac,#58a6ff) 55%, transparent); color:var(--text)}
+  .story-chip.now{outline:2px solid var(--text); outline-offset:1px; transform:translateY(-2px); font-weight:700}
+  .story-arrow{color:var(--faint); font-size:10px;}
+  .audit[data-mv="soft"] .story-chip{border-radius:99px; transition-duration:.34s}
+  .audit[data-mv="type"] .story-chip{border-radius:0; transition-duration:.14s}
+  .audit[data-mv="type"] .story-chip:hover{transform:none}
+  .audit[data-mv="snap"] .story-chip{border-radius:2px; transition-duration:.18s}
+  .audit[data-mv="sweep"] .story-chip{border-radius:1px; transition-duration:.28s}
+  body.lowpower .story-chip{transition:none}
+  .story-cap{margin:7px 0 0; font-size:12px; line-height:1.55; color:var(--muted)}
+  .story-cap b{color:var(--text); font-weight:600}
 
   /* ---------- present mode ---------- */
   .present{position:fixed; inset:0; z-index:100; background:#000; display:none}
@@ -1851,6 +1884,11 @@
             <div class="am-segs" id="auditMapSegs" role="group" aria-label="全套逐页待填地图：绿为体检全过，黄为待填 1 到 2 处，红为待填 3 处以上，点段直达该页"></div>
             <p class="audit-map-cap" id="auditMapCap"></p>
             <div class="audit-map-act"><button class="btn sm" id="btnNextTodo" type="button">下一处待填 →</button></div>
+          </div>
+          <div class="story">
+            <div class="story-head"><b>叙事链</b><span id="storyStat"></span></div>
+            <div class="story-chain" id="storyChain" role="group" aria-label="全套叙事链：逐页角色，点一页直达"></div>
+            <p class="story-cap" id="storyCap"></p>
           </div>
         </div>
         <div class="field">
@@ -3943,6 +3981,63 @@ function nextTodoPage(stats, cur){
   }
   return -1;
 }
+/* 叙事链（2026-12-31）：角色由版式现算（与演讲者 PURPOSE 同口径），
+   证据组 = 连续数据页；组后跟论证/判断/推进才算有人解读。纯函数便于桩测。 */
+var STORY_ROLE = {cover:"开场", agenda:"路线", bullets:"论证", kpi:"证据", bars:"证据",
+  line:"证据", table:"证据", compare:"判断", flow:"推进", timeline:"推进",
+  quote:"共鸣", closing:"收尾"};
+function storyRole(s){ return STORY_ROLE[s.layout] || "论证"; }
+function storyStats(slides){
+  var roles = slides.map(storyRole);
+  var evidence = roles.filter(function(r){ return r === "证据"; }).length;
+  var blocks = 0, followed = 0, orphans = [], maxRun = 0, run = 0;
+  roles.forEach(function(r, i){
+    run = r === "证据" ? run + 1 : 0;
+    if (run > maxRun) maxRun = run;
+    if (r === "证据" && roles[i-1] !== "证据"){
+      blocks++;
+      var j = i; while (roles[j] === "证据") j++;
+      if (roles[j] === "论证" || roles[j] === "判断" || roles[j] === "推进") followed++;
+      else orphans.push({start:i, end:j-1, next:roles[j] || ""});
+    }
+  });
+  var closingAt = roles.indexOf("收尾");
+  return { roles:roles, evidence:evidence, blocks:blocks, followed:followed,
+    orphans:orphans, maxRun:maxRun, closingAt:closingAt,
+    hasAgenda: roles.indexOf("路线") >= 0,
+    actionBeforeClose: roles.slice(0, closingAt >= 0 ? closingAt : roles.length)
+      .some(function(r){ return r === "推进" || r === "判断"; }) };
+}
+function storyVerdict(st, total){
+  var last = total - 1;
+  if (st.closingAt >= 0 && st.closingAt < last)
+    return "最弱一环：<b>第 " + (st.closingAt+1) + " 页已经收尾，后面还剩 " + (last-st.closingAt)
+      + " 页</b>——听众以为讲完了。把收尾挪到最后，或把后面几页并进收尾前。";
+  if (st.closingAt < 0)
+    return "最弱一环：<b>没有收尾页</b>，全套停在「" + st.roles[last]
+      + "」。最后一页只留下一步、确认项与致谢，别让听众自己猜结束。";
+  if (st.orphans.length){
+    var o = st.orphans[0];
+    var span = o.start === o.end ? "第 " + (o.start+1) + " 页"
+      : "第 " + (o.start+1) + "–" + (o.end+1) + " 页";
+    return "最弱一环：<b>" + span + "是证据，后面直接" + (o.next || "结束")
+      + "</b>——数字没人解读。在证据与收尾之间补一页论证或判断：这组数说明什么、所以决定什么。";
+  }
+  if (st.evidence === 0)
+    return "最弱一环：<b>全套 0/" + total + " 页证据</b>——主张全靠文字。"
+      + "至少把一页换成 KPI/柱状/折线/表格，带分母、周期和来源。";
+  if (st.maxRun >= 3)
+    return "最弱一环：<b>连 " + st.maxRun + " 页证据中间没解读</b>——听众记不住第三组数。"
+      + "每组证据后插一句论证：这组数改变了哪个判断。";
+  if (!st.hasAgenda && total >= 8)
+    return "链基本完整，只差<b>路线页</b>：" + total + " 页没有目录，"
+      + "听众不知道讲到哪、还剩多少。封面后补一页路线，点明哪一节最重要。";
+  if (!st.actionBeforeClose)
+    return "链基本完整，只差<b>行动页</b>：收尾前没有推进/判断，"
+      + "听众听完不知道下一步谁做、什么时候做。";
+  return "<b>链完整</b>：证据 " + st.evidence + " 页分 " + st.blocks + " 组，"
+    + "每组后都有解读，收尾前有推进/判断。改版式后这里会即时重算。";
+}
 function renderAudit(){
   var box = $("audit"); if (!box || state.tplIndex < 0 || !curSlide()) return;
   var t = TEMPLATES[state.tplIndex];
@@ -4011,6 +4106,25 @@ function renderAudit(){
     btn.textContent = "待填已全部清零";
     btn.onclick = null;
   }
+  /* 叙事链：逐页角色串链 + 证据组解读跟进 + 最弱一环，点链直达 */
+  var st = storyStats(state.slides);
+  $("storyStat").textContent = "证据 " + st.evidence + " 页 · " + st.blocks
+    + " 组 · 解读跟进 " + st.followed + "/" + st.blocks;
+  $("storyChain").innerHTML = st.roles.map(function(r, n){
+    var ttl = state.slides[n].title || state.slides[n].quote || "（无标题）";
+    var tip = "第 " + (n+1) + " 页「" + ttl + "」· " + r;
+    return (n ? '<span class="story-arrow" aria-hidden="true">›</span>' : "")
+      + '<button type="button" class="story-chip' + (n === state.cur ? " now" : "")
+      + '" data-story="' + n + '" data-role="' + r + '" title="' + esc(tip)
+      + '" aria-label="' + esc(tip) + (n === state.cur ? "（当前页）" : "")
+      + '"><i>' + (n+1) + '</i>' + r + '</button>';
+  }).join("");
+  $("storyChain").querySelectorAll("[data-story]").forEach(function(b){
+    b.addEventListener("click", function(){
+      go(parseInt(b.getAttribute("data-story"), 10));
+    });
+  });
+  $("storyCap").innerHTML = storyVerdict(st, state.slides.length);
 }
 function syncInspector(){
   var s = curSlide(); if (!s) return;
