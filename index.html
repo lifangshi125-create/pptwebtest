@@ -1511,6 +1511,53 @@
   .slide:has(.slide-bg.has-photo) .s-kicker{color:color-mix(in srgb, var(--p-accent,var(--ac,#58a6ff)) 52%, #ffffff)}
   .slide:has(.slide-bg.has-photo) .s-foot{color:#9fb0c0; border-top-color:rgba(230,237,243,.22)}
 
+  /* 内页实景回响（2026-01-01）：封面/收尾是实景照片，311 页内页此前全是平涂纹理，
+     翻过去像换了一套。现内页复用该套自己的 720px 小图（图库/缩略图已缓存，不另下原图）：
+     全幅极淡底影（opacity .15，数据页 .10）+ 右侧实景带（左缘渐隐融入底色、底部在页脚上方
+     淡出，不压页码），带宽按版式密度分（数据页窄、引文页宽），形状与慢移速度随五档动效走：
+     soft 宽带长渐隐慢漂 / type 窄带硬边阶梯微移 / snap 斜切 / sweep 大斜切横扫 / std 中渐隐。
+     只动 transform/opacity；低功耗与关实景动效冻结，减动效沿用全局降级。 */
+  .slide-bg{--echo-w:12%; --echo-k:1; --echo-o:.15}
+  .slide-bg.bg-l-kpi,.slide-bg.bg-l-bars,.slide-bg.bg-l-line,.slide-bg.bg-l-table{--echo-w:8.5%; --echo-o:.10}
+  .slide-bg.bg-l-quote{--echo-w:16%; --echo-o:.20}
+  .bg-echo{position:absolute; inset:0; overflow:hidden; pointer-events:none}
+  .bg-echo img{display:block; object-fit:cover; object-position:center; will-change:transform}
+  .bg-echo .echo-wide{position:absolute; inset:0; width:100%; height:100%; opacity:var(--echo-o);
+    filter:saturate(.82); transform:scale(1.08);
+    -webkit-mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.45) 55%, #000 100%);
+    mask-image:linear-gradient(90deg, transparent 0%, rgba(0,0,0,.45) 55%, #000 100%);
+    animation:echoDrift 38s ease-in-out infinite alternate}
+  .bg-echo .echo-strip{position:absolute; top:0; right:0; bottom:0; height:100%;
+    width:calc(var(--echo-w) * var(--echo-k)); opacity:.62; filter:saturate(.92) brightness(.9);
+    transform:scale(1.16);
+    -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 46%);
+    mask-image:linear-gradient(90deg, transparent 0%, #000 46%);
+    animation:echoPan 34s ease-in-out infinite alternate}
+  .bg-echo .echo-shade{position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg, transparent 76%, var(--p-bg,#0d1117) 97%),
+      linear-gradient(90deg, transparent 62%, color-mix(in srgb, var(--p-accent,var(--ac,#58a6ff)) 14%, transparent) 100%)}
+  @keyframes echoDrift{from{transform:scale(1.08) translate3d(.6%,.4%,0)} to{transform:scale(1.13) translate3d(-.6%,-.4%,0)}}
+  @keyframes echoPan{from{transform:scale(1.16) translate3d(0,1.6%,0)} to{transform:scale(1.16) translate3d(0,-1.6%,0)}}
+  @keyframes echoPanSweep{from{transform:scale(1.18) translate3d(1.8%,0,0)} to{transform:scale(1.18) translate3d(-1.8%,0,0)}}
+  .slide[data-mv="soft"] .slide-bg{--echo-k:1.18}
+  .slide[data-mv="soft"] .echo-strip{opacity:.58; animation-duration:46s;
+    -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 68%);
+    mask-image:linear-gradient(90deg, transparent 0%, #000 68%)}
+  .slide[data-mv="soft"] .echo-wide{animation-duration:48s}
+  .slide[data-mv="type"] .slide-bg{--echo-k:.72; --echo-o:.08}
+  .slide[data-mv="type"] .echo-strip{opacity:.5; filter:saturate(.6) brightness(.82);
+    -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 16%);
+    mask-image:linear-gradient(90deg, transparent 0%, #000 16%);
+    animation:echoPan 16s steps(24,end) infinite alternate}
+  .slide[data-mv="type"] .echo-wide{animation:echoDrift 18s steps(24,end) infinite alternate}
+  .slide[data-mv="snap"] .echo-strip{clip-path:polygon(30% 0,100% 0,100% 100%,0 100%); animation-duration:20s}
+  .slide[data-mv="snap"] .echo-wide{animation-duration:24s}
+  .slide[data-mv="sweep"] .slide-bg{--echo-k:1.28}
+  .slide[data-mv="sweep"] .echo-strip{clip-path:polygon(46% 0,100% 0,100% 100%,10% 100%);
+    animation:echoPanSweep 28s ease-in-out infinite alternate}
+  .slide[data-mv="sweep"] .echo-wide{animation-duration:32s}
+  body.photo-motion-off .bg-echo img, body.lowpower .bg-echo img{animation:none !important}
+
   /* ---------- responsive ---------- */
   @media (max-width:1020px){
     .ed-layout{grid-template-columns:150px minmax(0,1fr)}
@@ -1792,7 +1839,7 @@
         <p class="hero-lead">50 套成套模板、411 页，覆盖工作、学术、教学、商业、生活五大类。每套从封面、目录到结论页齐全，标题直接写结论——选一套改字、增删页，就能全屏放映，也能下载 .pptx——封面与收尾页带实景照片背景（与网页版同图），411 页逐页带演讲备注（目的 / 要点 / 转场 / 加权计划时长与应到时刻），演讲者视图打开就能照着讲。</p>
         <ul class="hero-specs" aria-label="设计规格">
           <li style="--i:0"><span><b>15</b> 种场景语言 · <b>50</b> 个人设，各穿各的</span></li>
-          <li style="--i:1"><span>实景封面 · 雾漂移 / 光晕 / Ken Burns · 图库小图 50 张共 <b>0.8MB</b></span></li>
+          <li style="--i:1"><span>实景封面 · 内页 <b>311 页</b>同图回响带 · 雾漂移 / 光晕 / Ken Burns</span></li>
           <li style="--i:2"><span>Morph 衔接 <b>300–850ms</b> 按动效档 · 入场 <b>120–500ms</b></span></li>
           <li style="--i:3"><span><b>P</b> 演讲者模式 · <b>B</b> 低功耗 · <b>/</b> 搜索</span></li>
         </ul>
@@ -3021,6 +3068,13 @@ function photoErr(img){
   if (host) host.classList.remove("has-photo");
   if (img.parentNode) img.parentNode.remove();
 }
+/* 内页回响小图加载失败：只撤回响层，内页回到原分层背景，不去下载原图补位 */
+function echoErr(img){
+  var host = img.closest(".slide-bg");
+  if (host) host.classList.remove("has-echo");
+  var layer = img.closest(".bg-echo");
+  if (layer) layer.remove();
+}
 
 /* ================= 幻灯片渲染 ================= */
 /* 分层背景：底纹（bg-tex）+ 几何造型 / 巨型水印（bg-geo / bg-wm）+ quiet zone（bg-quiet），内容在最上层；
@@ -3036,8 +3090,12 @@ function bgHTML(s, idx){
   var code = t ? layoutCode(t, s) : "";
   var url = (s.layout === "cover" || s.layout === "closing") ? realBgURL(t) : "";
   var photo = url ? photoHTML(url, "bg-photo", false) : "";
-  return '<div class="slide-bg bg-' + st + ' bg-l-' + s.layout + ' bg-v' + (idx % 4) + (url ? ' has-photo' : '') + '" aria-hidden="true">'
-    + photo
+  /* 内页实景回响：封面同图小图做极淡底影 + 右侧实景带，内页不再与封面断层（见 .bg-echo） */
+  var echoUrl = url ? "" : realBgThumbURL(t);
+  var echo = echoUrl ? '<span class="bg-echo"><img class="echo-wide" src="' + echoUrl + '" alt="" decoding="async" onerror="echoErr(this)" />'
+    + '<img class="echo-strip" src="' + echoUrl + '" alt="" decoding="async" onerror="echoErr(this)" /><span class="echo-shade"></span></span>' : "";
+  return '<div class="slide-bg bg-' + st + ' bg-l-' + s.layout + ' bg-v' + (idx % 4) + (url ? ' has-photo' : '') + (echo ? ' has-echo' : '') + '" aria-hidden="true">'
+    + echo + photo
     + '<span class="bg-tex"></span><span class="bg-geo"></span><span class="bg-geo2"></span>'
     + '<span class="bg-wm">' + esc(wm) + '</span><span class="bg-code">' + esc(code) + '</span><span class="bg-quiet"></span>'
     + '<span class="bg-motif motif-' + lang + '"></span></div>';
