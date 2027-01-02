@@ -351,7 +351,7 @@
     text-wrap:balance; line-break:strict}
   .s-sub{font-size:2.4cqw; color:var(--muted); line-height:1.6; margin-top:1.8%; max-width:85%}
   .s-rule{width:7.5cqw; height:3px; border-radius:2px; background:var(--ac,#58a6ff); margin:2.6% 0}
-  .s-body{flex:1; display:flex; flex-direction:column; justify-content:center; min-height:0}
+  .s-body{flex:1; display:flex; flex-direction:column; justify-content:center; justify-content:safe center; min-height:0}
   .s-foot{margin-top:auto; padding-top:2%; display:flex; justify-content:space-between; align-items:center;
     font-family:var(--mono); font-size:max(8px,1.55cqw); color:var(--faint); border-top:1px solid rgba(48,54,61,.6)}
   /* 2026-12-16 数据页读图条：94 页数据页此前只有图、没有读图结论，50 页还没写来源/周期/分母。
@@ -393,7 +393,7 @@
   /* 目录页版式修正：背景水印不透到行间；大标题单行不折；列表与页脚页码留出间距 */
   .slide-bg.bg-l-agenda .bg-wm{display:none}
   .slide:has(.agenda-list) .s-title{font-size:calc(4.5cqw * var(--ts,1))}
-  .slide:has(.agenda-list) .s-body{padding-bottom:3.6cqw}
+  .slide:has(.agenda-list) .s-body{padding-bottom:1.6cqw}
   .kpi-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(15cqw,1fr)); gap:1.7cqw}
   .kpi{border:1px solid var(--border-soft); background:rgba(22,27,34,.78); border-radius:var(--radius-lg); padding:6% 7%}
   .kpi .kv{font-family:var(--mono); font-size:5.9cqw; font-weight:700; letter-spacing:-.02em; color:var(--text)}
@@ -1803,6 +1803,27 @@
   .tbl.d-roomy{font-size:2.45cqw}
   .tbl.d-roomy th,.tbl.d-roomy td{padding:1.5cqw 2cqw}
 
+  /* ---------- 正文防溢出（2027-01-02 排版第四轮） ----------
+     根因：.s-body 居中排布时正文比剩余高度高，会上下同时溢出——上压副标题、
+     下压页脚（工作汇报目录页副标题下半截被首卡遮住即此）。两层防线：
+     ① JS 页眉预算（headLoad）先降密度档；② fitSlide 实测正文 offsetHeight
+     与正文区可用高度，仍溢出才加 fit-1（收页眉/页边距）→ fit-2（正文整体
+     等比缩 6%），只动 transform，不改各套颜色/字体/动效性格。 */
+  .agenda-list.d-xdense{gap:.8cqw}
+  .agenda-list.d-xdense .agenda-item{padding:.8% 2.4%}
+  .agenda-list.d-xdense .no{font-size:2.05cqw}
+  .agenda-list.d-xdense .at{font-size:1.85cqw; white-space:normal; text-wrap:balance}
+  .agenda-list.d-xdense .ad{font-size:1.45cqw}
+  .slide.fit-1{padding-top:3.4%; padding-bottom:3.4%}
+  .slide.fit-1 .s-kicker{margin-bottom:.6%}
+  .slide.fit-1 .s-sub{margin-top:1%}
+  .slide.fit-1 .s-body{padding-bottom:.6cqw}
+  .slide.fit-1 .s-foot{padding-top:1.2%}
+  .slide.fit-2{padding-top:2.9%; padding-bottom:2.9%}
+  .slide.fit-2 .s-body > *{transform:scale(.94); transform-origin:center}
+  .slide.fit-2 .cover-c .s-title{font-size:calc(7.5cqw * var(--ts,1) * .92)}
+  .slide.fit-2 .quote-text{font-size:calc(4.7cqw * var(--qs,1) * .92)}
+
 </style>
 </head>
 <body>
@@ -3118,11 +3139,20 @@ function quoteScale(s){
   var qs = w <= 16 ? 1.15 : w <= 26 ? 1 : 0.84;
   return qs === 1 ? "" : ";--qs:" + qs;
 }
-function bulletsDensity(items){
+/* 页眉预算（2027-01-02）：密度档此前只看条目，不看页眉占了多高——标题折两行
+   或带副标题时正文区只剩约 24cqw，疏档放大必然溢出压副标题。headLoad 以
+   「一行标题、无副标题」为 0：标题多一行 +2，副标题每行 +1（目录标题字号
+   小、每行约 18 宽，其余版式约 16 宽，副标题约 30 宽一行）。 */
+function headLoad(s){
+  var titleLines = Math.max(1, Math.ceil(visW(s.title) / (s.layout === "agenda" ? 18 : 16)));
+  var subLines = s.sub ? Math.ceil(visW(s.sub) / 30) : 0;
+  return (titleLines - 1) * 2 + subLines;
+}
+function bulletsDensity(items, s){
   var tot = 0;
   items.forEach(function(it){ tot += visW(it); });
   if (items.length >= 4 || tot > 72) return " b-dense";
-  if (items.length <= 2 && tot < 44) return " b-roomy";
+  if (items.length <= 2 && tot < 44 && (!s || headLoad(s) < 2)) return " b-roomy";
   return "";
 }
 /* 版式密度（2026-12-20）：目录/KPI/柱状/折线/时间线/流程/表格按条目数 + 视觉宽度分档，
@@ -3131,7 +3161,16 @@ function bulletsDensity(items){
 function layoutDensity(s){
   var items = s.items || [], n = items.length, tot = 0, mx = 0;
   items.forEach(function(it){ var w = visW(it); tot += w; if (w > mx) mx = w; });
-  if (s.layout === "agenda") return (n >= 5 || tot > 38) ? " d-dense" : (n <= 3 && tot < 26 ? " d-roomy" : "");
+  if (s.layout === "agenda"){
+    /* 目录 34 页：疏档 4 页全带副标题（工作汇报即溢出压副标题那页），
+       页眉一重就降档；6 项或密档再叠重页眉走 d-xdense。 */
+    var hl = headLoad(s);
+    var tier = (n >= 5 || tot > 38) ? 2 : (n <= 3 && tot < 26 ? 0 : 1);
+    if (tier === 0 && hl >= 1) tier = 1;
+    if (tier === 1 && hl >= 4) tier = 2;
+    if (n >= 6 || (tier === 2 && hl >= 4)) tier = 3;
+    return [" d-roomy", "", " d-dense", " d-xdense"][tier];
+  }
   if (s.layout === "kpi"){
     var mv = 0, ml = 0;
     items.forEach(function(it){ var p = splitKV(it); mv = Math.max(mv, visW(p[0])); ml = Math.max(ml, visW(p[2])); });
@@ -3329,7 +3368,7 @@ function slideHTML(s, deckName, idx, total){
         bi++;
       }
     }
-    inner = '<ul class="bullets' + bulletsDensity(items) + '">' + lis + '</ul>';
+    inner = '<ul class="bullets' + bulletsDensity(items, s) + '">' + lis + '</ul>';
   }
   body = '<div class="s-body">' + inner + '</div>';
   return bg + personaMark(TEMPLATES[state.tplIndex]) + kick + title + sub + body + evidenceStrip(s) + foot;
@@ -3346,7 +3385,28 @@ function easeMenu(x){
   }
   return 3*(1-t)*(1-t)*t*y1 + 3*(1-t)*t*t*y2 + t*t*t;
 }
+/* 正文防溢出实测（2027-01-02）：页眉预算是估算，字体/最小字号在不同窗口
+   下还会变；渲染后量正文真实高度与正文区可用高度，溢出才逐档收紧。
+   offsetHeight 是布局高度，不受入场动画 transform 影响。封面/引文量
+   内容区 scrollHeight。编辑改字、翻页、放映都走 animateSlideBits，一处覆盖。 */
+function fitSlide(root){
+  root.classList.remove("fit-1", "fit-2");
+  function overflows(){
+    var body = root.querySelector(".s-body");
+    if (body && body.firstElementChild){
+      var cs = getComputedStyle(body);
+      var avail = body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      return body.firstElementChild.offsetHeight > avail + 2;
+    }
+    var cover = root.querySelector(".cover-c, .quote-c");
+    return !!(cover && cover.scrollHeight > cover.clientHeight + 2);
+  }
+  if (!overflows()) return;
+  root.classList.add("fit-1");
+  if (overflows()) root.classList.add("fit-2");
+}
 function animateSlideBits(root){
+  fitSlide(root);
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var mv = root.getAttribute("data-mv") || "std";
   var tm = mvTiming(mv);
